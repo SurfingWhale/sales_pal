@@ -1,6 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
+import { publishOpsEvent } from "@/lib/opsOutbox";
 import { useEffect, useState } from "react";
 import { setDoc, deleteDoc, updateDoc, arrayUnion, deleteField } from "firebase/firestore";
 import { spaceDoc, stamp, useSpace } from "@/lib/space";
@@ -156,6 +157,7 @@ export default function Quotes({ quotes, invoices, leads, services, components, 
     if (status === "Terkirim") { patch.issuer = q.issuer || issuerOf(business); patch.terms = q.terms || termsOf(business); }
     if (status === "Disetujui") patch.acceptedAt = today();
     await updateDoc(spaceDoc(space, "quotes", q.id), patch);
+    if (status === "Disetujui") void publishOpsEvent("quote.accepted", `${space.id}/${q.id}`, `Penawaran disetujui: ${q.number || q.id}`);
     // An accepted revision takes over from the quote it revises.
     if (status === "Disetujui" && q.supersedes && quotes.some(x => x.id === q.supersedes)) {
       await updateDoc(spaceDoc(space, "quotes", q.supersedes), { status: "Digantikan", supersededBy: q.id });

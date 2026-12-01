@@ -1,6 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
+import { publishOpsEvent } from "@/lib/opsOutbox";
 import { useEffect, useState } from "react";
 import { deleteDoc, deleteField, setDoc, updateDoc } from "firebase/firestore";
 import { spaceDoc, stamp, useSpace } from "@/lib/space";
@@ -67,6 +68,7 @@ export default function Invoices({ invoices, business, leads, services, componen
     try {
       // Money in means the client has it: a draft becomes issued.
       await updateDoc(spaceDoc(space, "invoices", paying.inv.id), { payments, ...(isIssued(paying.inv) ? {} : { issue: "Diterbitkan", issuedAt: now }) });
+      if (paid({ ...paying.inv, payments }) >= total(paying.inv)) void publishOpsEvent("invoice.paid", `${space.id}/${paying.inv.id}`, `Invoice lunas: ${paying.inv.number || paying.inv.id}`);
       setPaying(null);
     } catch { setPayErr("Gagal nyimpen. Cek koneksi lalu coba lagi."); }
     finally { setPayBusy(false); }

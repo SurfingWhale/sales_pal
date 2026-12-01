@@ -269,6 +269,18 @@ await t("a member leaves", assertSucceeds(deleteDoc(doc(M2, "guilds", G, "member
 await t("having left, they cannot read the guild", assertFails(getDoc(doc(M2, "guilds", G))));
 await t("the new leader removes a member", assertSucceeds(deleteDoc(doc(O, "guilds", G, "members", "memb"))));
 
+console.log("\nopsOutbox:");
+const ev = (uid = "u9") => ({ v: 1, type: "invoice.paid", uid, ref: "u9/inv1", summary: "Invoice lunas", createdAt: serverTimestamp(), status: "pending" });
+await t("a signed-in user adds their own pending event", assertSucceeds(setDoc(doc(other, "opsOutbox", "e1"), ev())));
+await t("nobody adds an event as someone else", assertFails(setDoc(doc(other, "opsOutbox", "e2"), ev("owner1"))));
+await t("nobody adds an event already accepted", assertFails(setDoc(doc(other, "opsOutbox", "e3"), { ...ev(), status: "accepted" })));
+await t("anonymous cannot add an event", assertFails(setDoc(doc(anon, "opsOutbox", "e4"), ev())));
+await t("the sender cannot read events", assertFails(getDoc(doc(other, "opsOutbox", "e1"))));
+await t("the owner reads events", assertSucceeds(getDoc(doc(owner, "opsOutbox", "e1"))));
+await t("the owner accepts an event", assertSucceeds(updateDoc(doc(owner, "opsOutbox", "e1"), { status: "accepted" })));
+await t("the owner cannot edit anything else", assertFails(updateDoc(doc(owner, "opsOutbox", "e1"), { summary: "x" })));
+await t("nobody deletes events", assertFails(deleteDoc(doc(owner, "opsOutbox", "e1"))));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 await env.cleanup();
 process.exit(fail ? 1 : 0);

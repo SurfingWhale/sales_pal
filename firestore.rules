@@ -260,6 +260,25 @@ service cloud.firestore {
         && request.resource.data.status in ['new', 'imported', 'spam'];
     }
 
+    // Events for Ops (lib/opsOutbox.ts): any signed-in user adds one for their
+    // own sale; only the owner reads it and accepts or rejects it.
+    match /opsOutbox/{eventId} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['v', 'type', 'uid', 'ref', 'summary', 'createdAt', 'status'])
+        && request.resource.data.v == 1
+        && request.resource.data.type in ['invoice.paid', 'quote.accepted']
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.ref is string && request.resource.data.ref.size() <= 200
+        && request.resource.data.summary is string && request.resource.data.summary.size() <= 200
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.status == 'pending';
+      allow read: if isOwner();
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['accepted', 'rejected'];
+      allow delete: if false;
+    }
+
     // ---- the lead's shape (v1) ------------------------------------------
     function str(v, max) { return v is string && v.size() <= max; }
     function opt(m, k, max) { return !(k in m) || str(m[k], max); }
