@@ -9,6 +9,9 @@ import Icon from "@/components/Icon";
 import { btnMuted, btnPrimary, font } from "@/components/ui";
 import { authFetch } from "@/lib/authFetch";
 import AccessAdmin from "@/components/AccessAdmin";
+import BusinessEditor from "@/components/BusinessEditor";
+import { Business, accountsOf } from "@/lib/billing";
+import { canEditCatalog, useSpace } from "@/lib/space";
 
 // Profil & Pengaturan as a settings list (QA 16 Okt: "belum halus"): one
 // avatar you can change, then grouped rows of one height — an icon tile, a
@@ -79,13 +82,19 @@ const Switch = ({ on }: { on: boolean }) => (
 
 const Chevron = () => <span aria-hidden="true" style={{ color: "var(--app-muted)", fontSize: 18, lineHeight: 1 }}>›</span>;
 
-export default function ProfileSheet({ uid, name, email, version, isDark, onTheme, onCheckUpdate, checking, update, onRefresh, refreshing, onLogout, onClose, anchor }: {
+export default function ProfileSheet({ uid, name, email, version, isDark, onTheme, onCheckUpdate, checking, update, onRefresh, refreshing, onLogout, onClose, anchor, business }: {
+  business: Business;  // the workspace's live Profil bisnis (already loaded by the app)
   uid: string; name: string; email: string; version: string; isDark: boolean; onTheme: () => void;
   onCheckUpdate: () => void; checking: boolean; update: { latest?: string; hasUpdate?: boolean; error?: boolean } | null;
   onRefresh: () => void; refreshing: boolean; onLogout: () => void; onClose: () => void;
   anchor?: RefObject<HTMLElement>;
 }) {
   const avatar = useMyAvatar(uid);
+  // Profil bisnis of the workspace you're in: kop, accounts, invoice rules.
+  const space = useSpace();
+  const canBiz = canEditCatalog(space);
+  const [biz, setBiz] = useState(false);
+  const nAcc = accountsOf(business).length;
   // Wider than a phone, it opens as a popover under the button that opened it,
   // like the bell's (globals.css .sp-popover); a phone keeps the full-screen sheet.
   const [at, setAt] = useState<{ top: number; right: number } | null>(null);
@@ -163,6 +172,13 @@ export default function ProfileSheet({ uid, name, email, version, isDark, onThem
             onClick={() => setAdmining(true)} last />}
         </div>
 
+        <div style={caption}>Bisnis{space.kind === "guild" ? ` · ${space.name}` : ""}</div>
+        <div style={group}>
+          <Row icon="briefcase" tint="#0f766e" label="Profil bisnis"
+            hint={canBiz ? [business.name || "Nama & kop belum diisi", nAcc ? `${nAcc} rekening` : "rekening belum diisi"].join(" · ") : "Kop, rekening & aturan invoice diatur Leader/Officer guild."}
+            trailing={canBiz ? <Chevron /> : undefined} onClick={canBiz ? () => setBiz(true) : undefined} last />
+        </div>
+
         <div style={caption}>Aplikasi</div>
         <div style={group}>
           <Row icon={isDark ? "moon" : "sun"} tint="#5b5bd6" label="Tampilan" hint={isDark ? "Gelap" : "Terang"} trailing={<Switch on={isDark} />} onClick={onTheme} pressed={isDark} />
@@ -191,6 +207,7 @@ export default function ProfileSheet({ uid, name, email, version, isDark, onThem
       <div style={{ display: "contents" }} onClick={e => e.stopPropagation()}>
         {picking && <AvatarPicker uid={uid} current={avatar} name={name || email} onClose={() => setPicking(false)} />}
         {admining && <AccessAdmin onClose={() => setAdmining(false)} />}
+        {biz && <BusinessEditor business={business} onClose={() => setBiz(false)} />}
       </div>
     </div>
   );

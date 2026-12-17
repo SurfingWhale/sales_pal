@@ -238,8 +238,15 @@ export interface Business {
   tagline?: string;        // what you do, under the name: "Fotografi & video event"
   logo?: string;           // small PNG/JPEG data URL (lib/image.ts), max ~120 KB
   address?: string;
+  // Every account clients may pay into. bank/accountNo/accountName above stay
+  // the main one (the first here), which new invoices print by default.
+  accounts?: BankAccount[];
   docs?: DocDefaults;      // copied into each new quote, then the quote's own
 }
+
+// One place to transfer to: "BCA 123… a.n. Nama". label tells two apart
+// ("Bisnis", "Pribadi") and is never printed.
+export interface BankAccount { bank: string; accountNo: string; accountName: string; label?: string }
 
 // The business's defaults for new paperwork (PRD-011 §4). Every field is
 // optional; nothing assumes a 50% deposit or that it is non-refundable.
@@ -252,6 +259,8 @@ export interface DocDefaults {
   cancellation?: string;   // cancellation and rescheduling
   schedule?: Term[];       // default payment schedule; none = from dpPercent
   taxPercent?: number;
+  dueDays?: number;        // invoice due this many days after its date (7 when unset)
+  invoiceNote?: string;    // "Catatan untuk klien" on each new invoice
   spkAuto?: boolean;       // tick the work agreement when sending a quote
   spkTitle?: string;       // "Perjanjian Kerja"
   spkTemplate?: string;
@@ -261,14 +270,29 @@ export interface DocDefaults {
 // What a sent quote carries of the defaults.
 export type DocTerms = Pick<DocDefaults, "dpWhen" | "finalWhen" | "revisions" | "cancellation">;
 
-export type Issuer = Omit<Business, "docs">;
+export type Issuer = Omit<Business, "docs" | "accounts">;
 
 export const EMPTY_BUSINESS: Business = { name: "", phone: "", email: "", bank: "", accountNo: "", accountName: "", footer: "", tagline: "", logo: "", address: "" };
 
-export function issuerOf(b: Business): Issuer {
-  const { docs: _docs, ...rest } = b; // eslint-disable-line @typescript-eslint/no-unused-vars
-  return { ...EMPTY_BUSINESS, ...rest };
+export function issuerOf(b: Business, account?: BankAccount): Issuer {
+  const { docs: _docs, accounts: _accounts, ...rest } = b; // eslint-disable-line @typescript-eslint/no-unused-vars
+  const main = account || accountsOf(b)[0];
+  return { ...EMPTY_BUSINESS, ...rest, ...(main ? { bank: main.bank, accountNo: main.accountNo, accountName: main.accountName } : {}) };
 }
+
+// The business's accounts, main one first. Older profiles have only the
+// single bank/accountNo/accountName.
+export function accountsOf(b: Pick<Business, "accounts" | "bank" | "accountNo" | "accountName">): BankAccount[] {
+  const list = (b.accounts || []).filter(a => a.bank?.trim() || a.accountNo?.trim());
+  if (list.length) return list;
+  return b.bank?.trim() || b.accountNo?.trim() ? [{ bank: b.bank || "", accountNo: b.accountNo || "", accountName: b.accountName || "" }] : [];
+}
+
+export const sameAccount = (a: Pick<BankAccount, "bank" | "accountNo">, b: Pick<BankAccount, "bank" | "accountNo">) =>
+  (a.bank || "").trim().toLowerCase() === (b.bank || "").trim().toLowerCase() && (a.accountNo || "").replace(/\D/g, "") === (b.accountNo || "").replace(/\D/g, "");
+
+// The days a new invoice gives the client to pay.
+export const dueDaysOf = (b: Business) => (b.docs?.dueDays && b.docs.dueDays > 0 ? b.docs.dueDays : 7);
 export function termsOf(b: Business): DocTerms {
   const d = b.docs || {};
   return { dpWhen: d.dpWhen || "", finalWhen: d.finalWhen || "", revisions: d.revisions || "", cancellation: d.cancellation || "" };

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { deleteDoc, deleteField, setDoc, updateDoc } from "firebase/firestore";
 import { spaceDoc, stamp, useSpace } from "@/lib/space";
 import { Component,
-  Business, Invoice, InvoiceState, Service, addDays, issuerOf, balance, nextNumber, daysBetween, dpAmount, invoiceColor, invoiceState, invoiceText,
+  Business, Invoice, InvoiceState, Service, addDays, dueDaysOf, issuerOf, balance, nextNumber, daysBetween, dpAmount, invoiceColor, invoiceState, invoiceText,
   isIssued, longDate, owed, paid, rupiah, rupiahShort, today, total,
 } from "@/lib/billing";
 import PrintSheet from "@/components/PrintSheet";
@@ -120,7 +120,10 @@ export default function Invoices({ invoices, business, leads, services, componen
   // A closing without a quote gets its invoice straight away; any invoice can be fixed later.
   function startNew() {
     const d = today();
-    setEditing({ id: "", number: "", leadId: "", leadName: "", contact: "", phone: "", items: [], discount: 0, dpPercent: 50, notes: "", date: d, dueDate: addDays(d, 7) });
+    // Starts from Profil bisnis: DP, tax, due days, the note, the kop and the main account.
+    const docs = business.docs || {};
+    setEditing({ id: "", number: "", leadId: "", leadName: "", contact: "", phone: "", items: [], discount: 0, dpPercent: docs.dpPercent ?? 50, notes: docs.invoiceNote || "",
+      date: d, dueDate: addDays(d, dueDaysOf(business)), ...(docs.taxPercent ? { taxPercent: docs.taxPercent } : {}), issuer: issuerOf(business) });
   }
 
   async function saveInvoice(d: DocDraft) {
@@ -130,8 +133,9 @@ export default function Invoices({ invoices, business, leads, services, componen
       number: d.number || nextNumber("INV", invoices.map(i => i.number)),
       quoteId: old?.quoteId || "", leadId: d.leadId, leadName: d.leadName.trim(), contact: d.contact.trim(), phone: d.phone.trim(),
       items: cleanItems(d.items), discount: d.discount, dpPercent: d.dpPercent, notes: d.notes.trim(),
-      date: d.date, dueDate: d.dueDate || addDays(d.date, 7), payments: old?.payments || [],
-      issuer: old?.issuer || issuerOf(business),
+      date: d.date, dueDate: d.dueDate || addDays(d.date, dueDaysOf(business)), payments: old?.payments || [],
+      // Kop & rekening in the editor: fixed per invoice, refreshed from Profil bisnis on request.
+      issuer: d.issuer || old?.issuer || issuerOf(business),
       ...(d.taxPercent ? { taxPercent: d.taxPercent } : {}),
       // New ones start as a draft; an old one keeps its state (none = issued).
       ...(old ? { ...(old.issue ? { issue: old.issue } : {}), ...(old.issuedAt ? { issuedAt: old.issuedAt } : {}), ...(old.term ? { term: old.term } : {}) } : { issue: "Draft" as const }),
@@ -348,7 +352,7 @@ export default function Invoices({ invoices, business, leads, services, componen
         </div>
       )}
 
-      {editing && <DocEditor kind="invoice" initial={editing} leads={leads} services={services} components={components} onSave={saveInvoice} onClose={() => setEditing(null)} />}
+      {editing && <DocEditor kind="invoice" initial={editing} leads={leads} services={services} components={components} business={business} onSave={saveInvoice} onClose={() => setEditing(null)} />}
       {billing && (
         <WaSendSheet title={`Tagih ${billing.number}`} who={billing.leadName || "klien"} phone={billing.phone} text={invoiceText(billing, billing.issuer || business)}
           makeFiles={async () => [{ blob: await buildPdf({ kind: "invoice", data: billing }, billing.issuer || business), name: pdfName({ kind: "invoice", data: billing }) }]}

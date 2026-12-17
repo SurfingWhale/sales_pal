@@ -1491,7 +1491,7 @@ export const flows = [
         await page.locator("#biz-doc-finalWhen").fill("H-1 acara");
         await page.locator("#biz-doc-revisions").fill("1x revisi minor");
         await page.locator("#biz-doc-spkAuto").check();
-        await page.getByRole("button", { name: "Simpan kop" }).click();
+        await page.getByRole("button", { name: "Simpan profil bisnis" }).click();
         await page.locator("#biz-name").waitFor({ state: "detached" });
       });
       await t.step("add a package", async () => {
@@ -1549,7 +1549,7 @@ export const flows = [
         await go(page, "Jualan", "Paket");
         await page.getByRole("button", { name: "Kop & logo" }).click();
         await page.locator("#biz-name").fill("Studio Baru");
-        await page.getByRole("button", { name: "Simpan kop" }).click();
+        await page.getByRole("button", { name: "Simpan profil bisnis" }).click();
         await page.locator("#biz-name").waitFor({ state: "detached" });
         await go(page, "Jualan", "Penawaran");
         await page.getByRole("button", { name: "PDF", exact: true }).first().click();
@@ -1559,7 +1559,7 @@ export const flows = [
         await go(page, "Jualan", "Paket");
         await page.getByRole("button", { name: "Kop & logo" }).click();
         await page.locator("#biz-name").fill("Studio Flow");
-        await page.getByRole("button", { name: "Simpan kop" }).click();
+        await page.getByRole("button", { name: "Simpan profil bisnis" }).click();
         await page.locator("#biz-name").waitFor({ state: "detached" });
         await go(page, "Jualan", "Penawaran");
       });
@@ -1671,6 +1671,39 @@ export const flows = [
         const body = readFileSync(await dl.path()).toString("latin1");
         for (const want of ["Flow Night", "DETAIL ACARA", "Jl. Flow No. 1", "LAYANAN & SCOPE", "Workshop, candid", "DELIVERABLES", "1 reel recap"]) if (!body.includes(want)) throw new Error(`PDF is missing "${want}"`);
         await modal(page).getByRole("button", { name: "Tutup", exact: true }).click();
+      });
+      await t.step("one invoice's kop & rekening: new phone, account emptied, not printed", async () => {
+        const card = page.locator("div").filter({ has: page.getByText("Kafe Flow", { exact: true }) }).filter({ has: page.getByRole("button", { name: "Edit", exact: true }) }).last();
+        await card.getByRole("button", { name: "Edit", exact: true }).click();
+        if ((await page.locator("#doc-pay-no").inputValue()) !== "1234567") throw new Error("the invoice does not show its account");
+        await page.locator("#doc-pay-phone").fill("0899000111");
+        await modal(page).getByRole("button", { name: "Kosongin rekening" }).click();
+        if (await page.locator("#doc-pay-no").inputValue()) throw new Error("the account is still filled");
+        await modal(page).getByRole("button", { name: "Simpan", exact: true }).click();
+        await page.locator("#doc-client").waitFor({ state: "detached" });
+        await card.getByRole("button", { name: "PDF", exact: true }).click();
+        await page.locator(".print-root").getByText("0899000111", { exact: false }).waitFor();
+        if (await page.locator(".print-root").getByText("PEMBAYARAN", { exact: true }).count()) throw new Error("an emptied account is still printed");
+        const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 15000 }), page.getByRole("button", { name: "Simpan / kirim PDF" }).click()]);
+        const { readFileSync } = await import("node:fs");
+        const body = readFileSync(await dl.path()).toString("latin1");
+        if (!body.includes("0899000111")) throw new Error("PDF is missing the new phone");
+        if (body.includes("PEMBAYARAN") || body.includes("1234567")) throw new Error("PDF still prints the account");
+        await modal(page).getByRole("button", { name: "Tutup", exact: true }).click();
+      });
+      await t.step("Profil bisnis in Profil & Pengaturan: several accounts, kept in a box", async () => {
+        await page.getByRole("button", { name: "Profil dan pengaturan" }).click();
+        await page.getByRole("button", { name: /^Profil bisnis/ }).click();
+        await page.getByRole("button", { name: "+ Tambah rekening" }).click();
+        await page.locator("#biz-bank-1").fill("Mandiri");
+        await page.locator("#biz-accountNo-1").fill("7654321");
+        await page.locator("#biz-accountName-1").fill("Flow Dua");
+        await page.locator("#biz-doc-dueDays").fill("14");
+        const box = await page.getByRole("list", { name: "Rekening" }).boundingBox();
+        if (!box || Math.round(box.height) !== 300) throw new Error(`account box is ${box?.height}px, not 300`);
+        await page.getByRole("button", { name: "Simpan profil bisnis" }).click();
+        await page.locator("#biz-bank-1").waitFor({ state: "detached" });
+        await page.getByRole("dialog", { name: "Profil & Pengaturan" }).getByRole("button", { name: "Tutup" }).click();
       });
       await t.step("Kop & logo over the PDF: back closes Kop, then the PDF", async () => {
         await page.getByRole("button", { name: "PDF", exact: true }).first().click();
@@ -2207,7 +2240,7 @@ export const flows = [
       await check("Tarik dari WhatsApp", () => leadDlg().getByRole("button", { name: "Tarik dari WhatsApp" }).first().click());
       await t.step("close the lead", () => closeAll(page));
       await check("Profil", () => page.getByRole("button", { name: "Profil dan pengaturan" }).click());
-      await check("Kop & logo", async () => { await go(page, "Jualan", "Paket"); await page.getByRole("button", { name: "Kop & logo" }).click(); }, { last: "Simpan kop" });
+      await check("Kop & logo", async () => { await go(page, "Jualan", "Paket"); await page.getByRole("button", { name: "Kop & logo" }).click(); }, { last: "Simpan profil bisnis" });
       await t.step("a brand logo fills the letterhead", async () => {
         await go(page, "Jualan", "Paket");
         await page.getByRole("button", { name: "Kop & logo" }).click();

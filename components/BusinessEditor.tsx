@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { setDoc } from "firebase/firestore";
 import { spaceDoc, useSpace } from "@/lib/space";
-import { Business, DocDefaults, EMPTY_BUSINESS } from "@/lib/billing";
+import { BankAccount, Business, DocDefaults, EMPTY_BUSINESS, accountsOf } from "@/lib/billing";
 import { DEFAULT_NDA, DEFAULT_SPK, DEFAULT_SPK_TITLE } from "@/lib/agreements";
 import { logoImage } from "@/lib/image";
 import { btnMuted, btnPrimary, chip, font, inputStyle, label, modalBox } from "@/components/ui";
@@ -15,12 +15,17 @@ const BRANDS = [
   { id: "untmd-sports", name: "UNTMD Sports", tagline: "Fotografi olahraga & padel", src: "/brand-logos/untmd-sports.png" },
 ];
 
-// The letterhead on every quote and invoice: logo, name, what you do,
-// contacts, where to transfer, and the terms (QA 11 Okt: "embed logo as
-// trusted dan kirim TNC").
+// Profil bisnis: the letterhead on every quote and invoice (logo, name, what
+// you do, contacts), the accounts clients pay into, the rules new invoices
+// and quotes start from, and the terms (QA 11 Okt: "embed logo as trusted dan
+// kirim TNC"; QA 17 Des: "setting profile bisa masuk mode bisnis").
+const NO_ACCOUNT: BankAccount = { bank: "", accountNo: "", accountName: "", label: "" };
+
 export default function BusinessEditor({ business, onClose }: { business: Business; onClose: () => void }) {
   const space = useSpace();
   const [b, setB] = useState<Business>({ ...EMPTY_BUSINESS, ...business });
+  const [accounts, setAccounts] = useState<BankAccount[]>(() => { const a = accountsOf(business); return a.length ? a.map(x => ({ ...NO_ACCOUNT, ...x })) : [{ ...NO_ACCOUNT }]; });
+  const setAccount = (i: number, p: Partial<BankAccount>) => setAccounts(cur => cur.map((a, n) => (n === i ? { ...a, ...p } : a)));
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -44,8 +49,14 @@ export default function BusinessEditor({ business, onClose }: { business: Busine
   async function save() {
     setBusy(true);
     try {
+      // The first account is the main one, kept in the old single fields too
+      // so every older reader (PDF, WA text) prints it.
+      const list = accounts.map(a => ({ bank: a.bank.trim(), accountNo: a.accountNo.trim(), accountName: a.accountName.trim(), ...(a.label?.trim() ? { label: a.label.trim() } : {}) }))
+        .filter(a => a.bank || a.accountNo);
+      const main = list[0] || { bank: "", accountNo: "", accountName: "" };
+      const out: Business = { ...b, accounts: list, bank: main.bank, accountNo: main.accountNo, accountName: main.accountName };
       // Emptied defaults come out as undefined, which Firestore refuses.
-      await setDoc(spaceDoc(space, "settings", "business"), JSON.parse(JSON.stringify(b)));
+      await setDoc(spaceDoc(space, "settings", "business"), JSON.parse(JSON.stringify(out)));
       onClose();
     } catch {
       setMsg("Gagal nyimpen. Cek koneksi lalu coba lagi.");
@@ -74,9 +85,9 @@ export default function BusinessEditor({ business, onClose }: { business: Busine
 
   return (
     <div className="modal-overlay" onClick={() => { if (!busy) onClose(); }} style={{ zIndex: 160 }}>
-      <div onClick={e => e.stopPropagation()} aria-label="Kop invoice & penawaran" className="sp-sell" style={{ ...modalBox, maxWidth: 520 }}>
-        <div style={{ fontSize: 16, fontWeight: 700, fontFamily: font, marginBottom: 6 }}>Kop invoice & penawaran</div>
-        <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 20 }}>Muncul di atas tiap PDF dan di akhir pesan WA. Isi sekali, kepakai terus.</div>
+      <div onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Profil bisnis" className="sp-sell" style={{ ...modalBox, maxWidth: 520 }}>
+        <div style={{ fontSize: 16, fontWeight: 700, fontFamily: font, marginBottom: 6 }}>Profil bisnis</div>
+        <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 20 }}>Kop, rekening, dan aturan yang dipakai tiap invoice & penawaran baru. Invoice lama bisa ikut diperbarui dari Edit invoice → Kop & rekening.</div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 16 }}>
           <div style={{ width: 72, height: 72, borderRadius: 12, background: "#fff", border: "1px solid var(--app-border)", display: "grid", placeItems: "center", overflow: "hidden", flexShrink: 0 }}>
@@ -110,10 +121,43 @@ export default function BusinessEditor({ business, onClose }: { business: Busine
           {field("tagline", "Jasa apa", "mis. Fotografi & video event", "1/-1")}
           {field("phone", "WhatsApp", "0812…", "auto", "tel")}
           {field("email", "Email", "halo@contoh.id", "auto", "email")}
-          {field("address", "Alamat / kota", "mis. Jakarta Selatan", "1/-1")}
-          {field("bank", "Bank", "BCA")}
-          {field("accountNo", "No. rekening", "123…", "auto", "text")}
-          {field("accountName", "Atas nama", "Nama di rekening", "1/-1")}
+          {field("address", "Alamat di kop", "mis. Jl. Contoh No. 1, Jakarta Selatan", "1/-1")}
+
+          <div style={{ gridColumn: "1/-1", marginTop: 12 }}>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>Rekening</div>
+            <div style={{ fontSize: 12, color: "var(--app-muted)", marginTop: 2 }}>Yang paling atas jadi rekening utama di invoice baru. Tiap invoice bisa pilih rekening lain.</div>
+          </div>
+          <div role="list" aria-label="Rekening" style={{ gridColumn: "1/-1", height: 300, overflowY: "auto", overscrollBehavior: "contain", display: "flex", flexDirection: "column", gap: 10, padding: 2 }}>
+            {accounts.map((a, i) => {
+              const sfx = i ? `-${i}` : "";
+              return (
+                <div key={i} role="listitem" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, padding: "8px 12px 12px", borderRadius: 12, background: "var(--app-inner)", flexShrink: 0 }}>
+                  <div style={{ gridColumn: "1/-1", display: "flex", alignItems: "center", gap: 8, minHeight: 32 }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: "var(--app-muted)" }}>{i === 0 ? "Utama" : `Rekening ${i + 1}`}</span>
+                    {i > 0 && <button type="button" onClick={() => setAccounts(cur => [cur[i], ...cur.filter((_, n) => n !== i)])} style={{ ...chip, marginLeft: "auto", minHeight: 32, color: "var(--brand-text)", fontWeight: 700 }}>Jadikan utama</button>}
+                    {accounts.length > 1 && <button type="button" onClick={() => setAccounts(cur => cur.filter((_, n) => n !== i))} aria-label={`Hapus rekening ${i + 1}`} style={{ ...chip, marginLeft: i ? 0 : "auto", minHeight: 32, color: "var(--app-text)" }}>Hapus</button>}
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <label htmlFor={`biz-bank${sfx}`} style={label}>Bank</label>
+                    <input id={`biz-bank${sfx}`} value={a.bank} onChange={e => setAccount(i, { bank: e.target.value })} style={inputStyle} placeholder="BCA" />
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <label htmlFor={`biz-accountNo${sfx}`} style={label}>No. rekening</label>
+                    <input id={`biz-accountNo${sfx}`} inputMode="numeric" value={a.accountNo} onChange={e => setAccount(i, { accountNo: e.target.value })} style={inputStyle} placeholder="123…" />
+                  </div>
+                  <div style={{ gridColumn: "1/-1", minWidth: 0 }}>
+                    <label htmlFor={`biz-accountName${sfx}`} style={label}>Atas nama</label>
+                    <input id={`biz-accountName${sfx}`} value={a.accountName} onChange={e => setAccount(i, { accountName: e.target.value })} style={inputStyle} placeholder="Nama di rekening" />
+                  </div>
+                  <div style={{ gridColumn: "1/-1", minWidth: 0 }}>
+                    <label htmlFor={`biz-accountLabel${sfx}`} style={label}>Nama pengingat (ga dicetak)</label>
+                    <input id={`biz-accountLabel${sfx}`} value={a.label || ""} onChange={e => setAccount(i, { label: e.target.value })} style={inputStyle} placeholder="mis. Rekening bisnis" />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <button type="button" onClick={() => setAccounts(cur => [...cur, { ...NO_ACCOUNT }])} style={{ ...chip, gridColumn: "1/-1", justifySelf: "start", minHeight: 44, fontWeight: 700, color: "var(--brand-text)" }}>+ Tambah rekening</button>
           <div style={{ gridColumn: "1/-1" }}>
             <label htmlFor="biz-footer" style={label}>Syarat & ketentuan</label>
             <textarea id="biz-footer" value={b.footer} onChange={e => setB({ ...b, footer: e.target.value })} style={{ ...inputStyle, resize: "vertical", height: 96 }}
@@ -121,14 +165,20 @@ export default function BusinessEditor({ business, onClose }: { business: Busine
           </div>
 
           <div style={{ gridColumn: "1/-1", marginTop: 12 }}>
-            <div style={{ fontSize: 15, fontWeight: 700 }}>Default dokumen</div>
-            <div style={{ fontSize: 12, color: "var(--app-muted)", marginTop: 2 }}>Disalin ke tiap penawaran baru dan ke SPK-nya. Ubah di sini ga mengubah dokumen yang udah dikirim.</div>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>Aturan invoice & penawaran</div>
+            <div style={{ fontSize: 12, color: "var(--app-muted)", marginTop: 2 }}>Disalin ke tiap penawaran dan invoice baru (dan SPK-nya). Ubah di sini ga mengubah dokumen yang udah dikirim.</div>
           </div>
           {dfield("validDays", "Penawaran berlaku (hari)", "14", "auto", true)}
           {dfield("dpPercent", "DP (%)", "50 · kosongin kalau bayar penuh", "auto", true)}
           {dfield("dpWhen", "DP dibayar kapan", "mis. saat booking")}
           {dfield("finalWhen", "Pelunasan kapan", "mis. H-1 acara")}
           {dfield("taxPercent", "Pajak (%)", "kosongin kalau ga ada, mis. 11", "auto", true)}
+          {dfield("dueDays", "Jatuh tempo invoice (hari)", "7", "auto", true)}
+          <div style={{ gridColumn: "1/-1" }}>
+            <label htmlFor="biz-doc-invoiceNote" style={label}>Catatan bawaan di invoice</label>
+            <textarea id="biz-doc-invoiceNote" value={docs.invoiceNote || ""} onChange={e => setDocs({ invoiceNote: e.target.value })} style={{ ...inputStyle, resize: "vertical", height: 72 }}
+              placeholder="mis. Mohon kirim bukti transfer ke WhatsApp setelah membayar." />
+          </div>
           <label style={{ gridColumn: "1/-1", display: "flex", alignItems: "center", gap: 12, minHeight: 44, cursor: "pointer" }}>
             <input id="biz-doc-spkAuto" type="checkbox" checked={!!docs.spkAuto} onChange={e => setDocs({ spkAuto: e.target.checked || undefined })}
               style={{ width: 22, height: 22, accentColor: "#005eb0", flexShrink: 0 }} />
@@ -157,7 +207,7 @@ export default function BusinessEditor({ business, onClose }: { business: Busine
         <div role="status" style={{ fontSize: 12, color: "color-mix(in srgb, #ff4444 55%, var(--app-text))", marginTop: msg ? 10 : 0 }}>{msg}</div>
         <div className="sp-form-foot">
           <button onClick={onClose} disabled={busy} style={btnMuted}>Batal</button>
-          <button onClick={save} disabled={busy} style={{ ...btnPrimary, opacity: busy ? 0.6 : 1 }}>{busy ? "Menyimpan…" : "Simpan kop"}</button>
+          <button onClick={save} disabled={busy} style={{ ...btnPrimary, opacity: busy ? 0.6 : 1 }}>{busy ? "Menyimpan…" : "Simpan profil bisnis"}</button>
         </div>
       </div>
     </div>

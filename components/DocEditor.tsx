@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { setDoc } from "firebase/firestore";
 import {
-  Brief, COMPONENT_KINDS, COMPONENT_UNITS, Component, CostLine, LineItem, MARGIN_TARGET, QuoteTemplate, Service, Term,
+  BankAccount, Brief, Business, Issuer, COMPONENT_KINDS, accountsOf, issuerOf, sameAccount, COMPONENT_UNITS, Component, CostLine, LineItem, MARGIN_TARGET, QuoteTemplate, Service, Term,
   addDays, costOf, daysBetween, jobCostOf, marginOf, priceFloor, productionOf, rupiah, scheduleSum, subtotal, taxAmount, termAmounts, total,
 } from "@/lib/billing";
 import { mapsUrl, validGeo } from "@/lib/geo";
@@ -40,6 +40,7 @@ export interface DocDraft extends Brief {
   taxPercent?: number;
   schedule?: Term[];     // quote: payment schedule
   production?: CostLine[]; // quote: what the job costs you beyond the items (internal)
+  issuer?: Issuer;       // invoice: the letterhead and account its PDF prints
 }
 
 const num = (v: string) => parseInt(v.replace(/\D/g, ""), 10) || 0;
@@ -79,8 +80,9 @@ function Section({ t, hint, id, children }: { t: string; hint?: string; id?: str
 const alertStyle = { margin: "6px 0 0", fontSize: 12, fontWeight: 600, color: "var(--hot)" } as const;
 const removeStyle = { background: "none", border: "none", color: "color-mix(in srgb, #ff4444 55%, var(--app-text))", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" } as const;
 
-export default function DocEditor({ kind, initial, leads, services, components = [], templates = [], onSave, onClose }: {
+export default function DocEditor({ kind, initial, leads, services, components = [], templates = [], business, onSave, onClose }: {
   kind: "quote" | "invoice";
+  business?: Business;   // invoice: the live Profil bisnis, to pick an account or refresh the kop from
   initial: DocDraft;
   leads: LeadRef[];
   services: Service[];
@@ -474,6 +476,60 @@ export default function DocEditor({ kind, initial, leads, services, components =
               </>}
         </div>
       </Section>
+
+      {kind === "invoice" && (() => {
+        const iss: Issuer = d.issuer || (business ? issuerOf(business) : { name: "", phone: "", email: "", bank: "", accountNo: "", accountName: "", footer: "" });
+        const setIss = (p: Partial<Issuer>) => set({ issuer: { ...iss, ...p } });
+        const accs = business ? accountsOf(business) : [];
+        const pick = (a: BankAccount) => setIss({ bank: a.bank, accountNo: a.accountNo, accountName: a.accountName });
+        const fresh = business ? issuerOf(business, accs.find(a => sameAccount(a, iss)) || accs[0]) : null;
+        const isFresh = fresh && JSON.stringify(fresh) === JSON.stringify({ ...fresh, ...iss });
+        return (
+          <Section id="doc-pay" t="Kop & rekening" hint="Yang dicetak di PDF invoice ini: rekening tujuan transfer, dan nama, kontak, alamat di kop. Yang kosong ga dicetak.">
+            {accs.length > 0 && (
+              <>
+                <div id="doc-pay-pick-l" style={label}>Transfer ke</div>
+                <div role="radiogroup" aria-labelledby="doc-pay-pick-l" style={{ height: 168, overflowY: "auto", overscrollBehavior: "contain", display: "flex", flexDirection: "column", gap: 8, padding: 2, marginBottom: 12 }}>
+                  {accs.map((a, i) => {
+                    const on = sameAccount(a, iss) && (a.accountName || "") === (iss.accountName || "");
+                    return (
+                      <button key={i} type="button" role="radio" aria-checked={on} onClick={() => pick(a)}
+                        style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, minHeight: 52, padding: "8px 12px", borderRadius: 12, cursor: "pointer", fontFamily: "inherit", textAlign: "left", flexShrink: 0,
+                          color: "var(--app-text)", background: on ? "color-mix(in srgb, #005eb0 10%, var(--app-card))" : "var(--app-card)", border: `${on ? 2 : 1}px solid ${on ? "#005eb0" : "var(--app-border)"}` }}>
+                        <span style={{ fontSize: 14, fontWeight: 700 }}>{a.bank} {a.accountNo}</span>
+                        <span style={{ fontSize: 12, color: "var(--app-muted)" }}>{[a.accountName && `a.n. ${a.accountName}`, i === 0 ? "Utama" : "", a.label].filter(Boolean).join(" · ")}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+            <div style={grid}>
+              {input("doc-pay-bank", "Bank", iss.bank || "", v => setIss({ bank: v }), "BCA")}
+              {input("doc-pay-no", "No. rekening", iss.accountNo || "", v => setIss({ accountNo: v }), "123…")}
+              {input("doc-pay-name", "Atas nama", iss.accountName || "", v => setIss({ accountName: v }), "Nama di rekening", "text", "1/-1")}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", margin: "10px 0 16px" }}>
+              <button type="button" onClick={() => setIss({ bank: "", accountNo: "", accountName: "" })} disabled={!iss.bank && !iss.accountNo && !iss.accountName}
+                style={{ ...chip, minHeight: 44, fontWeight: 700, color: "var(--app-text)", opacity: !iss.bank && !iss.accountNo && !iss.accountName ? 0.5 : 1 }}>Kosongin rekening</button>
+              <span style={{ fontSize: 12, color: "var(--app-muted)", flex: "1 1 200px" }}>{iss.bank && iss.accountNo ? "Rekening ini dicetak di bagian Pembayaran." : "Rekening kosong: bagian Pembayaran ga dicetak di PDF."}</span>
+            </div>
+            <div style={grid}>
+              {input("doc-pay-biz", "Nama bisnis di kop", iss.name || "", v => setIss({ name: v }), "mis. Studio Contoh", "text", "1/-1")}
+              {input("doc-pay-phone", "No. HP / WA bisnis", iss.phone || "", v => setIss({ phone: v }), "0812…", "tel")}
+              {input("doc-pay-email", "Email", iss.email || "", v => setIss({ email: v }), "halo@contoh.id", "email")}
+              {input("doc-pay-address", "Alamat di kop", iss.address || "", v => setIss({ address: v }), "mis. Jl. Contoh No. 1, Jakarta Selatan", "text", "1/-1")}
+            </div>
+            {fresh && (
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 12 }}>
+                <button type="button" onClick={() => set({ issuer: fresh })} disabled={!!isFresh}
+                  style={{ ...chip, minHeight: 44, fontWeight: 700, color: "var(--brand-text)", opacity: isFresh ? 0.6 : 1 }}>{isFresh ? "Udah sama dengan Profil bisnis" : "Pakai kop & rekening dari Profil bisnis"}</button>
+                <span style={{ fontSize: 12, color: "var(--app-muted)", flex: "1 1 200px" }}>Ubahan di sini cuma buat invoice ini. Buat invoice baru, atur di Profil → Profil bisnis.</span>
+              </div>
+            )}
+          </Section>
+        );
+      })()}
 
       {kind === "quote" && (
         <Section id="doc-schedule" t="Jadwal pembayaran" hint="DP, termin, pelunasan. Totalnya 100%. Tiap baris nanti bisa jadi invoice sendiri.">

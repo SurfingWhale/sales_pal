@@ -7,7 +7,7 @@ import { setDoc, deleteDoc, updateDoc, arrayUnion, deleteField } from "firebase/
 import { spaceDoc, stamp, useSpace } from "@/lib/space";
 import { Component, QuoteTemplate,
   Business, Invoice, LineItem, QUOTE_STATUS, Quote, QuoteStatus, Service,
-  addDays, issuerOf, isIssued, paid, scheduleOf, termAmounts, termsOf, daysBetween, longDate, nextNumber, quoteColor, quoteText, rupiah, rupiahShort, subtotal, today, total, waLink, waNumber,
+  addDays, dueDaysOf, issuerOf, isIssued, paid, scheduleOf, termAmounts, termsOf, daysBetween, longDate, nextNumber, quoteColor, quoteText, rupiah, rupiahShort, subtotal, today, total, waLink, waNumber,
 } from "@/lib/billing";
 import PrintSheet from "@/components/PrintSheet";
 import DocEditor, { DocDraft, LeadRef, briefOf, cleanCosts, cleanItems } from "@/components/DocEditor";
@@ -204,7 +204,7 @@ export default function Quotes({ quotes, invoices, leads, services, components, 
       items: whole ? q.items : [{ name: `${t.label} ${t.percent}% — ${q.project || q.number}`, qty: 1, price: amount, description: `Termin ${index + 1} dari ${terms.length} · penawaran ${q.number}${t.when ? ` · ${t.when}` : ""}` }],
       discount: whole ? q.discount : 0, dpPercent: 0, notes: q.notes,
       ...(whole && q.taxPercent ? { taxPercent: q.taxPercent } : {}),
-      date: d, dueDate: addDays(d, 7), payments: [],
+      date: d, dueDate: addDays(d, dueDaysOf(business)), payments: [],
       issuer: q.issuer || issuerOf(business), issue: "Draft",
       ...(whole ? {} : { term: { index, label: t.label, percent: t.percent } }),
       ...briefOf(q),

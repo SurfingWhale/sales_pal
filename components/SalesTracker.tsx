@@ -1119,7 +1119,7 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
       {showProfile && (
         <ProfileSheet uid={user.uid} name={user.displayName || ""} email={user.email || ""} version={APP_VERSION} isDark={isDark} onTheme={toggleTheme}
           onCheckUpdate={checkUpdate} checking={checkingUpdate} update={updateInfo} onRefresh={clearCacheAndReload} refreshing={clearing}
-          onLogout={handleLogout} onClose={() => setShowProfile(false)} anchor={profileBtn} />
+          onLogout={handleLogout} onClose={() => setShowProfile(false)} anchor={profileBtn} business={business} />
       )}
 
       {/* Atur target closing */}
