@@ -528,7 +528,8 @@ export function LeadPage({ lead, score, actions, onClose, shareFile, wide, start
             <p style={{ margin: "5px 0 0", fontSize: 14, color: "var(--app-muted)" }}>{[lead.contact, lead.category, p.wa?.category].filter(Boolean).join(" · ")}{lead.ownerName ? ` · 👤 ${lead.ownerName}` : ""}</p>
             <div style={{ marginTop: 12, display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
               <span style={{ height: 28, padding: "0 11px", borderRadius: 999, background: "var(--app-card)", border: "1px solid var(--app-border)", display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: "var(--app-ink-2)" }}><span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: stand.color }} />{stand.word}</span>
-              <StatusBadge status={lead.status} onEdit={() => setEditingLead(true)} card />
+              {/* Cold beside "Dibales" said two opposite things; a reply already outranks it. */}
+              {!(lead.status === "Cold" && stand.id !== "belum" && stand.id !== "dikontak") && <StatusBadge status={lead.status} onEdit={() => setEditingLead(true)} card />}
             </div>
             {missing.length > 0 && <p style={{ margin: "10px 0 0", fontSize: 13, color: "var(--app-muted)" }}>Kurang: {missing.join(", ")}</p>}
           </div>

@@ -380,6 +380,7 @@ export default function ProspectList({ prospects, ready, hunts, strategy, sessio
         </div>
       )}
 
+      <div className={embedded ? undefined : "sp-scrollbox"} role="list" aria-label="Daftar journey prospek">
       {shown.slice(0, limit).map(({ p, v }) => {
         const open = openId === p.id;
         const who = p.name ? `${p.name} (${p.handle})` : p.handle;
@@ -393,7 +394,7 @@ export default function ProspectList({ prospects, ready, hunts, strategy, sessio
           v.due && v.status !== "dnc" ? (v.due <= on ? (v.due < on ? `telat sejak ${longDate(v.due)}` : "hari ini") : `${v.parkedUntil ? "parkir s.d." : "follow-up"} ${longDate(v.due)}`) : "",
         ].filter(Boolean).join(" · ");
         return (
-          <div key={p.id} id={`pc-${p.id}`} className="sp-pcard">
+          <div key={p.id} id={`pc-${p.id}`} className="sp-pcard" role="listitem">
             {/* One card per person: who and where, how far along, the last thing said. */}
             <div className="sp-pcard-top">
               <button className="sp-pcard-main" onClick={() => { setOpenId(open ? null : p.id); o.stop(); }} aria-expanded={open} aria-haspopup="dialog" aria-label={`Journey ${who}`}>
@@ -411,8 +412,9 @@ export default function ProspectList({ prospects, ready, hunts, strategy, sessio
           </div>
         );
       })}
-      {contact}
       {shown.length > limit && <button onClick={() => setLimit(limit + PAGE)} style={{ ...chip, width: "100%", marginTop: 8, minHeight: 40 }}>Tampilkan {Math.min(PAGE, shown.length - limit)} lagi</button>}
+      </div>
+      {contact}
 
       {o.sheet}
     </div>

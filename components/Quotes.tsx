@@ -306,7 +306,7 @@ export default function Quotes({ quotes, invoices, leads, services, components, 
           <button onClick={() => setEditing(blank(business))} style={btnPrimary}>+ Buat penawaran</button>
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="sp-scrollbox" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {shown.slice(0, limit).map(q => {
             const waiting = q.status === "Terkirim" && q.sentAt ? daysBetween(q.sentAt, today()) : 0;
             const expired = q.status !== "Disetujui" && q.status !== "Ditolak" && q.validUntil < today();

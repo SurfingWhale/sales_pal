@@ -1314,3 +1314,16 @@ input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-dat
 .sp-thread-send { flex-shrink: 0; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: #005eb0; color: #fff; cursor: pointer; }
 .sp-thread-send:disabled { opacity: 0.4; cursor: default; }
 @media (max-width: 640px) { .sp-thread { max-width: none; height: 100dvh; border-radius: 0; padding-top: env(safe-area-inset-top, 0px); } }
+
+/* Owner rule: a list that can grow long scrolls inside its own fixed-height box,
+   never by stretching the page. Same height everywhere. */
+.sp-scrollbox { max-height: min(68svh, 620px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border-radius: 12px; }
+
+/* Quote and invoice cards: one row of real decisions, then the tools (Copy,
+   PDF, Edit/Revisi, Hapus) as quiet text buttons on a hairline, so a card
+   no longer reads as seven equal buttons (robot-touch finding 9). The hit
+   area stays 44px tall. */
+body .sp-doc-actions .sp-doc-tools { width: 100%; border-top: 1px solid var(--app-border); padding-top: 4px; margin-top: 4px; gap: 0 !important; }
+body .sp-doc-actions .sp-doc-tools > button { border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--app-muted) !important; font-weight: 600 !important; min-height: 44px; padding: 0 10px !important; }
+body .sp-doc-actions .sp-doc-tools > button:first-child { padding-left: 0 !important; }
+body .sp-doc-actions .sp-doc-tools > button.sp-del { color: color-mix(in srgb, #dc2626 70%, var(--app-text)) !important; }

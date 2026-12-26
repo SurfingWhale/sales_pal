@@ -236,7 +236,7 @@ export default function Invoices({ invoices, business, leads, services, componen
           <button onClick={startNew} style={btnPrimary}>+ Buat invoice</button>
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="sp-scrollbox" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {shown.slice(0, limit).map(inv => {
             const st = invoiceState(inv, now);
             const t = total(inv);

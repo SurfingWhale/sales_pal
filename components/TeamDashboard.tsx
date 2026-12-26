@@ -206,7 +206,7 @@ export default function TeamDashboard({ hunts, quotes, invoices, outreach, rejec
           <div className="sp-dash-row sp-dash-head" aria-hidden="true" style={{ fontSize: "var(--fs-micro)", color: "var(--app-muted)", padding: "0 var(--sp-2) var(--sp-2)", borderBottom: "1px solid var(--app-line-strong)" }}>
             <span>Sales</span><span>Aktivitas</span><span>Terkirim</span><span>Dibales</span><span>ETB</span><span>Penawaran</span><span>Closing</span><span>Uang masuk</span><span>Terakhir aktif</span>
           </div>
-          <div>
+          <div className="sp-scrollbox">
             {rows.map(({ x, s: r }) => {
               const sel = who === x.uid;
               const late = daysSince(r.lastAt) >= 3;

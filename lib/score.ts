@@ -77,6 +77,17 @@ export function scoreLead(l: ScoreInput, on: string, valueLine = VALUE_LINE): Sc
   return { total, level: lv, word: LEVEL_WORD[lv], signals, tip: room > 0 ? `${gap.tip}, skor naik ${room}` : "" };
 }
 
+// Where "nilai besar" starts for this seller: the middle of their own
+// pipeline once at least 5 leads carry a value, rounded to Rp 0,5 jt, never
+// above VALUE_LINE. A studio selling Rp 1,5–6 jt packages never had a lead
+// over Rp 10 jt, so "Kejar sekarang" stayed empty (robot-touch finding 4).
+export function valueLineOf(values: number[]): number {
+  const v = values.map(Number).filter(n => n > 0).sort((a, b) => a - b);
+  if (v.length < 5) return VALUE_LINE;
+  const mid = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+  return Math.min(VALUE_LINE, Math.max(1_000_000, Math.round(mid / 500_000) * 500_000));
+}
+
 // The lead map's quadrant (PRD-008 §1).
 export type Quadrant = "kejar" | "rawat" | "cepat" | "nanti";
 export const QUADRANTS: Record<Quadrant, { label: string; advice: string }> = {

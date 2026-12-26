@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import type { LeadGeo } from "@/lib/geo";
-import { QUADRANTS, Quadrant, SCORE_LINE, VALUE_LINE, levelOf, quadrantOf } from "@/lib/score";
+import { QUADRANTS, Quadrant, SCORE_LINE, levelOf, quadrantOf, valueLineOf } from "@/lib/score";
 import Icon from "@/components/Icon";
 import HeatDots from "@/components/HeatDots";
 import { waLink } from "@/lib/billing";
@@ -72,15 +72,16 @@ export default function LeadMap({ leads, onOpen, onAll, onAdd, onImport }: { lea
   const [focus, setFocus] = useState<Quadrant | "">("");
   const [view, setViewState] = useState<MapView>(savedView);
   const setView = (v: MapView) => { setViewState(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* private mode */ } };
-  const withQ = useMemo(() => leads.map(l => ({ ...l, q: quadrantOf(l.score, l.value) })), [leads]);
+  const valueLine = useMemo(() => valueLineOf(leads.map(l => l.value || 0)), [leads]);
+  const withQ = useMemo(() => leads.map(l => ({ ...l, q: quadrantOf(l.score, l.value, valueLine) })), [leads, valueLine]);
   const chase = withQ.filter(l => l.q === "kejar").sort((a, b) => b.score - a.score || b.value - a.value);
   const [selId, setSel] = useState<string | null | undefined>(undefined);
   const sel = withQ.find(l => l.id === (selId === undefined ? chase[0]?.id : selId));
 
   // The value axis runs to 2.5× the line (Rp 25 jt) or the biggest deal.
-  const top = Math.max(VALUE_LINE * 2.5, ...leads.map(l => l.value || 0));
+  const top = Math.max(valueLine * 2.5, ...leads.map(l => l.value || 0));
   const y = (v: number) => Math.min(100, ((v || 0) / top) * 100);
-  const line = y(VALUE_LINE);
+  const line = y(valueLine);
   const count = (q: Quadrant) => withQ.filter(l => l.q === q).length;
   const labelled = new Set(chase.slice(0, 2).map(l => l.id));
   const placed = useMemo(() => withQ.filter(l => l.geo).map(l => ({ ...l, geo: l.geo as LeadGeo, hot: l.q === "kejar" })), [withQ]);
@@ -148,7 +149,7 @@ export default function LeadMap({ leads, onOpen, onAll, onAdd, onImport }: { lea
             {chip("cepat", { right: 10, bottom: 10 })}
             {chip("nanti", { left: 10, bottom: `calc(${line}% - 40px)` })}
             {axis(jt(top), { right: "calc(100% + 10px)", top: 0, transform: "translateY(-50%)" })}
-            {axis(jt(VALUE_LINE), { right: "calc(100% + 10px)", bottom: `${line}%`, transform: "translateY(50%)" })}
+            {axis(jt(valueLine), { right: "calc(100% + 10px)", bottom: `${line}%`, transform: "translateY(50%)" })}
             {axis("Rp 0", { right: "calc(100% + 10px)", bottom: 0, transform: "translateY(50%)" })}
             {axis(String(SCORE_LINE), { top: "calc(100% + 10px)", left: `${SCORE_LINE}%`, transform: "translateX(-50%)" })}
             {axis("100 · skor", { top: "calc(100% + 10px)", right: 0 })}
@@ -215,7 +216,7 @@ export default function LeadMap({ leads, onOpen, onAll, onAdd, onImport }: { lea
 
         <section aria-labelledby="top-h" style={{ flex: "1 1 340px", minWidth: 0, background: "var(--app-card)", border: "1px solid var(--app-border)", borderRadius: 28, padding: "24px 16px 12px" }}>
           <h2 id="top-h" style={{ margin: "0 8px", fontSize: 18, fontWeight: 600, letterSpacing: "-0.01em" }}>Kejar sekarang</h2>
-          <p style={{ margin: "6px 8px 12px", fontSize: 14, color: "var(--app-muted)" }}>Skor {SCORE_LINE} ke atas, nilai {jt(VALUE_LINE)} ke atas. Pilih buat lihat di peta.</p>
+          <p style={{ margin: "6px 8px 12px", fontSize: 14, color: "var(--app-muted)" }}>Skor {SCORE_LINE} ke atas, nilai {jt(valueLine)} ke atas. Pilih buat lihat di peta.</p>
           {chase.length === 0 && <p style={{ margin: "0 8px 12px", fontSize: 13, color: "var(--app-muted)" }}>Belum ada. Naikin skor lead bernilai besar: jadwalin langkah berikutnya, tandai kalau mereka bales.</p>}
           <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
             {chase.slice(0, 5).map(l => {
@@ -312,7 +313,7 @@ export default function LeadMap({ leads, onOpen, onAll, onAdd, onImport }: { lea
       </section>
       <section aria-labelledby="ph-top" className="sp-only-phone" style={{ background: "var(--app-card)", border: "1px solid var(--app-border)", borderRadius: 14, padding: "12px 16px 4px" }}>
         <h2 id="ph-top" style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 600, letterSpacing: "-0.01em" }}>Kejar sekarang <span style={{ color: "var(--app-muted)", fontWeight: 500 }}>· 5 teratas</span></h2>
-        {chase.length === 0 && <p style={{ margin: 0, fontSize: 13, color: "var(--app-muted)" }}>Belum ada lead dengan skor {SCORE_LINE}+ dan nilai {jt(VALUE_LINE)}+.</p>}
+        {chase.length === 0 && <p style={{ margin: 0, fontSize: 13, color: "var(--app-muted)" }}>Belum ada lead dengan skor {SCORE_LINE}+ dan nilai {jt(valueLine)}+.</p>}
         <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
           {chase.slice(0, 5).map(l => (
             <li key={l.id}>
