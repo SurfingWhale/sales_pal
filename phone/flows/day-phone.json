@@ -14,7 +14,7 @@
  {
   "name": "3. Intro 12 lead dari Maps",
   "taps": 27,
-  "sec": 4.8,
+  "sec": 5,
   "note": "Belum dikontak 130 → Belum dikontak 118"
  },
  {
@@ -50,13 +50,13 @@
  {
   "name": "8. Bikin penawaran dari lead",
   "taps": 4,
-  "sec": 0.8,
+  "sec": 1.3,
   "note": ""
  },
  {
   "name": "8b. Kirim penawaran",
   "taps": 4,
-  "sec": 0.5,
+  "sec": 0.4,
   "note": ""
  },
  {
@@ -80,7 +80,7 @@
  {
   "name": "9b. Jalur penyusutan yang bener",
   "taps": 4,
-  "sec": 0.3,
+  "sec": 0.4,
   "note": "form penyusutan ada: 1 · paket bisa dipasangi komponen: 0"
  },
  {
