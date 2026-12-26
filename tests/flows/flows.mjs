@@ -3988,8 +3988,8 @@ export const flows = [
       await t.step("Perlu ditindak: the sheet says the same as the queue", async () => {
         await go(page, "Beranda");
         const head = page.getByRole("heading", { name: /^Perlu ditindak/ }).first();
-        await head.waitFor();
-        await expectText(page, "Bakso Jujur");
+        // Wait for the seeded rows: one due (Bakso), one coming (Kopi).
+        await page.getByRole("heading", { name: /^Perlu ditindak 1 hari ini · 1 nanti/ }).first().waitFor({ timeout: 15000 });
         const queueSays = (await head.innerText()).replace(/^Perlu ditindak\s*/, "").trim();
         await page.getByRole("button", { name: "Lihat semua", exact: true }).first().click();
         const sheet = page.getByRole("dialog", { name: /^Perlu ditindak/ });
