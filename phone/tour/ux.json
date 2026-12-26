@@ -6,8 +6,8 @@
    "name": "tour: every screen with a busy account",
    "failed": false,
    "taps": 53,
-   "p75": 22,
-   "max": 59,
+   "p75": 26,
+   "max": 68,
    "audits": [
     {
      "label": "tour Landing",

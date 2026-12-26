@@ -26,13 +26,13 @@
  {
   "name": "4. Cari lead di Hunting",
   "taps": 2,
-  "sec": 0.3,
+  "sec": 0.4,
   "note": ""
  },
  {
   "name": "5. Import 20 dari Excel",
   "taps": 6,
-  "sec": 1,
+  "sec": 1.1,
   "note": "nomor sama beda ejaan ditandai dobel: 1 · Lead-nya udah ada di Leads. 1 baris dobel dilewati."
  },
  {
@@ -44,7 +44,7 @@
  {
   "name": "7. Catat: dia bales",
   "taps": 6,
-  "sec": 0.9,
+  "sec": 1.4,
   "note": ""
  },
  {
@@ -80,7 +80,7 @@
  {
   "name": "9b. Jalur penyusutan yang bener",
   "taps": 4,
-  "sec": 0.4,
+  "sec": 0.3,
   "note": "form penyusutan ada: 1 · paket bisa dipasangi komponen: 0"
  },
  {

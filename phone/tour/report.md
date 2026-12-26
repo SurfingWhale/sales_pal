@@ -6,9 +6,9 @@
 
 | Flow | Taps | Tap → next frame p75 / max | HIG audit |
 |---|---:|---|---|
-| tour: every screen with a busy account | 53 | 22 / 59 ms | 34/35 clean |
+| tour: every screen with a busy account | 53 | 26 / 68 ms | 34/35 clean |
 
-All taps: 53, p75 22 ms, p95 49 ms, max 59 ms.
+All taps: 53, p75 26 ms, p95 54 ms, max 68 ms.
 
 ## HIG audit findings (2 unique)
 
@@ -17,8 +17,8 @@ All taps: 53, p75 22 ms, p95 49 ms, max 59 ms.
 
 ## ✓ tour: every screen with a busy account
 
-- ✓ landing page, tab icon and link preview are SalesPal's own (9336ms)
-- ✓ sign up (2319ms)
-- ✓ seed a production-size account (200 leads, 40 quotes, 50 invoices, 60 prospects) (640ms)
-- ✓ visit every place and tab (166550ms)
-- ✓ open the things a seller opens all day (119272ms)
+- ✓ landing page, tab icon and link preview are SalesPal's own (9492ms)
+- ✓ sign up (2171ms)
+- ✓ seed a production-size account (200 leads, 40 quotes, 50 invoices, 60 prospects) (1113ms)
+- ✓ visit every place and tab (168688ms)
+- ✓ open the things a seller opens all day (120648ms)
