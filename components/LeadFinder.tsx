@@ -5,7 +5,7 @@ import { authFetch } from "@/lib/authFetch";
 import { useSpace } from "@/lib/space";
 import { waLink } from "@/lib/billing";
 import { DupFields, DupHit, dupIndex } from "@/lib/leadDupes";
-import { DEFAULT_OPENER, Place, Weakness, opener, placeLeadId, snippet, weaknesses } from "@/lib/places";
+import { DEFAULT_OPENER, Place, Weakness, isVisualOffer, needScore, opener, placeLeadId, rankWeak, snippet, weaknesses } from "@/lib/places";
 import { btnMuted, btnPrimary, chip, inputStyle, label, WA_INK } from "@/components/ui";
 
 // Cari di Maps (PRD-012, PRD-022 Q13; owner: "kayak Mapileads"): search Google
@@ -13,32 +13,44 @@ import { btnMuted, btnPrimary, chip, inputStyle, label, WA_INK } from "@/compone
 // reviews, copy an opening message built from them, and keep the ones worth
 // pitching as leads. Nothing is ticked for you: Pilih semua takes everything not
 // in Leads yet, and what's already there sits apart below it.
+// Each result gets a need score from its weak spots (photos weigh more when
+// the seller's offer is visual) and the list puts the neediest first. Back from
+// Kirim WA it asks whether the message went out; a yes saves the place as a
+// lead, logs the chat and sets a follow-up three days on, so Perlu Ditindak
+// brings it back (PRD-012 §6b).
 
-export interface Found extends Place { weak: Weakness[] }
+export interface Found extends Place { weak: Weakness[]; need: number }
 export type KnownLead = DupFields & { id: string };
 
-interface Row { p: Found; apart: boolean; locked: boolean; note: string }
+// leadId: the lead this place already is, when it is one.
+export interface Row { p: Found; apart: boolean; locked: boolean; note: string; leadId?: string }
 
 // Where one result stands against the list. Saving writes the place's own lead
 // id, so the same place, number, email or @handle can't be picked: that would
 // overwrite the lead, or chat the same person twice. The same name alone may be
 // another branch, so it sits apart and stays the seller's call.
 function standing(p: Found, ids: Set<string>, find: (c: DupFields) => DupHit<KnownLead> | null): Row {
-  if (ids.has(placeLeadId(p.id))) return { p, apart: true, locked: true, note: "udah ada di Leads" };
+  if (ids.has(placeLeadId(p.id))) return { p, apart: true, locked: true, note: "udah ada di Leads", leadId: placeLeadId(p.id) };
   const hit = find({ name: p.name, phone: p.phone, email: p.email });
   if (!hit) return { p, apart: false, locked: false, note: "" };
   if (hit.why === "nama") return { p, apart: true, locked: false, note: `nama sama dengan ${hit.lead.name || "lead lain"} di Leads. Cabang lain? Pilih sendiri` };
-  return { p, apart: true, locked: true, note: `udah ada di Leads: ${hit.lead.name || "tanpa nama"} (${hit.why} sama)` };
+  return { p, apart: true, locked: true, note: `udah ada di Leads: ${hit.lead.name || "tanpa nama"} (${hit.why} sama)`, leadId: hit.lead.id };
 }
 
-function FoundCard({ row, on, copied, tpl, me, onToggle, onCopy }: {
+function FoundCard({ row, on, copied, tpl, me, asking, sent, busy, onToggle, onCopy, onWa, onSent, onNotSent }: {
   row: Row;
   on: boolean;
   copied: boolean;
   tpl: string;
   me: { name?: string; tagline?: string };
+  asking: boolean;          // back from WhatsApp, not answered yet
+  sent: string;             // the follow-up date once a chat is logged
+  busy: boolean;
   onToggle: (id: string) => void;
   onCopy: (p: Found) => void;
+  onWa: (id: string) => void;
+  onSent: (row: Row) => void;
+  onNotSent: () => void;
 }) {
   const { p, apart, locked, note } = row;
   const worst = p.reviews.filter(r => r.rating <= 3 && r.text.trim()).sort((a, b) => a.rating - b.rating)[0];
@@ -52,7 +64,7 @@ function FoundCard({ row, on, copied, tpl, me, onToggle, onCopy }: {
         <div style={{ minWidth: 0, flex: 1 }}>
           <div style={{ fontSize: 15, fontWeight: 700 }}>{p.name}</div>
           <div style={{ fontSize: 13, color: "var(--app-muted)", marginTop: 2 }}>
-            {[p.category, p.rating !== null ? `★ ${p.rating.toLocaleString("id-ID")} (${p.reviewCount})` : "Belum ada rating"].filter(Boolean).join(" · ")}
+            {[p.need > 0 ? `Skor butuh ${p.need}` : "", p.category, p.rating !== null ? `★ ${p.rating.toLocaleString("id-ID")} (${p.reviewCount})` : "Belum ada rating"].filter(Boolean).join(" · ")}
           </div>
           {note && <div style={{ fontSize: 13, fontWeight: 600, marginTop: 2 }}>{note}</div>}
           <div style={{ fontSize: 13, color: "var(--app-sub)", marginTop: 2 }}>{p.address}</div>
@@ -70,8 +82,21 @@ function FoundCard({ row, on, copied, tpl, me, onToggle, onCopy }: {
           {worst && <p style={{ fontSize: 13, color: "var(--app-sub)", margin: "8px 0 0" }}>“{snippet(worst.text)}” · {worst.rating}★</p>}
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
             <button onClick={() => onCopy(p)} style={{ ...chip, minHeight: 44, fontWeight: 700, color: copied ? "var(--ok)" : "var(--app-text)" }}>{copied ? "✓ Tersalin" : "Salin pesan"}</button>
-            {p.phone && <a href={waLink(p.phone, opener(tpl, p, p.weak, me))} target="_blank" rel="noreferrer" style={{ ...chip, minHeight: 44, display: "inline-flex", alignItems: "center", textDecoration: "none", fontWeight: 700, background: "#25D366", color: WA_INK, border: 0 }}>Kirim WA</a>}
+            {p.phone && <a href={waLink(p.phone, opener(tpl, p, p.weak, me))} target="_blank" rel="noreferrer" onClick={() => onWa(p.id)} style={{ ...chip, minHeight: 44, display: "inline-flex", alignItems: "center", textDecoration: "none", fontWeight: 700, background: "#25D366", color: WA_INK, border: 0 }}>Kirim WA</a>}
           </div>
+          {sent && <div role="status" style={{ fontSize: 13, fontWeight: 600, color: "var(--ok)", marginTop: 8 }}>✓ Chat dicatat. Diingetin follow-up {sent}.</div>}
+          {asking && !sent && (
+            <div role="group" aria-label={`Pesan ke ${p.name}`} style={{ marginTop: 10, padding: 12, borderRadius: 12, background: "var(--app-card)", border: "1px solid var(--app-border)" }}>
+              <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>Pesannya udah kekirim?</div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <button type="button" onClick={() => onSent(row)} disabled={busy} style={{ ...btnPrimary, minHeight: 44, flex: "1 1 200px", opacity: busy ? 0.6 : 1 }}>Udah, ingetin 3 hari lagi</button>
+                <button type="button" onClick={onNotSent} disabled={busy} style={{ ...btnMuted, minHeight: 44 }}>Belum</button>
+              </div>
+              <div style={{ fontSize: 13, color: "var(--app-muted)", marginTop: 6 }}>
+                {row.leadId ? "Chat dicatat di lead-nya." : "Bisnis ini sekalian disimpan jadi lead."}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </article>
@@ -90,10 +115,11 @@ function flip(s: Set<string>, id: string): Set<string> {
   return n;
 }
 
-export default function LeadFinder({ leads, me, onSave, onBusy, onClose }: {
+export default function LeadFinder({ leads, me, onSave, onSent, onBusy, onClose }: {
   leads: KnownLead[];
   me: { name?: string; tagline?: string };
   onSave: (rows: Found[]) => Promise<number>;
+  onSent: (row: Row) => Promise<string>;   // the WhatsApp went out: returns the follow-up date
   onBusy: (busy: boolean) => void;
   onClose: () => void;
 }) {
@@ -126,6 +152,9 @@ export default function LeadFinder({ leads, me, onSave, onBusy, onClose }: {
   const [tpl, setTpl] = useState(DEFAULT_OPENER);
   const [copied, setCopied] = useState("");
   const [saved, setSaved] = useState<number | null>(null);
+  const [order, setOrder] = useState<"need" | "maps">("need");
+  const [waFor, setWaFor] = useState("");                        // place id back from WhatsApp
+  const [sentOn, setSentOn] = useState<Record<string, string>>({});
   useEffect(() => { try { const t = localStorage.getItem("sp-opener"); if (t) setTpl(t); } catch { /* private mode */ } }, []);
   useEffect(() => { try { localStorage.setItem("sp-opener", tpl); } catch { /* private mode */ } }, [tpl]);
   useEffect(() => { onBusy(busy); }, [busy, onBusy]);
@@ -135,8 +164,9 @@ export default function LeadFinder({ leads, me, onSave, onBusy, onClose }: {
     const ids = new Set(leads.map(l => l.id));
     return (found || []).map(p => standing(p, ids, find));
   }, [found, leads]);
-  const fresh = rows.filter(r => !r.apart);
-  const apart = rows.filter(r => r.apart);
+  const byNeed = (a: Row, b: Row) => (order === "need" ? b.p.need - a.p.need : 0);
+  const fresh = rows.filter(r => !r.apart).sort(byNeed);
+  const apart = rows.filter(r => r.apart).sort(byNeed);
   const chosen = rows.filter(r => !r.locked && picked.has(r.p.id)).map(r => r.p);
   const allOn = fresh.length > 0 && fresh.every(r => picked.has(r.p.id));
 
@@ -152,7 +182,11 @@ export default function LeadFinder({ leads, me, onSave, onBusy, onClose }: {
       if (!res.ok) throw new Error(json?.error || "Pencarian gagal. Coba lagi.");
       if (json.left) setLeft(json.left);
       setAsked(ask);
-      const got: Found[] = (json.places as Place[]).map(p => ({ ...p, weak: weaknesses(p) }));
+      const visual = isVisualOffer(me.tagline);
+      const got: Found[] = (json.places as Place[]).map(p => {
+        const weak = rankWeak(weaknesses(p), visual);
+        return { ...p, weak, need: needScore(weak, visual) };
+      });
       setFound(cur => (more && cur ? [...cur, ...got] : got));
       setNext(json.nextPageToken || "");
       if (!more) setPicked(new Set());
@@ -176,12 +210,28 @@ export default function LeadFinder({ leads, me, onSave, onBusy, onClose }: {
     finally { setBusy(false); }
   }
 
+  async function sent(row: Row) {
+    setBusy(true); setSaveErr("");
+    try {
+      const on = await onSent(row);
+      setSentOn(m => ({ ...m, [row.p.id]: on }));
+      setWaFor("");
+      setPicked(s => { const n = new Set(s); n.delete(row.p.id); return n; });
+    } catch { setSaveErr("Gagal nyatet chat-nya. Cek koneksi lalu coba lagi."); }
+    finally { setBusy(false); }
+  }
+
   function toggle(id: string) { setPicked(s => flip(s, id)); }
   // Anything picked by hand from below stays picked.
   function pickAll() {
     if (allOn) setPicked(new Set());
     else setPicked(s => withAll(s, fresh.map(r => r.p.id)));
   }
+
+  const waProps = (r: Row) => ({
+    asking: waFor === r.p.id, sent: sentOn[r.p.id] || "", busy,
+    onToggle: toggle, onCopy: copy, onWa: setWaFor, onSent: sent, onNotSent: () => setWaFor(""),
+  });
 
   return (
     <>
@@ -219,24 +269,34 @@ export default function LeadFinder({ leads, me, onSave, onBusy, onClose }: {
         <>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, margin: "12px 0 8px" }}>
             <span style={{ fontSize: 13, color: "var(--app-muted)" }}>{found.length} bisnis · {chosen.length} dipilih</span>
+            <div role="group" aria-label="Urutan" style={{ display: "flex", gap: 6 }}>
+              {([["need", "Paling butuh"], ["maps", "Urutan Maps"]] as const).map(([k, t]) => (
+                <button key={k} type="button" onClick={() => setOrder(k)} aria-pressed={order === k}
+                  style={{ ...chip, minHeight: 44, padding: "6px 14px", fontSize: 13, fontWeight: 700, color: order === k ? "#fff" : "var(--app-text)", ...(order === k ? { background: "#005eb0", border: "1px solid #005eb0" } : {}) }}>{t}</button>
+              ))}
+            </div>
             {fresh.length > 0 && (
               <button type="button" onClick={pickAll} aria-pressed={allOn} style={{ ...chip, minHeight: 44, padding: "6px 14px", fontSize: 13, fontWeight: 700, color: "var(--app-text)" }}>
                 {allOn ? "Batal pilih semua" : `Pilih semua yang belum ada (${fresh.length})`}
               </button>
             )}
           </div>
+          {/* A fixed box that scrolls inside, so a long list never stretches the sheet. */}
+          <div className="lf-results" style={{ height: "min(520px, 60vh)", overflowY: "auto", overscrollBehavior: "contain", borderRadius: 14, border: "1px solid var(--app-border)", padding: 8 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {fresh.map(r => <FoundCard key={r.p.id} row={r} on={picked.has(r.p.id)} copied={copied === r.p.id} tpl={tpl} me={me} onToggle={toggle} onCopy={copy} />)}
+            {fresh.map(r => <FoundCard key={r.p.id} row={r} on={picked.has(r.p.id)} copied={copied === r.p.id} tpl={tpl} me={me} {...waProps(r)} />)}
           </div>
           {apart.length > 0 && (
             <section aria-label="Udah ada di Leads" style={{ marginTop: fresh.length ? 24 : 0 }}>
               <h3 style={{ margin: "0 0 8px", paddingTop: fresh.length ? 12 : 0, borderTop: fresh.length ? "1px solid var(--app-border)" : 0, fontSize: 15, fontWeight: 600 }}>Udah ada di Leads · {apart.length}</h3>
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {apart.map(r => <FoundCard key={r.p.id} row={r} on={!r.locked && picked.has(r.p.id)} copied={copied === r.p.id} tpl={tpl} me={me} onToggle={toggle} onCopy={copy} />)}
+                {apart.map(r => <FoundCard key={r.p.id} row={r} on={!r.locked && picked.has(r.p.id)} copied={copied === r.p.id} tpl={tpl} me={me} {...waProps(r)} />)}
               </div>
             </section>
           )}
           {next && <button type="button" onClick={() => search(true)} disabled={busy} style={{ ...chip, width: "100%", minHeight: 44, marginTop: 8, fontWeight: 600, color: "var(--app-text)" }}>{busy ? "Memuat…" : "Muat 20 lagi"}</button>}
+          </div>
+          <p style={{ fontSize: 13, color: "var(--app-muted)", margin: "6px 0 0" }}>Skor butuh 0–100 dari titik lemahnya{isVisualOffer(me.tagline) ? "; foto yang sedikit dihitung lebih berat karena jasamu visual" : ""}. Petunjuk, bukan vonis: baca ulasannya dulu.</p>
         </>
       )}
 

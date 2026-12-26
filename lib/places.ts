@@ -17,6 +17,7 @@ export interface Place {
   mapsUrl: string;
   email?: string;            // found on its website, not verified
   lat?: number; lng?: number; // where it is, for the street map
+  photoCount?: number;        // photos Google returns for it, at most 10; absent when not asked
   reviews: PlaceReview[];    // what Google returns (up to 5)
 }
 
@@ -34,9 +35,14 @@ const THEMES: { label: string; words: RegExp }[] = [
   { label: "info/kontak", words: /tutup|jam buka|ga bisa dihubungi|tidak bisa dihubungi|nomor|alamat salah|closed/i },
 ];
 
-export function weaknesses(p: Pick<Place, "website" | "rating" | "reviewCount" | "reviews">): Weakness[] {
+export function weaknesses(p: Pick<Place, "website" | "rating" | "reviewCount" | "reviews" | "photoCount">): Weakness[] {
   const out: Weakness[] = [];
   if (!p.website) out.push({ label: "Belum punya website" });
+  // Google hands back at most 10 photos, so under 5 is a real gap, not a cut-off.
+  if (typeof p.photoCount === "number") {
+    if (p.photoCount === 0) out.push({ label: "Belum ada foto di Maps" });
+    else if (p.photoCount < 5) out.push({ label: `Foto di Maps sedikit (${p.photoCount})` });
+  }
   if (p.rating !== null && p.rating < 4.3 && p.reviewCount > 0) out.push({ label: `Rating ${p.rating.toLocaleString("id-ID")} dari ${p.reviewCount} ulasan` });
   if (p.reviewCount < 20) out.push({ label: p.reviewCount ? `Ulasan masih sedikit (${p.reviewCount})` : "Belum ada ulasan" });
   const low = p.reviews.filter(r => r.rating <= 3 && r.text.trim());
@@ -45,6 +51,35 @@ export function weaknesses(p: Pick<Place, "website" | "rating" | "reviewCount" |
     if (hits.length) out.push({ label: `Keluhan soal ${t.label}`, detail: snippet(hits[0].text) });
   }
   return out;
+}
+
+// How much a place looks like it needs help, 0–100, from its weak spots. A
+// ranking aid, not a verdict: the seller still reads the reviews. When the
+// seller's own offer is visual (Jasa apa in Kop & logo says foto, video,
+// konten…), photo gaps weigh more, since that's what they can fix.
+export const isVisualOffer = (tagline?: string) => /foto|photo|video|visual|konten|content|desain|design/i.test(tagline || "");
+
+const isPhoto = (w: Weakness) => /foto/i.test(w.label);
+
+function weight(w: Weakness, visual: boolean): number {
+  const photoBoost = visual ? 1.5 : 1;
+  if (w.label === "Belum ada foto di Maps") return 30 * photoBoost;
+  if (w.label.startsWith("Foto di Maps sedikit")) return 20 * photoBoost;
+  if (w.label === "Keluhan soal foto/tampilan beda") return 20 * photoBoost;
+  if (w.label === "Belum punya website") return 20;
+  if (w.label.startsWith("Rating")) return 15;
+  if (w.label.startsWith("Ulasan masih sedikit") || w.label === "Belum ada ulasan") return 15;
+  return 10;   // any other complaint theme
+}
+
+export function needScore(w: Weakness[], visual = false): number {
+  return Math.min(100, Math.round(w.reduce((n, x) => n + weight(x, visual), 0)));
+}
+
+// Strongest first, so the opening message names the gap that matters most.
+export function rankWeak(w: Weakness[], visual = false): Weakness[] {
+  return w.map((x, i) => ({ x, i, n: weight(x, visual) + (visual && isPhoto(x) ? 0.5 : 0) }))
+    .sort((a, b) => b.n - a.n || a.i - b.i).map(r => r.x);
 }
 
 // A Maps place's lead id: one lead per place, so saving it again never makes a
@@ -71,6 +106,8 @@ export function opener(template: string, p: Place, w: Weakness[], me: { name?: s
 
 function phrase(w: Weakness): string {
   if (w.label === "Belum punya website") return "kayaknya belum ada website-nya";
+  if (w.label === "Belum ada foto di Maps") return "belum ada fotonya di Maps";
+  if (w.label.startsWith("Foto di Maps sedikit")) return "fotonya di Maps masih sedikit";
   if (w.label.startsWith("Rating")) return `ratingnya ${w.label.replace(/^Rating /, "").replace(/ dari .*/, "")}`;
   if (w.label.startsWith("Ulasan masih sedikit") || w.label === "Belum ada ulasan") return "ulasannya masih sedikit";
   if (w.label.startsWith("Keluhan soal")) return `ada yang ngeluh soal ${w.label.replace("Keluhan soal ", "")}`;

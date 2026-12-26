@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { setDoc, writeBatch } from "firebase/firestore";
 import ExcelImport from "@/components/ExcelImport";
 import Icon from "@/components/Icon";
-import LeadFinder, { Found } from "@/components/LeadFinder";
+import LeadFinder, { Found, Row } from "@/components/LeadFinder";
 import PasteFill, { DupNotice, PastePlace } from "@/components/PasteFill";
 import { btnMuted, btnPrimary, inputStyle, modalBox } from "@/components/ui";
-import { rupiah, today } from "@/lib/billing";
+import { addDays, longDate, rupiah, today } from "@/lib/billing";
 import { db } from "@/lib/firebase";
 import { DupFields } from "@/lib/leadDupes";
 import { CATEGORIES, SOURCES, firstContact, parseRupiah } from "@/lib/leadEdit";
@@ -36,26 +36,51 @@ function isStarted(d: Draft, place: PastePlace): boolean {
 
 // One lead per Google Maps place: the id is the place's, so finding it again
 // never makes a second lead (PRD-012).
+function foundLead(p: Found, on: string) {
+  const worst = p.reviews.filter(r => r.rating <= 3 && r.text.trim()).sort((a, b) => a.rating - b.rating)[0];
+  return {
+    name: p.name, contact: "", email: p.email || "", phone: p.phone, category: p.category || "Lainnya",
+    source: "Google Maps", status: "Cold", value: 0, lastContact: firstContact("Cold", on),
+    notes: [p.weak.length ? `Titik lemah: ${p.weak.map(w => w.label).join("; ")}` : "", worst ? `Ulasan ${worst.rating}★: "${snippet(worst.text, 200)}"` : ""].filter(Boolean).join("\n"),
+    ...(p.address ? { address: p.address } : {}), ...(p.website ? { website: p.website } : {}),
+    ...(p.rating !== null ? { rating: p.rating } : {}), reviewCount: p.reviewCount, ...(p.mapsUrl ? { mapsUrl: p.mapsUrl } : {}), placeId: p.id,
+    ...(typeof p.lat === "number" && typeof p.lng === "number" ? { geo: { lat: p.lat, lng: p.lng, by: "maps" } } : {}),
+    ...(typeof p.photoCount === "number" ? { photoCount: p.photoCount } : {}),
+    ...(p.weak.length ? { profile: { pain: p.weak.map(w => w.label).join("; ") } } : {}),
+  };
+}
+
 async function saveFound(space: Space, rows: Found[]): Promise<number> {
   const batch = writeBatch(db);
   const on = today();
-  rows.forEach(p => {
-    const worst = p.reviews.filter(r => r.rating <= 3 && r.text.trim()).sort((a, b) => a.rating - b.rating)[0];
-    batch.set(spaceDoc(space, "leads", placeLeadId(p.id)), stamp(space, {
-      name: p.name, contact: "", email: p.email || "", phone: p.phone, category: p.category || "Lainnya",
-      source: "Google Maps", status: "Cold", value: 0, lastContact: firstContact("Cold", on),
-      notes: [p.weak.length ? `Titik lemah: ${p.weak.map(w => w.label).join("; ")}` : "", worst ? `Ulasan ${worst.rating}★: "${snippet(worst.text, 200)}"` : ""].filter(Boolean).join("\n"),
-      ...(p.address ? { address: p.address } : {}), ...(p.website ? { website: p.website } : {}),
-      ...(p.rating !== null ? { rating: p.rating } : {}), reviewCount: p.reviewCount, ...(p.mapsUrl ? { mapsUrl: p.mapsUrl } : {}), placeId: p.id,
-      ...(typeof p.lat === "number" && typeof p.lng === "number" ? { geo: { lat: p.lat, lng: p.lng, by: "maps" } } : {}),
-      ...(p.weak.length ? { profile: { pain: p.weak.map(w => w.label).join("; ") } } : {}),
-    }));
-  });
+  rows.forEach(p => batch.set(spaceDoc(space, "leads", placeLeadId(p.id)), stamp(space, foundLead(p, on))));
   await batch.commit();
   return rows.length;
 }
 
-export default function AddLead<T extends DupFields & { id: string; name: string }>({ way, onWay, leads, me, onOpenLead, onClose }: {
+// The opening WhatsApp went out (they said so; WhatsApp can't tell us). The
+// place becomes a lead if it isn't one, the chat goes in Outreach and on the
+// lead, and a follow-up three days on puts it in Perlu Ditindak. A reminder the
+// lead already has is kept. Returns the follow-up date, for the card.
+const FOLLOW_AFTER = 3;
+async function sentFound(space: Space, row: Row, known?: { name?: string; nextActionDate?: string }): Promise<string> {
+  const on = today();
+  const id = row.leadId || placeLeadId(row.p.id);
+  const kept = row.leadId && known?.nextActionDate ? known.nextActionDate : "";
+  const due = kept || addDays(on, FOLLOW_AFTER);
+  const touch = { lastContact: on, contactedAt: on, ...(kept ? {} : { nextAction: "Follow-up pesan pembuka", nextActionDate: due }) };
+  const batch = writeBatch(db);
+  const ref = spaceDoc(space, "leads", id);
+  if (row.leadId) batch.update(ref, touch);
+  else batch.set(ref, stamp(space, { ...foundLead(row.p, on), ...touch }));
+  batch.set(spaceDoc(space, "outreach", `out_${Date.now()}`), stamp(space, {
+    leadName: known?.name || row.p.name, leadId: id, type: "WhatsApp", date: on, subject: "Pesan pembuka dari Cari di Maps", status: "Sent", opens: 0, clicks: 0,
+  }));
+  await batch.commit();
+  return longDate(due);
+}
+
+export default function AddLead<T extends DupFields & { id: string; name: string; nextActionDate?: string }>({ way, onWay, leads, me, onOpenLead, onClose }: {
   way: AddWay | null;   // null: shut, the draft kept
   onWay: (w: AddWay) => void;
   leads: T[];
@@ -164,7 +189,7 @@ export default function AddLead<T extends DupFields & { id: string; name: string
         </div>
 
         <div id="way-maps" role="tabpanel" aria-labelledby="way-tab-maps" hidden={way !== "maps"}>
-          {(mapsOn || way === "maps") && <LeadFinder leads={leads} me={me} onSave={rows => saveFound(space, rows)} onBusy={setMapsBusy} onClose={close} />}
+          {(mapsOn || way === "maps") && <LeadFinder leads={leads} me={me} onSave={rows => saveFound(space, rows)} onSent={row => sentFound(space, row, leads.find(l => l.id === row.leadId))} onBusy={setMapsBusy} onClose={close} />}
         </div>
       </div>
     </div>

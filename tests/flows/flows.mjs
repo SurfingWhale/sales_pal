@@ -278,7 +278,8 @@ export const flows = [
       const { page } = t;
       const place = (id, name, extra) => ({ id, name, category: "Coffee shop", address: `Jl. Contoh ${id}, Jakarta`, lat: -6.2, lng: 106.81, phone: `0812000000${id.slice(-2)}`, website: "", rating: 4.0, reviewCount: 12, mapsUrl: `https://maps.google.com/?cid=${id}`, reviews: [{ rating: 2, text: "Pelayanannya lama banget, nunggu 30 menit", when: "" }], ...extra });
       await page.route("**/api/places", r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({
-        places: [place("p01", "Kopi Uji Satu"), place("p02", "Kopi Uji Dua", { website: "https://kopiujidua.id", rating: 4.7, reviewCount: 320, reviews: [] })], nextPageToken: "" }) }));
+        places: [place("p01", "Kopi Uji Satu"), place("p02", "Kopi Uji Dua", { website: "https://kopiujidua.id", rating: 4.7, reviewCount: 320, reviews: [], photoCount: 2 })], nextPageToken: "" }) }));
+      await page.context().route("https://wa.me/**", r => r.fulfill({ status: 200, contentType: "text/html", body: "<title>wa</title>" }));
       await t.step("sign up", () => signup(t));
       await t.step("Beranda opens Cari bisnis", async () => {
         await page.getByRole("region", { name: "Cari calon klien" }).getByRole("button", { name: "Cari di Maps" }).click();
@@ -292,6 +293,11 @@ export const flows = [
         for (const w of ["Belum punya website", "Rating 4 dari 12 ulasan", "Ulasan masih sedikit (12)", "Keluhan soal lama nunggu"]) await one.getByText(w).waitFor();
         // Nothing is ticked for you (PRD-022 Q13).
         await sheet.getByText("2 bisnis · 0 dipilih").waitFor();
+        // Few photos on Maps is a weak spot too, and the neediest comes first.
+        await sheet.getByRole("article", { name: "Kopi Uji Dua" }).getByText("Foto di Maps sedikit (2)").waitFor();
+        const first = await sheet.locator(".lf-results article").first().getAttribute("aria-label");
+        if (first !== "Kopi Uji Satu") throw new Error(`first result: ${first}`);
+        await sheet.getByText(/Skor butuh \d+/).first().waitFor();
       });
       await t.step("the opening message names them and their weak spot", async () => {
         await sheet.getByRole("article", { name: "Kopi Uji Satu" }).getByRole("button", { name: "Salin pesan" }).click();
@@ -308,6 +314,13 @@ export const flows = [
         await sheet.getByText("2 bisnis · 0 dipilih").waitFor();
         await sheet.getByRole("region", { name: "Udah ada di Leads" }).getByRole("article", { name: "Kopi Uji Dua" }).waitFor();
         if (await sheet.getByRole("button", { name: /pilih semua/i }).count()) throw new Error("Pilih semua offered with nothing new");
+      });
+      await t.step("back from Kirim WA, a yes logs the chat and sets a follow-up", async () => {
+        const card = sheet.getByRole("article", { name: "Kopi Uji Satu" });
+        const [pop] = await Promise.all([page.waitForEvent("popup"), card.getByRole("link", { name: "Kirim WA" }).click()]);
+        await pop.close();
+        await card.getByRole("button", { name: "Udah, ingetin 3 hari lagi" }).click();
+        await card.getByText(/Chat dicatat\. Diingetin follow-up/).waitFor();
       });
       await t.step("the Excel template downloads with its columns", async () => {
         await way(page, "Excel");

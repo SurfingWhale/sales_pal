@@ -12,9 +12,12 @@ export interface SourcedLead {
   source: string;
   status: string;
   value: number;
+  category?: string;
 }
 
-export type ReportMode = "channel" | "campaign";
+// channel: where it came from; campaign: tagged links; category: the kind of
+// business (Maps leads carry Google's own, e.g. "Coffee shop").
+export type ReportMode = "channel" | "campaign" | "category";
 
 export interface SourceRow {
   key: string;
@@ -32,6 +35,8 @@ export function splitSource(source: string): { channel: string; campaign: string
   if ((parts[0] === "Web" || parts[0] === "Member") && parts.length >= 2) {
     return { channel: `${parts[0]} · ${parts[1]}`, campaign: parts.slice(2).join(" · ") };
   }
+  // Picked by hand it reads "GMaps"; saved from Cari di Maps, "Google Maps". One source.
+  if (parts.length === 1 && /^(gmaps|google maps)$/i.test(parts[0])) return { channel: "Google Maps", campaign: "" };
   return { channel: parts.join(" · "), campaign: "" };
 }
 
@@ -45,7 +50,7 @@ export function sourceReport(leads: SourcedLead[], invoices: Invoice[], mode: Re
   const rows = new Map<string, SourceRow>();
   for (const l of leads) {
     const { channel, campaign } = splitSource(l.source);
-    const key = mode === "channel" ? channel : campaign;
+    const key = mode === "channel" ? channel : mode === "campaign" ? campaign : (l.category || "").trim() || "Lainnya";
     if (!key) continue;
     let r = rows.get(key);
     if (!r) { r = { key, leads: 0, hot: 0, closed: 0, closedValue: 0, collected: 0 }; rows.set(key, r); }

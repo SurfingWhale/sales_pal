@@ -14,10 +14,13 @@ export const dynamic = "force-dynamic";
 // Leader allowed may search, each with a daily quota, and the whole app stays
 // under Google's free monthly calls (lib/access.ts).
 // With withEmail, each result's website is read once for a public address.
+// Photos are only counted (a few on Maps is a weak spot for anyone selling
+// visuals); asking for them adds no cost tier, since reviews already put the
+// call on the Enterprise + Atmosphere SKU.
 
 const FIELDS = [
   "places.id", "places.displayName", "places.formattedAddress", "places.nationalPhoneNumber", "places.internationalPhoneNumber",
-  "places.websiteUri", "places.rating", "places.userRatingCount", "places.googleMapsUri", "places.primaryTypeDisplayName", "places.reviews", "places.location",
+  "places.websiteUri", "places.rating", "places.userRatingCount", "places.googleMapsUri", "places.primaryTypeDisplayName", "places.reviews", "places.location", "places.photos",
   "nextPageToken",
 ].join(",");
 
@@ -25,6 +28,7 @@ interface GPlace {
   id: string; displayName?: { text?: string }; formattedAddress?: string; nationalPhoneNumber?: string; internationalPhoneNumber?: string;
   websiteUri?: string; rating?: number; userRatingCount?: number; googleMapsUri?: string; primaryTypeDisplayName?: { text?: string };
   location?: { latitude?: number; longitude?: number };
+  photos?: unknown[];   // only counted; Google leaves the key out when there are none
   reviews?: { rating?: number; text?: { text?: string }; originalText?: { text?: string }; relativePublishTimeDescription?: string }[];
 }
 
@@ -85,6 +89,7 @@ export async function POST(req: Request) {
     reviewCount: g.userRatingCount || 0,
     mapsUrl: g.googleMapsUri || "",
     ...(typeof g.location?.latitude === "number" && typeof g.location?.longitude === "number" ? { lat: g.location.latitude, lng: g.location.longitude } : {}),
+    photoCount: Array.isArray(g.photos) ? g.photos.length : 0,
     reviews: (g.reviews || []).map(r => ({ rating: r.rating || 0, text: r.originalText?.text || r.text?.text || "", when: r.relativePublishTimeDescription || "" })),
   }));
 
