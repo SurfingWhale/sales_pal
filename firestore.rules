@@ -10,6 +10,10 @@ rules_version = '2';
 //   mcpDrafts/, mcpApprovals/, mcpRuns/, mcpAudit/, discordLinks/, linkCodes/
 //                          Server only: the MCP server's drafts, approvals,
 //                          runs, audit trail and Discord links.
+//   aiGrants/, aiCodes/, aiChanges/
+//                          Server only: Akses AI in the app (docs/AKSES-AI.md):
+//                          OAuth grants and codes (hashes only) and the log of
+//                          what the AI changed, which its undo reads.
 //   inbound_leads/{id}     Leads sent by the websites (Visufavor, BeUntamed,
 //                          UNTMD Sports). Anyone may ADD one, in exactly the
 //                          shape below; only the owner may read them, mark them
@@ -248,6 +252,17 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /linkCodes/{document=**} {
+      allow read, write: if false;
+    }
+    // Akses AI (lib/mcp, Admin SDK): who may call /api/mcp, and what it
+    // changed. A browser must not mint a grant or rewrite the undo log.
+    match /aiGrants/{document=**} {
+      allow read, write: if false;
+    }
+    match /aiCodes/{document=**} {
+      allow read, write: if false;
+    }
+    match /aiChanges/{document=**} {
       allow read, write: if false;
     }
 

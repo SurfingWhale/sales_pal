@@ -4,6 +4,7 @@
 // the same way it would confuse someone using the app.
 
 import { readFileSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
 
 // Emulator hosts, moved by FLOW_PORT_OFFSET (run.mjs sets these before any flow runs).
 const AUTH = () => process.env.FLOW_AUTH_HOST || "127.0.0.1:9099";
@@ -3814,6 +3815,60 @@ export const flows = [
         await go(page, "Beranda");
         await page.waitForTimeout(800);
         if (await ask().count()) throw new Error("an answered send was asked again");
+      });
+    },
+  },
+  {
+    // Akses AI (docs/AKSES-AI.md): a connector asks, the seller says "Cuma boleh lihat",
+    // the token reads SalesPal and can't write, and Cabut ends it at once.
+    name: "akses AI: connect a connector read-only, use it, revoke it",
+    async run(t) {
+      const { page, base } = t;
+      await signup(t);
+      const CB = "http://127.0.0.1:65531/callback";
+      let code = "";
+      await page.route(`${CB}**`, route => { code = new URL(route.request().url()).searchParams.get("code") || ""; return route.fulfill({ status: 200, contentType: "text/plain", body: "ok" }); });
+      const verifier = randomBytes(32).toString("base64url");
+      const challenge = createHash("sha256").update(verifier).digest("base64url");
+      let clientId = "";
+      await t.step("Akses AI opens with nothing connected", async () => {
+        await page.goto(`${base}/izin-ai`);
+        await page.getByRole("heading", { name: "Akses AI" }).waitFor();
+        await page.getByText("/api/mcp").waitFor();
+        await page.getByText("Belum ada AI yang disambungin.").waitFor();
+        await t.audit("Akses AI");
+      });
+      await t.step("a connector registers and asks; the page names it and offers three answers", async () => {
+        const reg = await (await fetch(`${base}/api/ai/register`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ redirect_uris: [CB] }) })).json();
+        clientId = reg.client_id;
+        const q = new URLSearchParams({ client_id: clientId, redirect_uri: CB, response_type: "code", code_challenge: challenge, code_challenge_method: "S256", state: "s1" });
+        await page.goto(`${base}/izin-ai?${q}`);
+        await page.getByRole("heading", { name: "Claude di komputer kamu minta akses ke SalesPal kamu" }).waitFor();
+        await page.getByRole("button", { name: "Boleh lihat & atur" }).waitFor();
+        await t.audit("Izin AI");
+        await page.getByRole("button", { name: "Cuma boleh lihat" }).click();
+        await page.waitForURL(`${CB}**`);
+        if (!code) throw new Error("no code came back");
+      });
+      let access = "";
+      const rpc = async (method, params) => (await fetch(`${base}/api/mcp`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${access}` }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }));
+      await t.step("the code becomes a token that reads, and is refused a write", async () => {
+        const tok = await (await fetch(`${base}/api/ai/token`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ grant_type: "authorization_code", code, code_verifier: verifier, client_id: clientId, redirect_uri: CB }) })).json();
+        access = tok.access_token;
+        if (!access || tok.scope !== "lihat") throw new Error(`token: ${JSON.stringify(tok)}`);
+        const tools = (await (await rpc("tools/list")).json()).result.tools.map(x => x.name);
+        if (!tools.includes("cari_lead") || tools.includes("tambah_lead")) throw new Error(`tools: ${tools}`);
+        const sum = JSON.parse((await (await rpc("tools/call", { name: "lihat_ringkasan", arguments: {} })).json()).result.content[0].text);
+        if (sum.lead.jumlah !== 0) throw new Error(`ringkasan: ${JSON.stringify(sum)}`);
+        const w = (await (await rpc("tools/call", { name: "tambah_lead", arguments: { lead: [{ nama: "X" }], alasan: "x" } })).json()).result;
+        if (!w.isError) throw new Error("a read-only grant wrote");
+      });
+      await t.step("Cabut on Akses AI ends the token at once", async () => {
+        await page.goto(`${base}/izin-ai`);
+        await page.getByRole("button", { name: "Cabut izin Claude di komputer kamu" }).click();
+        await page.getByText("Izinnya dicabut.").waitFor();
+        await page.getByText("Belum ada AI yang disambungin.").waitFor();
+        if ((await rpc("tools/list")).status !== 401) throw new Error("a revoked token still works");
       });
     },
   },

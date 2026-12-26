@@ -71,6 +71,8 @@ jobs:
       - run: python -m pytest -q tests/intel
         env:
           PYTHONPATH: api
+      # Akses AI (docs/AKSES-AI.md): OAuth + every tool against an in-memory Firestore.
+      - run: node --test tests/mcp/mcp.test.mjs
       - run: npm ci
       - run: npm install -g firebase-tools@14
       - run: npx playwright install --with-deps ${{ matrix.browser }}

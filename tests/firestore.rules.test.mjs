@@ -81,7 +81,7 @@ await t("nobody opens the app to everyone", assertFails(setDoc(doc(other, "confi
 await t("nobody reads usage quotas", assertFails(getDoc(doc(owner, "usage", "owner1_scan_2026-10-08"))));
 await t("nobody resets their quota", assertFails(setDoc(doc(other, "usage", "u9_scan_2026-10-08"), { count: 0 })));
 // The MCP server's records: the owner's own token can't mint or consume an approval.
-for (const c of ["mcpDrafts", "mcpApprovals", "mcpRuns", "mcpAudit", "discordLinks", "linkCodes"]) {
+for (const c of ["mcpDrafts", "mcpApprovals", "mcpRuns", "mcpAudit", "discordLinks", "linkCodes", "aiGrants", "aiCodes", "aiChanges"]) {
   await t(`owner cannot read ${c}`, assertFails(getDoc(doc(owner, c, "x1"))));
   await t(`owner cannot write ${c}`, assertFails(setDoc(doc(owner, c, "x1"), { status: "consumed", ownerUid: "owner1" })));
 }

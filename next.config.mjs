@@ -38,6 +38,11 @@ const nextConfig = {
     const intel = process.env.SCRIPT_INTEL_ORIGIN || (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "");
     return [
       { source: "/api/script-intelligence/:path*", destination: intel ? `${intel}/api/script-intelligence/:path*` : "/api/" },
+      // Akses AI (docs/AKSES-AI.md): metadata OAuth yang dicari klien MCP di alamat bakunya.
+      { source: "/.well-known/oauth-protected-resource", destination: "/api/ai/resource" },
+      { source: "/.well-known/oauth-protected-resource/api/mcp", destination: "/api/ai/resource" },
+      { source: "/.well-known/oauth-authorization-server", destination: "/api/ai/server" },
+      { source: "/.well-known/oauth-authorization-server/api/mcp", destination: "/api/ai/server" },
       { source: "/__/auth/:path*", destination: "https://sales-pal.firebaseapp.com/__/auth/:path*" },
       { source: "/__/firebase/:path*", destination: "https://sales-pal.firebaseapp.com/__/firebase/:path*" },
     ];

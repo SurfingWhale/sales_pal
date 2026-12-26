@@ -181,6 +181,7 @@ export default function ProfileSheet({ uid, name, email, version, isDark, onThem
 
         <div style={caption}>Aplikasi</div>
         <div style={group}>
+          <Row icon="bolt" tint="#0f172a" label="Akses AI" hint="Sambungin Claude buat ngatur SalesPal kamu" trailing={<Chevron />} onClick={() => { window.location.href = "/izin-ai"; }} />
           <Row icon={isDark ? "moon" : "sun"} tint="#5b5bd6" label="Tampilan" hint={isDark ? "Gelap" : "Terang"} trailing={<Switch on={isDark} />} onClick={onTheme} pressed={isDark} />
           <Row icon="bell" tint="#c2410c" label="Notifikasi pagi" hint={push ? pushHint[push] : "Cek…"}
             trailing={push === "on" || push === "off" ? <Switch on={push === "on"} /> : undefined}
