@@ -37,6 +37,9 @@ export interface Todo {
   snooze?: () => void; // "Tunda": push it to tomorrow
   open: () => void;
   inPlace?: boolean;   // opens over Beranda (a lead's page), so a sheet it came from stays open under it
+  // A prospect never greeted yet: its date is when the post was saved, not a
+  // promise, so it reads "Belum disapa", never "Telat N hari" (robot-touch, 26 Des).
+  fresh?: boolean;
   // A prospect from Hunting: how far along, the chat so far, their profile.
   journey?: { steps: readonly string[]; at: number; color: string; chat: { who: "kamu" | "dia" | "info"; text: string; at: number }[]; profile?: string };
 }
@@ -312,7 +315,7 @@ export default function Beranda({ now, todo, numbers, mapLeads, onOpenLead, onIm
   // A queue, not a feed: the phone swipes through the first ten (the desktop
   // grid shows four), and the whole list opens in its own scrolling sheet.
   const shown = todo.slice(0, CAROUSEL);
-  const whenOf = (t: Todo) => t.when < now ? `Telat ${Math.round((Date.parse(now) - Date.parse(t.when)) / 86400000)} hari` : t.when === now ? "Hari ini" : longDate(t.when);
+  const whenOf = (t: Todo) => t.fresh ? (t.when < now ? `Belum disapa · masuk ${longDate(t.when)}` : "Belum disapa") : t.when < now ? `Telat ${Math.round((Date.parse(now) - Date.parse(t.when)) / 86400000)} hari` : t.when === now ? "Hari ini" : longDate(t.when);
   const day = new Date(now + "T00:00:00").toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
   const pct = numbers.closingTarget ? Math.min(100, (numbers.closedThisMonth / numbers.closingTarget) * 100) : 0;
 
@@ -455,7 +458,7 @@ export default function Beranda({ now, todo, numbers, mapLeads, onOpenLead, onIm
           <div className="sp-todo">
             {shown.map((t, i) => {
               const first = i === 0;
-              const late = t.when < now;
+              const late = t.when < now && !t.fresh;
               const whenText = whenOf(t);
               return (
                 <article key={t.key} className={`sp-task${first ? " is-first" : " lift"}`} style={{ "--k": kindColor(t.kind) } as React.CSSProperties}>
@@ -529,7 +532,7 @@ export default function Beranda({ now, todo, numbers, mapLeads, onOpenLead, onIm
           <div className="modal-overlay" onClick={() => setSheet(false)} style={{ alignItems: "flex-end" }}>
             <div role="dialog" aria-modal="true" aria-labelledby="todo-all-h" data-own-layout className="sp-todo-sheet" onClick={e => e.stopPropagation()}>
               <div className="sp-todo-sheet-head">
-                <h2 id="todo-all-h" style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>Perlu ditindak <span style={{ color: "var(--app-muted)", fontWeight: 500 }}>{todo.length}</span></h2>
+                <h2 id="todo-all-h" style={{ margin: 0, fontSize: 17, fontWeight: 600 }}>Perlu ditindak <span style={{ color: "var(--app-muted)", fontWeight: 500 }}>{due}{todo.length > due ? ` hari ini · ${todo.length - due} nanti` : ""}</span></h2>
                 <button onClick={() => setSheet(false)} className="sp-btn ghost" style={{ color: "var(--brand-text)", fontWeight: 600 }}>Tutup</button>
               </div>
               <ul className="sp-todo-list">
@@ -539,7 +542,7 @@ export default function Beranda({ now, todo, numbers, mapLeads, onOpenLead, onIm
                       <span className="sp-task-tile" aria-hidden="true"><Icon name={t.icon} size={16} /></span>
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span className="sp-row-title">{t.title}</span>
-                        <span className="sp-row-sub">{t.kind} · <span className={t.when < now ? "is-late" : undefined}>{whenOf(t)}</span></span>
+                        <span className="sp-row-sub">{t.kind} · <span className={t.when < now && !t.fresh ? "is-late" : undefined}>{whenOf(t)}</span></span>
                       </span>
                       <Icon name="chevronRight" size={16} />
                     </button>

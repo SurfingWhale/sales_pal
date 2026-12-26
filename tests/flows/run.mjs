@@ -27,7 +27,8 @@ import { mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from "node
 import { fileURLToPath } from "node:url";
 import { chromium, webkit, devices } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
-import { flows } from "./flows.mjs";
+// FLOWS=tour runs tests/flows/tour.mjs instead: a look at every screen, by eye.
+const { flows } = await import(process.env.FLOWS === "tour" ? "./tour.mjs" : "./flows.mjs");
 
 const ROOT = new URL("../../", import.meta.url).pathname;
 const OUT = new URL("./out/", import.meta.url).pathname;

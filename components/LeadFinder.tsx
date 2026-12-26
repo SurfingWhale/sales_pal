@@ -5,7 +5,7 @@ import { authFetch } from "@/lib/authFetch";
 import { useSpace } from "@/lib/space";
 import { waLink } from "@/lib/billing";
 import { DupFields, DupHit, dupIndex } from "@/lib/leadDupes";
-import { DEFAULT_OPENER, Place, Weakness, isVisualOffer, needScore, opener, placeLeadId, rankWeak, snippet, weaknesses } from "@/lib/places";
+import { DEFAULT_OPENER, Place, Weakness, isVisualOffer, needScore, opener, placeLeadId, rankWeak, snippet, weaknesses, openerLabel } from "@/lib/places";
 import { btnMuted, btnPrimary, chip, inputStyle, label, WA_INK } from "@/components/ui";
 
 // Cari di Maps (PRD-012, PRD-022 Q13; owner: "kayak Mapileads"): search Google
@@ -119,7 +119,7 @@ export default function LeadFinder({ leads, me, onSave, onSent, onBusy, onClose 
   leads: KnownLead[];
   me: { name?: string; tagline?: string };
   onSave: (rows: Found[]) => Promise<number>;
-  onSent: (row: Row) => Promise<string>;   // the WhatsApp went out: returns the follow-up date
+  onSent: (row: Row, script: string) => Promise<string>;   // the WhatsApp went out, with which opener: returns the follow-up date
   onBusy: (busy: boolean) => void;
   onClose: () => void;
 }) {
@@ -213,7 +213,7 @@ export default function LeadFinder({ leads, me, onSave, onSent, onBusy, onClose 
   async function sent(row: Row) {
     setBusy(true); setSaveErr("");
     try {
-      const on = await onSent(row);
+      const on = await onSent(row, openerLabel(tpl));
       setSentOn(m => ({ ...m, [row.p.id]: on }));
       setWaFor("");
       setPicked(s => { const n = new Set(s); n.delete(row.p.id); return n; });
