@@ -190,7 +190,7 @@ export default function Quotes({ quotes, invoices, leads, services, components, 
       setStatusNote({ id: q.id, text: `Status ${status} gagal disimpan. Cek sinyal lalu coba lagi.` });
       return;
     }
-    if (accepted) void publishOpsEvent("quote.accepted", `${space.id}/${q.id}`, `Penawaran disetujui: ${q.number || q.id}`);
+    if (accepted) void publishOpsEvent("quote.accepted", `${space.id}/${q.id}`, `Penawaran disetujui: ${[q.leadName, q.project, q.number || q.id].filter(Boolean).join(" · ")}`);
   }
 
   async function sendWA(q: Quote) {
