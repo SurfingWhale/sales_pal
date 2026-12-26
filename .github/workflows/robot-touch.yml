@@ -10,6 +10,9 @@ on:
     branches: ["claude/robot-touch**"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   look:
     name: ${{ matrix.name }}
@@ -59,6 +62,20 @@ jobs:
       - name: Every flow, pictured
         run: node tests/flows/run.mjs || true
       - run: cp -r tests/flows/out look/flows
+      # Pictures go to an orphan branch too, so a session without access to the
+      # artifact store can read them through git. Fake data only (emulators).
+      - name: Push pictures to robot-touch-shots
+        if: always()
+        run: |
+          side=${{ matrix.desktop && 'desktop' || 'phone' }}
+          git config user.name "robot-touch" && git config user.email "robot-touch@users.noreply.github.com"
+          git fetch origin robot-touch-shots || true
+          mkdir -p /tmp/shots && cp -r look /tmp/shots/$side
+          git checkout --orphan shots-tmp && git rm -rq --cached . && git clean -fdxq -e node_modules
+          if git rev-parse --verify origin/robot-touch-shots >/dev/null 2>&1; then git checkout origin/robot-touch-shots -- . || true; fi
+          rm -rf $side && cp -r /tmp/shots/$side $side
+          git add -A $side && git commit -qm "robot-touch: $side pictures from run ${{ github.run_id }}" || exit 0
+          for i in 1 2 3; do git push origin HEAD:robot-touch-shots && break; git fetch origin robot-touch-shots && git rebase origin/robot-touch-shots || true; done
       - if: always()
         uses: actions/upload-artifact@v4
         with:
