@@ -1,0 +1,84 @@
+# A look at SalesPal by eye (owner, 26 Des: "uji make robot touch bukan ci/cd
+# hijau doang"). Opens every screen with a busy account and pictures it
+# (tests/flows/tour.mjs), then runs every flow with a picture at each audited
+# screen. Never touches the live project: Firebase emulators and fake data.
+# Runs on pushes to claude/robot-touch* branches, or by hand.
+name: robot-touch
+
+on:
+  push:
+    branches: ["claude/robot-touch**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  look:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Phone (Chromium 390x844)
+            desktop: ""
+          - name: Desktop (Chromium 1280x900)
+            desktop: "1"
+    env:
+      NEXT_PUBLIC_FIREBASE_API_KEY: fake
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: demo-salespal.firebaseapp.com
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: demo-salespal
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: demo-salespal.appspot.com
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "1"
+      NEXT_PUBLIC_FIREBASE_APP_ID: "1:1:web:1"
+      NEXT_TELEMETRY_DISABLED: "1"
+      PRICELIST_KEY_VISUFAVOR: flow-pricelist-key-not-a-secret
+      DESKTOP: ${{ matrix.desktop }}
+      PROD: "1"
+      SHOTS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt uvicorn==0.32.1
+      - run: npm ci
+      - run: npm install -g firebase-tools@14
+      - run: npx playwright install --with-deps chromium
+      - name: Tour of every screen
+        run: FLOWS=tour node tests/flows/run.mjs || true
+      - run: mkdir -p look && cp -r tests/flows/out look/tour
+      - name: Every flow, pictured
+        run: node tests/flows/run.mjs || true
+      - run: cp -r tests/flows/out look/flows
+      # Pictures go to an orphan branch too, so a session without access to the
+      # artifact store can read them through git. Fake data only (emulators).
+      - name: Push pictures to robot-touch-shots
+        if: always()
+        run: |
+          side=${{ matrix.desktop && 'desktop' || 'phone' }}
+          git config user.name "robot-touch" && git config user.email "robot-touch@users.noreply.github.com"
+          git fetch origin robot-touch-shots || true
+          mkdir -p /tmp/shots && cp -r look /tmp/shots/$side
+          git checkout --orphan shots-tmp && git rm -rq --cached . && git clean -fdxq -e node_modules
+          if git rev-parse --verify origin/robot-touch-shots >/dev/null 2>&1; then git checkout origin/robot-touch-shots -- . || true; fi
+          rm -rf $side && cp -r /tmp/shots/$side $side
+          git add -A $side && git commit -qm "robot-touch: $side pictures from run ${{ github.run_id }}" || exit 0
+          for i in 1 2 3; do git push origin HEAD:robot-touch-shots && break; git fetch origin robot-touch-shots && git rebase origin/robot-touch-shots || true; done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: look-${{ matrix.desktop && 'desktop' || 'phone' }}
+          path: look/
+          retention-days: 14
