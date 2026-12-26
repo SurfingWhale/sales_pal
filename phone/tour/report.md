@@ -1,18 +1,20 @@
-# Flow test report — 2026-12-26 09:22
+# Flow test report — 2026-12-26 10:17
 
-1/1 flows passed · 390×844 phone · production build · emulators (project `demo-salespal`)
+0/1 flows passed · 390×844 phone · production build · emulators (project `demo-salespal`)
 
 ## How it feels
 
 | Flow | Taps | Tap → next frame p75 / max | HIG audit |
 |---|---:|---|---|
-| tour: every screen with a busy account | 53 | 28 / 71 ms | 30/30 clean |
+| tour: every screen with a busy account | 0 | 0 / 0 ms | 2/3 clean |
 
-All taps: 53, p75 28 ms, p95 57 ms, max 71 ms.
+All taps: 0, p75 0 ms, p95 0 ms, max 0 ms.
 
-## ✓ tour: every screen with a busy account
+## HIG audit findings (2 unique)
 
-- ✓ sign up (2211ms)
-- ✓ seed a production-size account (200 leads, 40 quotes, 50 invoices, 60 prospects) (1147ms)
-- ✓ visit every place and tab (169377ms)
-- ✓ open the things a seller opens all day (120789ms)
+- axe html-has-lang (serious): html — “” — first at *tour: every screen with a busy account → tour og-image*
+- axe image-alt (critical): img — “” — first at *tour: every screen with a busy account → tour og-image*
+
+## ✗ tour: every screen with a busy account
+
+- **✗ landing page, tab icon and link preview are SalesPal's own** — page.setContent: Timeout 30000ms exceeded. · at `/og.png` · screenshot `out/tour-every-screen-with-a-busy-account-1.png`
