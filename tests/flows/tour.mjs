@@ -103,9 +103,10 @@ export const flows = [
         // The icons themselves, for a look by eye.
         await page.goto(base + "/og.png");
         await t.audit("tour og-image");
+        await page.goto("about:blank");
         await page.setContent(`<body style="margin:0;padding:24px;display:flex;gap:24px;align-items:center;background:#eee">
           <img src="${base}/favicon.ico" width="16"><img src="${base}/favicon.ico" width="32"><img src="${base}/icon-192.png" width="96">
-          <img src="${base}/apple-touch-icon.png" width="90" style="border-radius:20px"><img src="${base}/icon-maskable-512.png" width="96" style="border-radius:50%"></body>`);
+          <img src="${base}/apple-touch-icon.png" width="90" style="border-radius:20px"><img src="${base}/icon-maskable-512.png" width="96" style="border-radius:50%"></body>`, { waitUntil: "domcontentloaded" });
         await page.waitForTimeout(500);
         await t.audit("tour icons");
       });
