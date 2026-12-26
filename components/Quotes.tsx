@@ -3,7 +3,8 @@
 import Icon from "@/components/Icon";
 import { publishOpsEvent } from "@/lib/opsOutbox";
 import { useEffect, useState } from "react";
-import { setDoc, deleteDoc, updateDoc, arrayUnion, deleteField } from "firebase/firestore";
+import { setDoc, deleteDoc, updateDoc, arrayUnion, deleteField, writeBatch } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 import { spaceDoc, stamp, useSpace } from "@/lib/space";
 import { Component, QuoteTemplate,
   Business, Invoice, LineItem, QUOTE_STATUS, Quote, QuoteStatus, Service,
@@ -150,22 +151,45 @@ export default function Quotes({ quotes, invoices, leads, services, components, 
 
   const draftOf = (q: Quote): DocDraft => ({ ...q, validUntil: q.validUntil, schedule: scheduleOf(q, q.terms || termsOf(business)) });
 
+  // A status change is one write: the quote, the quote it revises and the lead
+  // it closes go together, so an approved quote never leaves its lead open
+  // without a word. If only the lead can't be written (deleted, or no access in
+  // a guild), the quote still saves and the card says the lead stays open.
+  const [statusNote, setStatusNote] = useState<{ id: string; text: string } | null>(null);
   async function setStatus(q: Quote, status: QuoteStatus) {
     const patch: Partial<Quote> = { status };
     if (status === "Terkirim" && !q.sentAt) patch.sentAt = today();
     // Every way to "Terkirim" locks the letterhead and terms, as Kirim penawaran does (AMB-10).
     if (status === "Terkirim") { patch.issuer = q.issuer || issuerOf(business); patch.terms = q.terms || termsOf(business); }
     if (status === "Disetujui") patch.acceptedAt = today();
-    await updateDoc(spaceDoc(space, "quotes", q.id), patch);
-    if (status === "Disetujui") void publishOpsEvent("quote.accepted", `${space.id}/${q.id}`, `Penawaran disetujui: ${q.number || q.id}`);
-    // An accepted revision takes over from the quote it revises.
-    if (status === "Disetujui" && q.supersedes && quotes.some(x => x.id === q.supersedes)) {
-      await updateDoc(spaceDoc(space, "quotes", q.supersedes), { status: "Digantikan", supersededBy: q.id });
+    const accepted = status === "Disetujui";
+    const closesLead = accepted && !!q.leadId;
+    const write = (withLead: boolean) => {
+      const b = writeBatch(db);
+      b.update(spaceDoc(space, "quotes", q.id), patch);
+      // An accepted revision takes over from the quote it revises.
+      if (accepted && q.supersedes && quotes.some(x => x.id === q.supersedes)) {
+        b.update(spaceDoc(space, "quotes", q.supersedes), { status: "Digantikan", supersededBy: q.id });
+      }
+      // A yes closes the lead, at the value actually agreed.
+      if (withLead) b.update(spaceDoc(space, "leads", q.leadId!), { status: "Closed", value: total(q), lastContact: today() });
+      return b.commit();
+    };
+    setStatusNote(null);
+    try {
+      try {
+        await write(closesLead);
+      } catch (e) {
+        const code = (e as { code?: string })?.code;
+        if (!closesLead || (code !== "not-found" && code !== "permission-denied")) throw e;
+        await write(false);
+        setStatusNote({ id: q.id, text: `Penawaran disetujui, tapi lead${q.leadName ? ` ${q.leadName}` : ""} belum ketutup${code === "not-found" ? " karena lead-nya udah dihapus" : " karena kamu ga punya akses ke lead itu"}. Tutup manual di Leads kalau perlu.` });
+      }
+    } catch {
+      setStatusNote({ id: q.id, text: `Status ${status} gagal disimpan. Cek sinyal lalu coba lagi.` });
+      return;
     }
-    // A yes closes the lead, at the value actually agreed.
-    if (status === "Disetujui" && q.leadId) {
-      await updateDoc(spaceDoc(space, "leads", q.leadId), { status: "Closed", value: total(q), lastContact: today() }).catch(() => {});
-    }
+    if (accepted) void publishOpsEvent("quote.accepted", `${space.id}/${q.id}`, `Penawaran disetujui: ${q.number || q.id}`);
   }
 
   async function sendWA(q: Quote) {
@@ -364,6 +388,7 @@ export default function Quotes({ quotes, invoices, leads, services, components, 
                     ))}
                   </div>
                 )}
+                {statusNote?.id === q.id && <div role="alert" onClick={() => setStatusNote(null)} style={{ fontSize: 13, color: "color-mix(in srgb, #ff4444 55%, var(--app-text))", marginTop: 8 }}>{statusNote.text}</div>}
                 {failed === q.id && <div role="alert" style={{ fontSize: 12, color: "color-mix(in srgb, #ff4444 55%, var(--app-text))", marginTop: 8 }}>Gagal menyalin. Buka PDF atau Kirim WA aja.</div>}
                 {!waNumber(q.phone) && <div style={{ fontSize: 12, color: "color-mix(in srgb, #ff9900 55%, var(--app-text))", marginTop: 8 }}>Belum ada nomor WA — Kirim WA akan minta pilih kontak.</div>}
               </div>
