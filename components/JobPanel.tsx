@@ -109,7 +109,7 @@ export default function JobPanel({ q }: { q: Quote }) {
       )}
       {job.deliveredAt && job.link && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <a href={job.link} target="_blank" rel="noreferrer" style={{ ...chip, display: "inline-flex", alignItems: "center", color: "var(--brand-text)", fontWeight: 600, textDecoration: "none" }}>Buka hasil</a>
+          <a href={job.link} target="_blank" rel="noreferrer" style={{ ...chip, minHeight: 44, display: "inline-flex", alignItems: "center", color: "var(--brand-text)", fontWeight: 600, textDecoration: "none" }}>Buka hasil</a>
           <span style={{ fontSize: 12, color: "var(--app-muted)", overflowWrap: "anywhere", minWidth: 0, flex: 1 }}>{job.link}</span>
         </div>
       )}
