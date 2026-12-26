@@ -71,6 +71,8 @@ function kindColor(kind: string): string {
 
 // Where each task sits in its own path, drawn as a line of steps on the card.
 function stepsOf(t: { kind: string; action: string }): { steps: string[]; at: number } {
+  if (/hasil/i.test(t.kind)) return { steps: ["Motret", "Editing", "Kirim hasil", "Follow-up"], at: 2 };
+  if (/follow-up klien/i.test(t.kind)) return { steps: ["Motret", "Editing", "Kirim hasil", "Follow-up"], at: 3 };
   if (/tertarik/i.test(t.kind)) return { steps: ["Intro", "Follow-up", "Tertarik", "Lead"], at: 2 };
   if (/hunting/i.test(t.kind)) return { steps: ["Intro", "Follow-up", "Tertarik", "Lead"], at: /intro/i.test(t.action) ? 0 : 1 };
   if (/penawaran/i.test(t.kind)) return { steps: ["Dibuat", "Terkirim", "Disetujui"], at: 1 };

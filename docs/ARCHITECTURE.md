@@ -7,6 +7,8 @@ Panduan buat ngerti di mana sesuatu tinggal dan gimana file-filenya nyambung. Di
 - **[duga]** = kesimpulan dari kode, belum dijalankan atau dibaca utuh.
 - Nomor baris gampang bergeser, jadi patokannya nama fungsi atau komponen. Cari pakai `grep -n "namaFungsi" file`.
 
+> **Tambahan 26 Des 2026** (sejak #87, ringkas): `components/AddLead.tsx` jadi satu pintu Tambah lead (Tempel, Manual, `ExcelImport.tsx`, `LeadFinder.tsx`), #108. `lib/pendingSend.ts` + `components/PendingSends.tsx`: kiriman yang belum dijawab "udah kekirim?" ditanya lagi di seluruh app, #116. `lib/opsOutbox.ts`: `invoice.paid` dan `quote.accepted` ke `opsOutbox`. `components/BusinessEditor.tsx` dibuka dari Profil & Pengaturan (Profil bisnis, beberapa rekening). **Akses AI:** `lib/mcp/{auth,tools,http}.mjs` + `lib/mcp/server.ts`, route `app/api/mcp` dan `app/api/ai/[route]` (OAuth), halaman `app/izin-ai`, koleksi server-only `aiGrants`, `aiCodes`, `aiChanges` ([AKSES-AI.md](AKSES-AI.md)). `lib/places.ts`: `needScore`, `rankWeak`, `photoCount`. Bagian di bawah belum ditulis ulang buat semua ini.
+
 ---
 
 ## 0. Gambaran besar

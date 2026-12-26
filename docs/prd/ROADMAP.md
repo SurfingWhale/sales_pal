@@ -4,6 +4,23 @@
 - **Arah:** SalesPal adalah sistem operasi penjualan, bukan pencatat prospek: Lead → Percakapan → Kebutuhan → Penawaran → Closing → Uang masuk → Evaluasi.
 - **Prinsip satu kalimat:** jangan optimalkan untuk mengirim lebih banyak pesan. Optimalkan untuk lebih banyak transaksi yang menguntungkan dari tiap prospek yang ditemukan.
 
+## 0. Posisi per 26 Des 2026
+
+Dicek ke kode di `main` (4365aa5). Daftar lengkap yang udah live ada di [README](../../README.md#yang-udah-jalan-di-production-per-26-des-2026).
+
+| PRD / item | Di roadmap | Kenyataan di kode |
+|---|---|---|
+| 021 Satu funnel | P0 | Fase 1 live. Fase 2 (Terkualifikasi, Negosiasi, Lunas) belum: `lib/leadStand.ts` masih enam posisi |
+| 024 Script satu sistem | P0 | Langkah 1–2 live (navigasi editor, sumber placeholder `{tawaran}`). Brand sebagai entitas, satu editor, keberatan jadi koleksi: belum |
+| 025 Otak Pesan | P0 | Fase A live. B–F belum |
+| 017 Pricelist & penawaran | P0 | Fase 1–4 live. Override BeUntamed belum, nunggu paket & harga asli dari owner |
+| 011 SPK, invoice | P0 | Tahap 1–2 live, plus 17 Des: Profil bisnis (beberapa rekening) dan kop & rekening per invoice |
+| 022 Fase 3 Biaya alat | P0 | Komponen dengan biaya modal + penyusutan alat ada (PRD-017 fase 1, #86). Angka asli satu paket yang beneran dijual: belum |
+| 019 Lembar kerja prospek | P1 | Sebagian live (#78, #85, #87, #88). Satu kolom cari Data saya / Bisnis baru dan cluster peta: belum dicek lengkap |
+| 012 Cari bisnis | P1 | Live + 26 Des: skor butuh dari foto & ulasan, Kirim WA → lead + follow-up 3 hari. Status verifikasi lead: belum |
+| 005 Funnel hulu ke hilir | P2 | Fase 0 live (Report Klien). "Dari mana uangnya?" per sumber dan per jenis bisnis live |
+| MCP | Ditahan | **Akses AI (MCP) baru dibangun dan live 26 Des atas permintaan owner** ("Mulai dari buat mcp agar ai bisa atur sales pal"). Lihat §5 |
+
 ## 1. Cara memilih prioritas
 
 Tiap pekerjaan dinilai pakai tiga ukuran:
@@ -30,7 +47,7 @@ Tidak semua PRD yang belum selesai harus dilanjutkan. Ada yang diselesaikan, ada
 | **P2 — ukur & intelijen** | 005 | Funnel hulu ke hilir, internal dulu |
 | | 014 B | Import Meta Ads |
 | | 018 Fase 3 | Baca Google + AI |
-| **Ditahan** | MCP + Discord | Lihat §5 |
+| **Ditahan** | `salespal-mcp` lama + Discord | Lihat §5. Akses AI (MCP di dalam app) udah live 26 Des |
 | **Nunggu pihak luar** | 003 | Radar Threads, setelah Meta App disetel |
 | | 016 | Outreach otomatis, setelah ada budget dan daftar opt-in |
 
@@ -143,6 +160,8 @@ Ini urutan kerja, bukan estimasi waktu.
 
 ## 5. MCP + Discord: ditahan
 
+**Update 26 Des 2026.** Owner minta MCP biar AI bisa ngatur SalesPal. Yang dibangun **Akses AI** ([docs/AKSES-AI.md](../AKSES-AI.md)): MCP di dalam app Next.js sendiri (`/api/mcp`), login SalesPal, cuma ruang kerja Pribadi, AI bikin Draft dan ga ngirim apa pun ke klien, rekening & logo ga bisa diubah AI. Ini beda dari `salespal-mcp` lama di tabel bawah, yang tetap ditahan.
+
 | Fitur | Keputusan |
 |---|---|
 | Approval workflow, cek DNC | Pertahankan, sudah aman (P0 selesai) |
@@ -181,6 +200,8 @@ Aktivitas bukan hasil. 100 pesan terkirim tidak otomatis lebih baik dari 30 pesa
 ## 8. Yang masih perlu dicocokkan dengan kode
 
 Usulan di atas ditulis dari ringkasan, jadi tiga hal harus dicek ke implementasi sebelum dibangun:
+
+Per 26 Des ketiganya masih terbuka: belum ada `{usaha}`, belum ada `settings/brands`, posisi masih enam.
 
 1. **Tahap funnel (021).** Posisi sekarang dibaca dari kejadian nyata (kontak, balasan, penawaran, deal). Terkualifikasi dan Negosiasi belum punya kejadian yang bisa dibaca, jadi perlu ditentukan: penjual menandai sendiri, atau diturunkan dari data, misalnya kebutuhan sudah tercatat → Terkualifikasi, dan penawaran direvisi → Negosiasi. Lunas bisa dibaca dari invoice.
 2. **`{bisnis}` (024).** Di app, `{bisnis}` adalah nama bisnis **penjual**. Nama bisnis **prospek** perlu placeholder sendiri, misalnya `{usaha}`, supaya dua arti tidak tercampur.

@@ -55,6 +55,8 @@ import { recordSend, useHuntSession, useProspects, useStrategy } from "@/lib/pro
 import PendingSends from "@/components/PendingSends";
 import type { PendingSend } from "@/lib/pendingSend";
 import { InboundLead, isMember, leadFromInbound, leadIdFor, mergeInbound } from "@/lib/inbound";
+import { Job, deliveryText, followUpText, jobTask } from "@/lib/job";
+import { jobFields } from "@/components/JobPanel";
 import { Component, Invoice, PriceChange, Quote, QuoteTemplate, Service, addDays, balance, daysBetween, invoiceState, owed, longDate, rupiah, today, total, useBusiness, useSpaceCollection, waLink } from "@/lib/billing";
 import { useConfirm } from "@/components/ConfirmSheet";
 import { LeadGeo, validGeo } from "@/lib/geo";
@@ -513,6 +515,14 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
     await updateDoc(ref, { followUpAt: today() });
     return async () => { await updateDoc(ref, { followUpAt: prev ?? deleteField() }); await undoContact?.(); };
   }
+  // A job step taken from Beranda (results sent, testimonial asked): on the
+  // quote's job, the same field JobPanel sets, with Batal to take it back.
+  async function jobStep(q: Quote, patch: Partial<Job>) {
+    const ref = spaceDoc(space, "quotes", q.id);
+    const prev = q.job;
+    await updateDoc(ref, jobFields(patch));
+    return async () => { await updateDoc(ref, { job: prev ? JSON.parse(JSON.stringify(prev)) : deleteField() }); };
+  }
   // A bill reminded: off the list for two days.
   async function remindedInvoice(i: Invoice) {
     const ref = spaceDoc(space, "invoices", i.id);
@@ -649,6 +659,20 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
       text: `Halo ${q.contact || q.leadName}, mau follow up penawaran ${q.number} kemarin. Ada yang bisa aku bantu jelasin?`,
       kind: "Penawaran nunggu", action: q.phone ? "Follow up via WA" : "Lihat penawaran", wa: Boolean(q.phone), amount: total(q),
       onSent: () => nudgedQuote(q), logged: `Follow-up ${q.number} dicatat · muncul lagi ${longDate(addDays(now, 3))} kalau belum dijawab`,
+      open: () => { setOpenDoc(q.id); jump("Penawaran"); },
+    })),
+    // After the yes: results due or late, and the testimonial ask a week after
+    // they land (lib/job.ts). The message opens in WhatsApp; you send it.
+    ...quotes.flatMap(q => { const t = jobTask(q, now); return t ? [{ q, t }] : []; }).map(({ q, t }) => ({
+      key: `j_${q.id}`, when: t.when, icon: (t.kind === "Follow-up klien" ? "chat" : "upload") as IconName, title: q.leadName,
+      what: t.kind === "Follow-up klien" ? `Minta testimoni & tawarin job berikutnya · ${q.project || q.number}`
+        : `${t.kind === "Hasil telat" ? "Hasil telat, tenggatnya" : "Hasil harus dikirim"} ${longDate(t.when)} · ${q.project || q.number}`,
+      phone: q.phone, text: t.kind === "Follow-up klien" ? followUpText(q) : deliveryText(q),
+      kind: t.kind, action: q.phone ? (t.kind === "Follow-up klien" ? "Minta testimoni" : "Kirim hasil via WA") : "Lihat penawaran",
+      wa: Boolean(q.phone) && (t.kind === "Follow-up klien" || Boolean(q.job?.link)),
+      onSent: () => jobStep(q, t.kind === "Follow-up klien" ? { followedUpAt: today() } : { deliveredAt: today() }),
+      logged: t.kind === "Follow-up klien" ? `Follow-up ${q.number} dicatat` : `Hasil ${q.number} tercatat terkirim`,
+      amount: 0,
       open: () => { setOpenDoc(q.id); jump("Penawaran"); },
     })),
     ...stuck.map(s => ({

@@ -29,6 +29,10 @@ _Hindari_: dihubungi, follow-up
 Lead yang penawarannya Disetujui. Belum tentu lunas.
 _Hindari_: closing, menang
 
+**Skor butuh**:
+Angka 0–100 di Cari di Maps: seberapa keliatan sebuah bisnis butuh bantuan, dari titik lemahnya (foto di Maps, website, rating, ulasan, keluhan). Alat ngurutin, bukan vonis.
+_Hindari_: skor potensi, peluang closing
+
 **Gugur**:
 Lead yang menolak atau hilang, dengan alasannya tercatat.
 _Hindari_: lost, ditolak
@@ -68,3 +72,13 @@ _Hindari_: HPP, harga alat
 **Penyusutan**:
 Nilai alat yang terpakai per job: harga beli dikurangi nilai jual lagi, dibagi umur pakai dalam job.
 _Hindari_: harga kamera, biaya alat
+
+## Akses
+
+**Ruang kerja**:
+Tempat data disimpan: Pribadi (punya satu akun) atau Guild (punya tim).
+_Hindari_: workspace, brand
+
+**Akses AI**:
+Izin buat Claude atau AI lain baca dan ngatur ruang kerja Pribadi lewat MCP (`/api/mcp`), dikelola di `/izin-ai`.
+_Hindari_: bot, agent
