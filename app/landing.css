@@ -52,7 +52,7 @@
 /* ---------- nav: a plain bar on the blue ---------- */
 .lp-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px var(--m); color: var(--paper); }
 .lp-nav .wm { font-weight: 800; letter-spacing: .14em; font-size: 18px; text-decoration: none; gap: 10px; }
-.lp-nav .wm img { width: 28px; height: 28px; border-radius: 7px; flex: none; }
+.lp-nav .wm .paw { width: 26px; height: 26px; flex: none; background: currentColor; -webkit-mask: url(/logo-mark.png) center / contain no-repeat; mask: url(/logo-mark.png) center / contain no-repeat; }
 .lp-nav nav { display: flex; align-items: center; gap: 28px; font-size: var(--t-body); font-weight: 600; }
 .lp-nav nav a:not(.lp-btn) { text-decoration: none; }
 .lp-nav nav a:not(.lp-btn):hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -95,7 +95,7 @@
 
 @media (max-width: 860px) {
   .lp-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .lp-room { position: relative; top: 0; height: 64svh; min-height: 460px; order: -1; }
+  .lp-room { position: relative; top: 0; height: 64svh; min-height: 460px; }
   .lp-card { margin-top: -24px; position: relative; margin-inline: 12px; }
   .lp-stripe { height: 40px; }
   .lp-hero h1 { font-size: clamp(36px, 10vw, 48px); }
