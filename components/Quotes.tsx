@@ -15,6 +15,7 @@ import DocEditor, { DocDraft, LeadRef, briefOf, cleanCosts, cleanItems } from "@
 import ConfirmSheet from "@/components/ConfirmSheet";
 import SendQuoteSheet, { SentPatch } from "@/components/SendQuoteSheet";
 import WaSendSheet from "@/components/WaSendSheet";
+import JobPanel from "@/components/JobPanel";
 import { buildPdf, pdfName } from "@/lib/pdfDoc";
 import { badge, btnMuted, btnPrimary, card, chip, font, heading, inputStyle, label, modalBox, subheading, WA_INK } from "@/components/ui";
 
@@ -141,7 +142,7 @@ export default function Quotes({ quotes, invoices, leads, services, components, 
       ...(old?.issuer ? { issuer: old.issuer } : {}), ...(old?.terms ? { terms: old.terms } : {}),
       ...(old?.spk ? { spk: old.spk } : {}), ...(old?.nda ? { nda: old.nda } : {}),
       ...(old?.followUpAt ? { followUpAt: old.followUpAt } : {}), ...(old?.invoiceIds ? { invoiceIds: old.invoiceIds } : {}),
-      ...(old?.supersededBy ? { supersededBy: old.supersededBy } : {}),
+      ...(old?.supersededBy ? { supersededBy: old.supersededBy } : {}), ...(old?.job ? { job: old.job } : {}),
       ...briefOf(d),
       ...(cleanCosts(d.production).length ? { production: cleanCosts(d.production) } : {}),
     };
@@ -376,6 +377,7 @@ export default function Quotes({ quotes, invoices, leads, services, components, 
                     </div>
                   );
                 })()}
+                {q.status === "Disetujui" && <JobPanel q={q} />}
                 {(q.spk || q.nda) && (
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 10, fontSize: 13 }}>
                     {(["spk", "nda"] as const).map(k => q[k] && (

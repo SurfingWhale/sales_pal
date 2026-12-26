@@ -145,7 +145,16 @@ export default function DocEditor({ kind, initial, leads, services, components =
   }
   function addService(id: string) {
     const s = services.find(x => x.id === id);
-    if (s) { set({ items: [...d.items, { name: s.name, qty: 1, price: s.price, ...(s.description?.trim() ? { description: s.description.trim() } : {}), ...(typeof s.cost === "number" ? { cost: s.cost } : {}), serviceId: s.id }] }); setAdded(d.items.length); }
+    if (!s) return;
+    // A package built from parts brings them in as production costs (gear at
+    // its depreciation), so its cost isn't also put on the item and counted twice.
+    const parts = (s.parts || []).flatMap(p => { const c = components.find(x => x.id === p.componentId); return c && p.qty > 0 ? [{ c, qty: p.qty }] : []; });
+    const fromParts: CostLine[] = parts.map(({ c, qty }) => ({ name: c.asset ? `Penyusutan ${c.name}` : c.name, kind: c.kind, qty, unit: c.unit, cost: c.cost, componentId: c.id, ...(c.vendor ? { vendor: c.vendor } : {}), ...(c.asset ? { asset: true } : {}) }));
+    set({
+      items: [...d.items, { name: s.name, qty: 1, price: s.price, ...(s.description?.trim() ? { description: s.description.trim() } : {}), ...(!fromParts.length && typeof s.cost === "number" ? { cost: s.cost } : {}), serviceId: s.id }],
+      ...(fromParts.length ? { production: [...prod, ...fromParts] } : {}),
+    });
+    setAdded(d.items.length);
   }
   function addComponent(id: string) {
     const c = components.find(x => x.id === id);

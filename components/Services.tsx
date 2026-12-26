@@ -4,7 +4,7 @@ import Icon from "@/components/Icon";
 import { useState } from "react";
 import { addDoc, deleteDoc, deleteField, increment, setDoc } from "firebase/firestore";
 import { canEditCatalog, spaceCol, spaceDoc, useSpace } from "@/lib/space";
-import { Business, Component, MARGIN_TARGET, PriceChange, QuoteTemplate, SITES, Service, rupiah } from "@/lib/billing";
+import { Business, Component, MARGIN_TARGET, PackagePart, PriceChange, QuoteTemplate, SITES, Service, partsCost, rupiah, serviceCost } from "@/lib/billing";
 import SitePricing from "@/components/SitePricing";
 import BusinessEditor from "@/components/BusinessEditor";
 import ComponentCatalog, { marginColor, marginPct } from "@/components/ComponentCatalog";
@@ -39,7 +39,10 @@ export default function Services({ services, components, templates, history, bus
     const id = editing.id || `svc_${Date.now()}`;
     const before = services.find(x => x.id === id);
     const price = num(editing.price);
-    const cost = editing.cost.trim() ? num(editing.cost) : undefined;
+    const parts = (editing.parts || []).filter(p => p.qty > 0 && components.some(c => c.id === p.componentId));
+    // With parts, the cost is theirs (at today's catalog cost); without, what was typed.
+    const fromParts = partsCost(parts, components);
+    const cost = fromParts ?? (editing.cost.trim() ? num(editing.cost) : undefined);
     setBusy(true); setErr("");
     try {
       // Merged, so what the sites show of it (`sites`) stays as it is (PRD-017 §6).
@@ -52,6 +55,7 @@ export default function Services({ services, components, templates, history, bus
         excludes: (editing.excludes || "").trim() || deleteField(),
         // Internal: what one unit costs you. Left out until it is known.
         cost: typeof cost === "number" ? cost : deleteField(),
+        parts: parts.length ? parts : deleteField(),
         version: increment(1), updatedAt: Date.now(), updatedFrom: "salespal",
       }, { merge: true });
       // A price a site follows is logged, like a change from that site.
@@ -67,6 +71,11 @@ export default function Services({ services, components, templates, history, bus
     finally { setBusy(false); }
   }
   function edit(d: Draft) { setErr(""); setEditing(d); }
+  // The package's parts (gear, crew, transport from Komponen), while editing.
+  const parts = editing?.parts || [];
+  const setParts = (next: PackagePart[]) => editing && setEditing({ ...editing, parts: next });
+  const draftCost = editing ? (partsCost(parts, components) ?? (editing.cost.trim() ? num(editing.cost) : null)) : null;
+  const compOf = (id: string) => components.find(c => c.id === id);
 
   async function remove(id: string) {
     await deleteDoc(spaceDoc(space, "services", id));
@@ -128,11 +137,17 @@ export default function Services({ services, components, templates, history, bus
                 <span style={{ fontSize: 18, fontWeight: 700, color: "var(--ok)" }}>{rupiah(s.price)}</span>
                 <span style={{ fontSize: 12, color: "var(--app-muted)" }}> {s.unit}</span>
               </div>
-              {typeof s.cost === "number" && (
-                <div className="tabnum" style={{ fontSize: 12, color: "var(--app-muted)" }}>
-                  Modal {rupiah(s.cost)} · <b style={{ color: marginColor(marginPct(s.cost, s.price)) }}>margin {marginPct(s.cost, s.price) ?? 0}%</b>
-                </div>
-              )}
+              {(() => {
+                const c = serviceCost(s, components);
+                if (typeof c !== "number") return null;
+                const wear = (s.parts || []).reduce((a, p) => { const k = compOf(p.componentId); return a + (k?.asset ? (p.qty || 0) * k.cost : 0); }, 0);
+                return (
+                  <div className="tabnum" style={{ fontSize: 12, color: "var(--app-muted)" }}>
+                    Modal {rupiah(c)} · <b style={{ color: marginColor(marginPct(c, s.price)) }}>margin {marginPct(c, s.price) ?? 0}%</b>
+                    {s.parts?.length ? <span style={{ display: "block" }}>Dari {s.parts.length} komponen{wear ? ` · penyusutan alat ${rupiah(wear)}` : ""}</span> : null}
+                  </div>
+                );
+              })()}
               {s.description && <div style={{ fontSize: 12, color: "var(--app-sub)", lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{s.description}</div>}
             </div>
           ))}
@@ -160,12 +175,47 @@ export default function Services({ services, components, templates, history, bus
               </div>
               <div>
                 <label htmlFor="svc-cost" style={label}>Biaya modal (Rp)</label>
-                <input id="svc-cost" inputMode="numeric" value={editing.cost} onChange={e => setEditing({ ...editing, cost: e.target.value })} style={inputStyle} placeholder="mis. 900000" aria-describedby="svc-cost-hint" />
+                {parts.length
+                  ? <input id="svc-cost" readOnly value={(draftCost || 0).toLocaleString("id-ID")} style={{ ...inputStyle, background: "var(--app-inner)" }} aria-describedby="svc-cost-hint" />
+                  : <input id="svc-cost" inputMode="numeric" value={editing.cost} onChange={e => setEditing({ ...editing, cost: e.target.value })} style={inputStyle} placeholder="mis. 900000" aria-describedby="svc-cost-hint" />}
               </div>
-              <div id="svc-cost-hint" role="status" className="tabnum" style={{ alignSelf: "end", fontSize: 12, lineHeight: 1.4, paddingBottom: 10, color: editing.cost.trim() ? marginColor(marginPct(num(editing.cost), num(editing.price))) : "var(--app-muted)" }}>
-                {editing.cost.trim() && num(editing.price)
-                  ? `Margin ${rupiah(num(editing.price) - num(editing.cost))} (${marginPct(num(editing.cost), num(editing.price))}%)${(marginPct(num(editing.cost), num(editing.price)) ?? 0) < MARGIN_TARGET ? ` · di bawah ${MARGIN_TARGET}%` : ""}`
+              <div id="svc-cost-hint" role="status" className="tabnum" style={{ alignSelf: "end", fontSize: 12, lineHeight: 1.4, paddingBottom: 10, color: draftCost !== null ? marginColor(marginPct(draftCost, num(editing.price))) : "var(--app-muted)" }}>
+                {draftCost !== null && num(editing.price)
+                  ? `Margin ${rupiah(num(editing.price) - draftCost)} (${marginPct(draftCost, num(editing.price))}%)${(marginPct(draftCost, num(editing.price)) ?? 0) < MARGIN_TARGET ? ` · di bawah ${MARGIN_TARGET}%` : ""}${parts.length ? " · dihitung dari komponen" : ""}`
                   : "Internal, ga dicetak. Kosongin kalau belum tahu."}
+              </div>
+              <div style={{ gridColumn: "1/-1" }}>
+                <label htmlFor="svc-components" style={label}>Komponen paket (opsional)</label>
+                <div style={{ fontSize: 12, color: "var(--app-muted)", lineHeight: 1.5, marginBottom: 8 }}>
+                  Alat, tim, dan transport yang kepakai tiap kali paket ini dijual. Modal paket dihitung dari sini, dan ikut masuk ke biaya produksi penawaran.
+                </div>
+                {parts.length > 0 && (
+                  <ul aria-label="Komponen paket ini" style={{ listStyle: "none", margin: "0 0 8px", maxHeight: 220, overflowY: "auto", display: "flex", flexDirection: "column", gap: 6, border: "1px solid var(--app-border)", borderRadius: 12, padding: 8 }}>
+                    {parts.map((p, i) => {
+                      const c = compOf(p.componentId);
+                      return (
+                        <li key={p.componentId} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <span style={{ flex: 1, minWidth: 0, fontSize: 14 }}>
+                            {c ? (c.asset ? `Penyusutan ${c.name}` : c.name) : "Komponen udah dihapus"}
+                            <span className="tabnum" style={{ display: "block", fontSize: 12, color: "var(--app-muted)" }}>{c ? `${rupiah(c.cost)}/${c.unit} · ${rupiah((p.qty || 0) * c.cost)}` : "dihitung Rp 0"}</span>
+                          </span>
+                          <input aria-label={`Jumlah ${c?.name || "komponen"}`} inputMode="numeric" value={p.qty ? String(p.qty) : ""}
+                            onChange={e => setParts(parts.map((x, n) => (n === i ? { ...x, qty: num(e.target.value) } : x)))}
+                            style={{ ...inputStyle, width: 64, textAlign: "center" }} />
+                          <button type="button" onClick={() => setParts(parts.filter((_, n) => n !== i))} aria-label={`Lepas ${c?.name || "komponen"}`}
+                            style={{ ...chip, minWidth: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--app-text)" }}><Icon name="close" size={13} /></button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {components.length
+                  ? <select id="svc-components" value="" onChange={e => { const id = e.target.value; if (id && !parts.some(p => p.componentId === id)) setParts([...parts, { componentId: id, qty: 1 }]); }} style={inputStyle}>
+                      <option value="">+ Tambah komponen…</option>
+                      {components.filter(c => !parts.some(p => p.componentId === c.id)).slice().sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name))
+                        .map(c => <option key={c.id} value={c.id}>{c.asset ? `Penyusutan ${c.name}` : c.name} · {rupiah(c.cost)}/{c.unit}</option>)}
+                    </select>
+                  : <div id="svc-components" style={{ fontSize: 13, color: "var(--app-muted)" }}>Belum ada komponen. Tambah alat dan tim kamu dulu di bagian Komponen di bawah.</div>}
               </div>
               <div style={{ gridColumn: "1/-1" }}>
                 <label htmlFor="svc-cat" style={label}>Kategori</label>

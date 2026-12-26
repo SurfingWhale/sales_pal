@@ -6,6 +6,7 @@ import { db } from "@/lib/firebase";
 import { Space, SpaceCollection, spaceDoc, spaceQuery } from "@/lib/space";
 import type { SiteId, SitePrice } from "@/lib/sites";
 import { mapsUrl, validGeo, type LeadGeo } from "@/lib/geo";
+import type { Job } from "@/lib/job";
 
 // Selling a service, after the lead: the packages on offer, the quote sent,
 // the invoice that follows it, and the money that comes in against it.
@@ -26,7 +27,25 @@ export interface Service {
   version?: number;       // goes up on every change, from SalesPal or a site's admin
   updatedAt?: number;
   updatedFrom?: string;   // "salespal" or a site id
+  // What one unit of the package takes from the catalog (Komponen): your time,
+  // gear (its depreciation per job), crew, transport. When set, the package's
+  // cost is worked out from these at their current cost, and a quote that
+  // adds the package gets them as its production costs. Internal only.
+  parts?: PackagePart[];
 }
+
+export interface PackagePart { componentId: string; qty: number }
+
+// A package's cost from its parts, at what the catalog says they cost now.
+// Parts whose component was deleted count as nothing. Null without parts.
+export function partsCost(parts: PackagePart[] | undefined, components: Pick<Component, "id" | "cost">[]): number | null {
+  if (!parts?.length) return null;
+  return parts.reduce((a, p) => a + (p.qty || 0) * (components.find(c => c.id === p.componentId)?.cost || 0), 0);
+}
+
+// The cost a package shows: from its parts when it has them, else what was typed.
+export const serviceCost = (s: Pick<Service, "cost" | "parts">, components: Pick<Component, "id" | "cost">[]): number | undefined =>
+  partsCost(s.parts, components) ?? (typeof s.cost === "number" ? s.cost : undefined);
 
 export { SITES, isSiteId, sitePrice } from "@/lib/sites";
 export type { SiteId, SitePrice, PriceChange } from "@/lib/sites";
@@ -184,6 +203,8 @@ export interface Quote extends Brief {
   nda?: Agreement;
   // Internal (never printed): what the job costs you beyond the items.
   production?: CostLine[];
+  // After the yes: results due, sent, received, revisions, follow-up (lib/job.ts).
+  job?: Job;
 }
 
 export interface Agreement {

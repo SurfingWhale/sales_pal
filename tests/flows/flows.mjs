@@ -1368,6 +1368,23 @@ export const flows = [
           await go(page, "Jualan", "Invoice");
           await page.getByRole("button", { name: "Terbitkan" }).first().waitFor();
         });
+        // After the yes (peta kreatif): the job on the accepted quote, from the
+        // session brief to the client saying they have the results.
+        await job("8d. Abis disetujui: brief sesi, revisi, kirim hasil", async () => {
+          await go(page, "Jualan", "Penawaran");
+          const panel = page.getByRole("group", { name: /^Pengerjaan / }).first();
+          await panel.getByRole("button", { name: "Brief sesi" }).click();
+          const sheet = page.getByRole("dialog", { name: /^Brief sesi / });
+          await sheet.getByText(/^BRIEF SESI/).waitFor();
+          await sheet.getByRole("button", { name: "Selesai" }).click();
+          await sheet.waitFor({ state: "detached" });
+          await panel.getByRole("button", { name: "+ Revisi" }).click();
+          await panel.getByText(/^Revisi 1/).waitFor();
+          await panel.getByRole("button", { name: "Tandai hasil terkirim" }).click();
+          await panel.getByRole("button", { name: "✓ Klien udah terima" }).click();
+          await panel.getByText(/^Diterima/).waitFor();
+          return (await panel.getByRole("button", { name: /^Minta testimoni/ }).count()) ? "minta testimoni siap" : "tombol minta testimoni ga ada";
+        });
         await job("9. Paket 300rb, kamera 15 juta", async () => {
           await go(page, "Jualan", "Paket");
           await page.getByRole("button", { name: "+ Paket" }).click();
