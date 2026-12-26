@@ -8,7 +8,7 @@
 // WhatsApp for you to send.
 
 import { useEffect, useState } from "react";
-import { updateDoc } from "firebase/firestore";
+import { arrayUnion, deleteField, updateDoc } from "firebase/firestore";
 import { spaceDoc, useSpace } from "@/lib/space";
 import { Quote, longDate } from "@/lib/billing";
 import { mapsUrl, validGeo } from "@/lib/geo";
@@ -18,6 +18,9 @@ import Sheet from "@/components/Sheet";
 import { WA_INK, badge, btnMuted, btnPrimary, chip, inputStyle, label } from "@/components/ui";
 
 const clean = (j: Job): Job => JSON.parse(JSON.stringify(j));
+// A patch to the quote's job as dotted fields; undefined removes the field.
+export const jobFields = (patch: Partial<Job>) =>
+  Object.fromEntries(Object.entries(patch).map(([k, v]) => [`job.${k}`, v === undefined ? deleteField() : JSON.parse(JSON.stringify(v))]));
 const okLink = (v: string) => /^https?:\/\/\S+$/i.test(v.trim());
 
 export default function JobPanel({ q }: { q: Quote }) {
@@ -42,7 +45,9 @@ export default function JobPanel({ q }: { q: Quote }) {
     const before = q.job;
     setErr("");
     try {
-      await updateDoc(spaceDoc(space, "quotes", q.id), { job: clean({ ...job, ...patch }) });
+      // Field by field, so two quick changes (a link, then a revision) never
+      // write over each other.
+      await updateDoc(spaceDoc(space, "quotes", q.id), jobFields(patch));
     } catch (e) {
       setErr("Gagal nyimpen. Cek koneksi lalu coba lagi.");
       throw e;
@@ -61,7 +66,12 @@ export default function JobPanel({ q }: { q: Quote }) {
     setDueDraft(v);
     if (/^\d{4}-\d{2}-\d{2}$/.test(v)) quiet({ dueDate: v });
   }
-  const addRevision = () => quiet({ revisions: [...(job.revisions || []), { at: on }] });
+  // Added, not rewritten, so two quick taps count twice.
+  const addRevision = () => {
+    setErr("");
+    updateDoc(spaceDoc(space, "quotes", q.id), { "job.revisions": arrayUnion({ at: on, id: Date.now() }) })
+      .catch(() => setErr("Gagal nyimpen. Cek koneksi lalu coba lagi."));
+  };
   const dropRevision = () => quiet({ revisions: (job.revisions || []).slice(0, -1) });
 
   async function copyBrief() {

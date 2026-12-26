@@ -1576,6 +1576,37 @@ export const flows = [
         await page.getByRole("button", { name: "✓ Disetujui" }).click();
         await page.getByRole("button", { name: "Buat invoice DP 50% →" }).waitFor();
       });
+      // After the yes (creative map, gaps 2, 3, 4, 7): the job on the quote, from
+      // the session brief to the client saying they have the results.
+      await t.step("after the yes: due date, session brief, revisions against the SPK, results sent and received", async () => {
+        const panel = page.getByRole("group", { name: /^Pengerjaan Q-/ }).first();
+        await panel.getByText(/^Revisi 0 dari 1/).waitFor();
+        const due = await panel.getByLabel("Kirim hasil paling lambat").inputValue();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) throw new Error(`no due date worked out: "${due}"`);
+        await panel.getByRole("button", { name: "Brief sesi" }).click();
+        const sheet = page.getByRole("dialog", { name: /^Brief sesi Q-/ });
+        const brief = await sheet.locator("pre").innerText();
+        for (const want of ["BRIEF SESI", "Klien: Bakso Flow", "Kirim hasil paling lambat", "Revisi: 1x"]) if (!brief.includes(want)) throw new Error(`the brief is missing "${want}"`);
+        if (/Rp/.test(brief)) throw new Error("the brief carries a price");
+        await t.audit("Brief sesi");
+        await sheet.getByRole("button", { name: "Selesai" }).click();
+        await sheet.waitFor({ state: "detached" });
+        await panel.getByLabel("Link hasil (Drive, galeri)").fill("https://drive.example.com/hasil-flow");
+        await panel.getByRole("button", { name: "+ Revisi" }).click();
+        await panel.getByText(/^Revisi 1 dari 1/).waitFor();
+        await panel.getByRole("button", { name: "Kirim hasil via WA" }).click();
+        const wa = page.getByRole("dialog", { name: /Kirim hasil/ });
+        await wa.waitFor();
+        await t.audit("Kirim hasil");
+        await page.keyboard.press("Escape");
+        await wa.waitFor({ state: "detached" });
+        await panel.getByRole("button", { name: "Tandai hasil terkirim" }).click();
+        await panel.getByRole("link", { name: "Buka hasil" }).waitFor();
+        await panel.getByRole("button", { name: "✓ Klien udah terima" }).click();
+        await panel.getByText(/^Diterima/).waitFor();
+        await panel.getByRole("button", { name: /^Minta testimoni/ }).waitFor();
+        await t.audit("Pengerjaan, hasil diterima");
+      });
       await t.step("a sent quote keeps the letterhead it went out with", async () => {
         await go(page, "Jualan", "Paket");
         await page.getByRole("button", { name: "Kop & logo" }).click();
@@ -1941,6 +1972,32 @@ export const flows = [
         const ed = page.getByRole("dialog", { name: /^Edit Q-/ });
         if ((await ed.getByLabel("Nama biaya 2").inputValue()) !== "Asisten Flow") throw new Error("the production costs were not kept");
         await ed.getByRole("button", { name: "Batal" }).click();
+        await ed.waitFor({ state: "detached" });
+      });
+      // Gap 1 of the creative map: a package carries the gear and crew it takes,
+      // so its cost and a quote's production costs come from the catalog.
+      await t.step("a package built from components takes its cost from them, and brings them into a quote", async () => {
+        await go(page, "Jualan", "Paket");
+        await page.getByRole("button", { name: "+ Paket" }).click();
+        await modal(page).locator("#svc-name").fill("Paket alat Flow");
+        await modal(page).locator("#svc-price").fill("500000");
+        const parts = modal(page).locator("#svc-components");
+        await parts.selectOption(await parts.locator("option", { hasText: "Penyusutan Kamera Flow" }).getAttribute("value"));
+        await modal(page).getByRole("list", { name: "Komponen paket ini" }).getByText("Penyusutan Kamera Flow").waitFor();
+        await modal(page).getByText(/^Margin Rp 400\.000 \(80%\) · dihitung dari komponen/).waitFor();
+        await t.audit("Paket with its components");
+        await modal(page).getByRole("button", { name: "Simpan", exact: true }).click();
+        await page.locator("#svc-name").waitFor({ state: "detached" });
+        await page.getByText("Dari 1 komponen · penyusutan alat Rp 100.000").waitFor();
+        await go(page, "Jualan", "Penawaran");
+        await page.getByRole("button", { name: "+ Penawaran" }).click();
+        const ed = page.getByRole("dialog", { name: "Penawaran baru" });
+        await ed.locator("#doc-client").fill("Klien Paket Alat Flow");
+        const pkg = ed.getByLabel("Tambah dari paket");
+        await pkg.selectOption(await pkg.locator("option", { hasText: "Paket alat Flow" }).getAttribute("value"));
+        await ed.getByRole("status", { name: "Biaya produksi, internal" }).getByText("Biaya produksi Rp 100.000 · penyusutan alat Rp 100.000").waitFor();
+        await ed.getByRole("status", { name: "Margin, internal" }).getByText(/Margin Rp 400\.000 \(80%\)/).waitFor();
+        await ed.getByRole("button", { name: "Simpan", exact: true }).click();
         await ed.waitFor({ state: "detached" });
       });
     },

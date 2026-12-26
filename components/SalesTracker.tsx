@@ -55,6 +55,7 @@ import PendingSends from "@/components/PendingSends";
 import type { PendingSend } from "@/lib/pendingSend";
 import { InboundLead, isMember, leadFromInbound, leadIdFor, mergeInbound } from "@/lib/inbound";
 import { Job, deliveryText, followUpText, jobTask } from "@/lib/job";
+import { jobFields } from "@/components/JobPanel";
 import { Component, Invoice, PriceChange, Quote, QuoteTemplate, Service, addDays, balance, daysBetween, invoiceState, owed, longDate, rupiah, today, total, useBusiness, useSpaceCollection, waLink } from "@/lib/billing";
 import { useConfirm } from "@/components/ConfirmSheet";
 import { LeadGeo, validGeo } from "@/lib/geo";
@@ -518,7 +519,7 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
   async function jobStep(q: Quote, patch: Partial<Job>) {
     const ref = spaceDoc(space, "quotes", q.id);
     const prev = q.job;
-    await updateDoc(ref, { job: JSON.parse(JSON.stringify({ ...(q.job || {}), ...patch })) });
+    await updateDoc(ref, jobFields(patch));
     return async () => { await updateDoc(ref, { job: prev ? JSON.parse(JSON.stringify(prev)) : deleteField() }); };
   }
   // A bill reminded: off the list for two days.

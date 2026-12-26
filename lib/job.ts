@@ -7,7 +7,7 @@
 // Pure: no Firebase, no React, no "@/" imports, so it runs under `node --test`
 // (tests/job.test.mjs) without installing the app.
 
-export interface JobRevision { at: string; note?: string }
+export interface JobRevision { at: string; id?: number; note?: string }
 
 export interface Job {
   dueDate?: string;        // results due to the client, YYYY-MM-DD; unset = worked out (dueOf)
