@@ -123,7 +123,10 @@ export default function LandingPage() {
   return (
     <div className="lp">
       <header className="lp-nav">
-        <Link href="/" className="wm">SALESPAL</Link>
+        <Link href="/" className="wm">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icon-192.png" alt="" width={28} height={28} />SALESPAL
+        </Link>
         <nav aria-label="Utama">
           <a href="#alur" className="hide-s">Alurnya</a>
           <a href="#isi" className="hide-s">Isinya</a>
