@@ -1,6 +1,6 @@
 # Akses AI (MCP)
 
-Status: dibangun 2026-12-26 di branch `claude/mcp-sales-pal`. Permintaan owner: "Mulai dari buat mcp agar ai bisa atur sales pal".
+Status: live di production sejak 2026-12-26 (main 4365aa5), rules ikut ke-deploy. Permintaan owner: "Mulai dari buat mcp agar ai bisa atur sales pal".
 Polanya sama dengan Akses AI di FinWhale (`SurfingWhale/Personal_Finance_Dashboard`, `documentation/03-product-specs/07-platform/AksesAI.md`).
 
 Ini beda dengan `salespal-mcp` lama (server terpisah + bot Discord + approval, ROADMAP §5 "ditahan"): yang ini nempel di app
