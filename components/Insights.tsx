@@ -21,16 +21,22 @@ export default function Insights() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [hunts, setHunts] = useState<Hunt[]>([]);
   const [ready, setReady] = useState(false);
+  // A refused read used to leave "Memuat data..." up for good. Now it says so
+  // and offers one tap to try again.
+  const [failed, setFailed] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    setFailed(false);
+    const fail = () => setFailed(true);
     const u1 = onSnapshot(spaceQuery(space, "leads"), (s) => {
-      setLeads(s.docs.map(d => ({ id: d.id, ...d.data() } as Lead))); setReady(true);
-    });
+      setLeads(s.docs.map(d => ({ id: d.id, ...d.data() } as Lead))); setReady(true); setFailed(false);
+    }, fail);
     const u2 = onSnapshot(spaceQuery(space, "hunts"), (s) => {
       setHunts(s.docs.map(d => ({ id: d.id, ...d.data() } as Hunt)));
-    });
+    }, fail);
     return () => { u1(); u2(); };
-  }, [spaceKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [spaceKey, reloadKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const m = useMemo(() => {
     const val = (l: Lead) => Number(l.value) || 0;
@@ -96,7 +102,13 @@ export default function Insights() {
           <div style={{ fontSize: 12, color: "var(--app-muted)", marginTop: 4 }}>Evaluasi menyeluruh — funnel, sumber lead, dan performa pitch. Bukan cuma nyatet, tapi ngeliat apa yang works.</div>
         </div>
 
-        {!ready ? (
+        {failed ? (
+          <div role="alert" style={{ ...card, textAlign: "center", padding: "32px 20px" }}>
+            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>Data lead gagal dimuat</div>
+            <div style={{ fontSize: 13, color: "var(--app-muted)", marginBottom: 16 }}>Angka di sini belum bisa dihitung. Cek sinyal, lalu coba lagi.</div>
+            <button type="button" onClick={() => setReloadKey(k => k + 1)} style={{ minHeight: 44, padding: "0 16px", border: "1px solid var(--app-line-strong)", borderRadius: 999, background: "transparent", color: "var(--app-text)", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Coba lagi</button>
+          </div>
+        ) : !ready ? (
           <div style={{ ...card, textAlign: "center", color: "var(--app-muted)", fontSize: 13 }}>Memuat data...</div>
         ) : m.total === 0 ? (
           <div style={{ ...card, textAlign: "center", padding: "48px 20px" }}>
