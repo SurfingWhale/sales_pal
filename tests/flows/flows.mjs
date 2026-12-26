@@ -3827,7 +3827,7 @@ export const flows = [
       await signup(t);
       const CB = "http://127.0.0.1:65531/callback";
       let code = "";
-      await page.route(`${CB}**`, route => { code = new URL(route.request().url()).searchParams.get("code") || ""; return route.fulfill({ status: 200, contentType: "text/plain", body: "ok" }); });
+      await page.route(`${CB}**`, route => { code = new URL(route.request().url()).searchParams.get("code") || ""; return route.fulfill({ status: 200, contentType: "text/html", body: '<!doctype html><html lang="id"><head><title>Connector</title></head><body><main>Tersambung</main></body></html>' }); });
       const verifier = randomBytes(32).toString("base64url");
       const challenge = createHash("sha256").update(verifier).digest("base64url");
       let clientId = "";

@@ -110,7 +110,7 @@ function Manage() {
       <h1 style={{ fontSize: 18, fontWeight: 700, margin: "0 0 8px" }}>Akses AI</h1>
       <p style={{ ...muted, margin: "0 0 12px" }}>Sambungin Claude ke SalesPal: di Claude buka Settings → Connectors → Add custom connector, tempel alamat ini, lalu login & pilih izinnya.</p>
       <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 20 }}>
-        <code style={{ flex: 1, minWidth: 0, fontSize: 14, padding: "12px", borderRadius: 10, background: "var(--app-inner)", overflowX: "auto", whiteSpace: "nowrap" }}>{data?.url || "…"}</code>
+        <code style={{ flex: 1, minWidth: 0, fontSize: 14, padding: "12px", borderRadius: 10, background: "var(--app-inner)", overflowWrap: "anywhere" }}>{data?.url || "…"}</code>
         <button type="button" onClick={copy} disabled={!data} style={small}>Salin</button>
       </div>
 
