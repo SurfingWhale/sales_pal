@@ -69,13 +69,16 @@ jobs:
         run: |
           side=${{ matrix.desktop && 'desktop' || 'phone' }}
           git config user.name "robot-touch" && git config user.email "robot-touch@users.noreply.github.com"
-          git fetch origin robot-touch-shots || true
-          mkdir -p /tmp/shots && cp -r look /tmp/shots/$side
-          git checkout --orphan shots-tmp && git rm -rq --cached . && git clean -fdxq -e node_modules
-          if git rev-parse --verify origin/robot-touch-shots >/dev/null 2>&1; then git checkout origin/robot-touch-shots -- . || true; fi
-          rm -rf $side && cp -r /tmp/shots/$side $side
-          git add -A $side && git commit -qm "robot-touch: $side pictures from run ${{ github.run_id }}" || exit 0
-          for i in 1 2 3; do git push origin HEAD:robot-touch-shots && break; git fetch origin robot-touch-shots && git rebase origin/robot-touch-shots || true; done
+          rm -rf /tmp/shots && mkdir -p /tmp/shots && cp -r look /tmp/shots/$side
+          for i in 1 2 3 4; do
+            git fetch -q origin robot-touch-shots || true
+            if git rev-parse --verify -q origin/robot-touch-shots >/dev/null; then git checkout -q -f -B shots-tmp origin/robot-touch-shots; else git checkout -q --orphan shots-tmp && git rm -rq --cached . ; fi
+            git clean -fdxq -e node_modules
+            rm -rf $side && cp -r /tmp/shots/$side $side
+            git add -A $side && (git commit -qm "robot-touch: $side pictures from run ${{ github.run_id }}" || true)
+            git push -q origin HEAD:robot-touch-shots && break
+            sleep $((i * 5))
+          done
       - if: always()
         uses: actions/upload-artifact@v4
         with:
