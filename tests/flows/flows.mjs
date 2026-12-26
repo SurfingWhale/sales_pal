@@ -3959,4 +3959,62 @@ export const flows = [
       });
     },
   },
+  {
+    // Robot-touch findings (26 Des): the numbers a seller decides on agree.
+    // Perlu ditindak says the same count in the queue and its sheet, a lead
+    // that just answered is offered "Gali kebutuhan" (not a follow-up), and a
+    // WhatsApp sent with a script shows up per script in Insights.
+    name: "angka jujur: perlu ditindak sama, abis dibales gali kebutuhan, script per kirim di Insights",
+    async run(t) {
+      const { page, project, base } = t;
+      let email = "";
+      await t.step("sign up and seed: a lead who answered today, one sent with a script, a follow-up coming", async () => {
+        email = await signup(t);
+        const uid = await uidOf(project, email);
+        if (!uid) throw new Error(`no emulator user for ${email}`);
+        const u = `users/${uid}`;
+        const today = daysAgo(0);
+        await seedDocs(project, [
+          [`${u}/leads/jujur_bales`, { name: "Kopi Jujur", contact: "Rani", source: "GMaps", status: "Cold", score: 40, phone: "081200000001", category: "F&B",
+            lastContact: today, contactedAt: daysAgo(3), lastReplyAt: today, value: 1_500_000, nextActionDate: daysAgo(-2), nextAction: "Follow-up pesan pembuka" }],
+          [`${u}/leads/jujur_diam`, { name: "Bakso Jujur", contact: "Dedi", source: "GMaps", status: "Cold", score: 30, phone: "081200000002", category: "F&B",
+            lastContact: daysAgo(4), contactedAt: daysAgo(4), value: 900_000, nextActionDate: daysAgo(1), nextAction: "Follow-up pesan pembuka" }],
+          [`${u}/outreach/jujur_o1`, { leadName: "Kopi Jujur", leadId: "jujur_bales", type: "WhatsApp", date: daysAgo(3), subject: "Pesan pembuka dari Cari di Maps", script: "Pembuka Maps · Halo Kak, betul ini {nama}?", status: "Sent", opens: 0, clicks: 0 }],
+          [`${u}/outreach/jujur_o2`, { leadName: "Bakso Jujur", leadId: "jujur_diam", type: "WhatsApp", date: daysAgo(4), subject: "Pesan pembuka dari Cari di Maps", script: "Pembuka Maps · Halo Kak, betul ini {nama}?", status: "Sent", opens: 0, clicks: 0 }],
+        ]);
+        await page.reload();
+        await page.waitForURL("**/dashboard");
+      });
+      await t.step("Perlu ditindak: the sheet says the same as the queue", async () => {
+        await go(page, "Beranda");
+        const head = page.getByRole("heading", { name: /^Perlu ditindak/ }).first();
+        // Wait for the seeded rows: one due (Bakso), one coming (Kopi).
+        await page.getByRole("heading", { name: /^Perlu ditindak 1 hari ini · 1 nanti/ }).first().waitFor({ timeout: 15000 });
+        const queueSays = (await head.innerText()).replace(/^Perlu ditindak\s*/, "").trim();
+        await page.getByRole("button", { name: "Lihat semua", exact: true }).first().click();
+        const sheet = page.getByRole("dialog", { name: /^Perlu ditindak/ });
+        const sheetSays = (await sheet.getByRole("heading", { name: /^Perlu ditindak/ }).innerText()).replace(/^Perlu ditindak\s*/, "").trim();
+        if (queueSays !== sheetSays) throw new Error(`queue says "${queueSays}", sheet says "${sheetSays}"`);
+        await t.audit("Perlu ditindak sheet, numbers agree");
+        await page.keyboard.press("Escape");
+      });
+      await t.step("a lead who answered today is offered Gali kebutuhan", async () => {
+        await openLeadRow(page, "Kopi Jujur");
+        await page.getByRole("heading", { name: /^Pesan berikutnya: Gali kebutuhan/ }).waitFor();
+        await closeAll(page);
+        await openLeadRow(page, "Bakso Jujur");
+        await page.getByRole("heading", { name: /^Pesan berikutnya: Follow-up/ }).waitFor();
+        await closeAll(page);
+      });
+      await t.step("Insights counts the opener: 2 sent, 1 answered", async () => {
+        await page.goto(`${base}/insights`);
+        const list = page.getByRole("list", { name: "Script ke lead" });
+        const row = list.getByRole("listitem").filter({ hasText: "Pembuka Maps" });
+        await row.waitFor({ timeout: 15000 });
+        await row.getByText(/50% dibales · 1\/2/).waitFor();
+        await page.getByRole("link", { name: "← Dashboard" }).waitFor();
+        await t.audit("Insights with Script ke lead");
+      });
+    },
+  },
 ];

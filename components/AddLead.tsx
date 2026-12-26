@@ -63,7 +63,7 @@ async function saveFound(space: Space, rows: Found[]): Promise<number> {
 // lead, and a follow-up three days on puts it in Perlu Ditindak. A reminder the
 // lead already has is kept. Returns the follow-up date, for the card.
 const FOLLOW_AFTER = 3;
-async function sentFound(space: Space, row: Row, known?: { name?: string; nextActionDate?: string }): Promise<string> {
+async function sentFound(space: Space, row: Row, script: string, known?: { name?: string; nextActionDate?: string }): Promise<string> {
   const on = today();
   const id = row.leadId || placeLeadId(row.p.id);
   const kept = row.leadId && known?.nextActionDate ? known.nextActionDate : "";
@@ -74,7 +74,7 @@ async function sentFound(space: Space, row: Row, known?: { name?: string; nextAc
   if (row.leadId) batch.update(ref, touch);
   else batch.set(ref, stamp(space, { ...foundLead(row.p, on), ...touch }));
   batch.set(spaceDoc(space, "outreach", `out_${Date.now()}`), stamp(space, {
-    leadName: known?.name || row.p.name, leadId: id, type: "WhatsApp", date: on, subject: "Pesan pembuka dari Cari di Maps", status: "Sent", opens: 0, clicks: 0,
+    leadName: known?.name || row.p.name, leadId: id, type: "WhatsApp", date: on, subject: "Pesan pembuka dari Cari di Maps", script, status: "Sent", opens: 0, clicks: 0,
   }));
   await batch.commit();
   return longDate(due);
@@ -189,7 +189,7 @@ export default function AddLead<T extends DupFields & { id: string; name: string
         </div>
 
         <div id="way-maps" role="tabpanel" aria-labelledby="way-tab-maps" hidden={way !== "maps"}>
-          {(mapsOn || way === "maps") && <LeadFinder leads={leads} me={me} onSave={rows => saveFound(space, rows)} onSent={row => sentFound(space, row, leads.find(l => l.id === row.leadId))} onBusy={setMapsBusy} onClose={close} />}
+          {(mapsOn || way === "maps") && <LeadFinder leads={leads} me={me} onSave={rows => saveFound(space, rows)} onSent={(row, script) => sentFound(space, row, script, leads.find(l => l.id === row.leadId))} onBusy={setMapsBusy} onClose={close} />}
         </div>
       </div>
     </div>

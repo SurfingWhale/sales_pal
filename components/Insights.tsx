@@ -4,15 +4,21 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { onSnapshot } from "firebase/firestore";
 import { spaceQuery, useSpace } from "@/lib/space";
+import { ink } from "@/components/ui";
 
-interface Lead { id: string; source?: string; status?: string; value?: number; }
+interface Lead { id: string; source?: string; status?: string; value?: number; lastReplyAt?: string; }
+// A WhatsApp to a lead, confirmed sent; `script` says which message it was (Cari di Maps, a lead's page).
+interface Out { id: string; leadId?: string; date?: string; script?: string; }
 interface Hunt { id: string; templateTitle?: string; status?: string; }
 
 const FUNNEL = ["Cold", "Warm", "Hot", "Closed"] as const;
 const STATUS_COLOR: Record<string, string> = { Cold: "#64748b", Warm: "#ff9900", Hot: "#ff4444", Closed: "#00a862" };
 // A hunt counts as "responded" if the DM got any answer (even a no).
 const RESPONDED = new Set(["Dibales", "Tertarik", "Ditolak"]);
-const rp = (v: number) => `Rp ${(v / 1000000).toFixed(1)}Jt`;
+// Rp 355 jt, Rp 1,6 M: written the way the rest of the app writes money.
+const rp = (v: number) => v >= 1_000_000_000
+  ? `Rp ${(v / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M`
+  : `Rp ${(v / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`;
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
 
 export default function Insights() {
@@ -20,6 +26,7 @@ export default function Insights() {
   const spaceKey = `${space.kind}:${space.id}:${space.role || ""}`;
   const [leads, setLeads] = useState<Lead[]>([]);
   const [hunts, setHunts] = useState<Hunt[]>([]);
+  const [outs, setOuts] = useState<Out[]>([]);
   const [ready, setReady] = useState(false);
   // A refused read used to leave "Memuat data..." up for good. Now it says so
   // and offers one tap to try again.
@@ -35,7 +42,11 @@ export default function Insights() {
     const u2 = onSnapshot(spaceQuery(space, "hunts"), (s) => {
       setHunts(s.docs.map(d => ({ id: d.id, ...d.data() } as Hunt)));
     }, fail);
-    return () => { u1(); u2(); };
+    // Outreach can be refused to a guild Viewer; the page still works without it.
+    const u3 = onSnapshot(spaceQuery(space, "outreach"), (s) => {
+      setOuts(s.docs.map(d => ({ id: d.id, ...d.data() } as Out)));
+    }, () => setOuts([]));
+    return () => { u1(); u2(); u3(); };
   }, [spaceKey, reloadKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const m = useMemo(() => {
@@ -78,13 +89,30 @@ export default function Insights() {
       .map(([key, v]) => ({ key, ...v, resp: pct(v.responded, v.sent), win: pct(v.interested, v.sent) }))
       .sort((a, b) => b.win - a.win || b.sent - a.sent);
 
+    // Scripts sent to leads over WhatsApp (robot-touch, 26 Des: a Maps send
+    // didn't say which message went out). A send counts as answered when the
+    // lead's last reply came on or after it.
+    const replied = new Map(leads.map(l => [l.id, l.lastReplyAt || ""]));
+    const byScript: Record<string, { sent: number; answered: number }> = {};
+    for (const o of outs) {
+      if (!o.script) continue;
+      const e = byScript[o.script] || { sent: 0, answered: 0 };
+      e.sent += 1;
+      const r = o.leadId ? replied.get(o.leadId) : "";
+      if (r && o.date && r >= o.date) e.answered += 1;
+      byScript[o.script] = e;
+    }
+    const scripts = Object.entries(byScript)
+      .map(([key, v]) => ({ key, ...v, resp: pct(v.answered, v.sent) }))
+      .sort((a, b) => b.sent - a.sent);
+
     return {
-      total, pipeline, closedValue, closedCount: closed.length,
+      total, pipeline, scripts, closedValue, closedCount: closed.length,
       conv: pct(closed.length, total),
       funnel, sources, pitches,
       huntsSent: hunts.length,
     };
-  }, [leads, hunts]);
+  }, [leads, hunts, outs]);
 
   const card: React.CSSProperties = { background: "var(--app-card)", border: "1px solid var(--app-border)", borderRadius: 14, padding: 20 };
   const maxFunnel = Math.max(1, ...m.funnel.map(f => f.count));
@@ -93,7 +121,7 @@ export default function Insights() {
     <div style={{ background: "var(--app-bg)", minHeight: "100vh", fontFamily: "'Plus Jakarta Sans', sans-serif", color: "var(--app-text)" }}>
       <div style={{ borderBottom: "1px solid var(--app-border)", padding: "14px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--app-nav)", position: "sticky", top: 0, zIndex: 10, backdropFilter: "blur(12px)" }}>
         <div style={{ fontSize: 20, fontWeight: 400, fontFamily: "'Bebas Neue', sans-serif", letterSpacing: "2px" }}>SALES<span style={{ color: "var(--brand-text)" }}>PAL</span> · INSIGHTS</div>
-        <Link href="/dashboard" style={{ fontSize: 12, color: "var(--brand-text)", textDecoration: "none", fontWeight: 700 }}>← Dashboard</Link>
+        <Link href="/dashboard" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, padding: "0 8px", fontSize: 13, color: "var(--brand-text)", textDecoration: "none", fontWeight: 700 }}>← Dashboard</Link>
       </div>
 
       <div style={{ padding: 20, maxWidth: 1100, margin: "0 auto" }}>
@@ -141,7 +169,7 @@ export default function Insights() {
               {m.funnel.map(f => (
                 <div key={f.status} style={{ marginBottom: 12 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, fontSize: 12 }}>
-                    <span style={{ color: STATUS_COLOR[f.status], fontWeight: 700 }}>{f.status}</span>
+                    <span style={{ color: ink(STATUS_COLOR[f.status]), fontWeight: 700 }}>{f.status}</span>
                     <span style={{ color: "var(--app-muted)" }}>{f.count} lead · {rp(f.value)}</span>
                   </div>
                   <div style={{ background: "var(--app-inner)", borderRadius: 4, height: 8 }}>
@@ -171,6 +199,26 @@ export default function Insights() {
               </div>
             </div>
 
+            {/* Scripts to leads over WhatsApp */}
+            <div style={card} aria-labelledby="ins-scripts">
+              <div id="ins-scripts" style={{ fontSize: 14, fontWeight: 700, marginBottom: 4 }}>Script ke lead (WhatsApp)</div>
+              <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 16 }}>Pesan dari Cari di Maps dan lembar lead: berapa kali dikirim, dan berapa yang dibales sesudahnya. Bandingin kalau udah 20 kirim ke atas.</div>
+              {m.scripts.length === 0 ? (
+                <div style={{ fontSize: 13, color: "var(--app-muted)" }}>Belum ada. Begitu kamu Kirim WA dari Cari di Maps atau lembar lead dan bilang udah kekirim, angkanya muncul di sini.</div>
+              ) : (
+                <div role="list" aria-label="Script ke lead" style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 360, overflowY: "auto", overscrollBehavior: "contain" }}>
+                  {m.scripts.map(sc => (
+                    <div role="listitem" key={sc.key} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, background: "var(--app-inner)", borderRadius: 10, padding: "10px 14px" }}>
+                      <div style={{ minWidth: 0, fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{sc.key}</div>
+                      <div style={{ flexShrink: 0, textAlign: "right", fontSize: 12, color: "var(--app-muted)" }}>
+                        <span style={{ fontSize: 16, fontWeight: 700, color: "var(--app-text)" }}>{sc.resp}%</span> dibales · {sc.answered}/{sc.sent}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Pitch performance */}
             {m.pitches.length > 0 && (
               <div style={card}>
@@ -181,11 +229,11 @@ export default function Insights() {
                     <div key={p.key} style={{ background: "var(--app-inner)", borderRadius: 10, padding: 14 }}>
                       <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.key}</div>
                       <div style={{ display: "flex", gap: 14 }}>
-                        <div><div style={{ fontSize: 18, fontWeight: 700, color: p.resp >= 25 ? "#00a862" : p.resp >= 10 ? "#f59e0b" : "#ff4444" }}>{p.resp}%</div><div style={{ fontSize: 12, color: "var(--app-muted)" }}>Response</div></div>
+                        <div><div style={{ fontSize: 18, fontWeight: 700, color: ink(p.resp >= 25 ? "#00a862" : p.resp >= 10 ? "#f59e0b" : "#ff4444") }}>{p.resp}%</div><div style={{ fontSize: 12, color: "var(--app-muted)" }}>Response</div></div>
                         <div><div style={{ fontSize: 18, fontWeight: 700, color: "var(--brand-text)" }}>{p.win}%</div><div style={{ fontSize: 12, color: "var(--app-muted)" }}>Tertarik</div></div>
                         <div><div style={{ fontSize: 18, fontWeight: 700 }}>{p.sent}</div><div style={{ fontSize: 12, color: "var(--app-muted)" }}>Kirim</div></div>
                       </div>
-                      {p.sent >= 5 && p.resp < 10 && <div style={{ fontSize: 12, color: "#ff8888", marginTop: 8 }}>⚠️ Response rendah — revisi pesan ini.</div>}
+                      {p.sent >= 5 && p.resp < 10 && <div style={{ fontSize: 12, color: ink("#ff4444"), marginTop: 8 }}>⚠️ Response rendah — revisi pesan ini.</div>}
                     </div>
                   ))}
                 </div>
