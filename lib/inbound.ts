@@ -25,7 +25,10 @@ export interface LeadFields {
   accountUid?: string;
 }
 
-const SITE_CATEGORY: Record<string, string> = { visufavor: "F&B", "untmd-sports": "Sports", beuntamed: "Photography" };
+const SITE_CATEGORY: Record<string, string> = { visufavor: "F&B", "untmd-sports": "Sports", beuntamed: "Photography", "nobe-pawdel": "Sports", portfolio: "Other", excelsio: "Other" };
+
+// How each site is named on screen (Lead masuk dari situs).
+export const SITE_LABEL: Record<string, string> = { visufavor: "Visufavor", "untmd-sports": "UNTMD Sports", beuntamed: "BeUntamed", "nobe-pawdel": "Nobe Pawdel", portfolio: "Portofolio", excelsio: "Excelsio" };
 export const MEMBER_NOTE = "Member baru: daftar di situs, belum klaim penawaran";
 
 export function isMember(l: InboundLead): boolean {

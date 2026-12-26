@@ -46,6 +46,7 @@ import { OutreachTab, RejectionTab, type Outreach, type Rejection } from "@/comp
 import ActivityLog from "@/components/ActivityLog";
 import TeamDashboard from "@/components/TeamDashboard";
 import LeadSources from "@/components/LeadSources";
+import InboundBox from "@/components/InboundBox";
 import ModalA11y from "@/components/ModalA11y";
 import { Hunt, useClosingTarget, useHuntGoal } from "@/lib/hunting";
 import { JOURNEY_STEPS, Prospect, journeyStep, queue, statusColor as prospectColor, statusLabel, view } from "@/lib/prospects";
@@ -921,6 +922,7 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
                 <button onClick={removeSeedData} style={{ background: "#005eb0", color: "#fff", border: "none", borderRadius: 8, padding: "8px 14px", fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit" }}>Hapus data contoh</button>
               </div>
             )}
+            <InboundBox onOpenLead={id => { const l = leads.find(x => x.id === id); if (l) openLead(l); }} />
             <LeadSources leads={leads} invoices={invoices} />
           </Beranda>
         )}

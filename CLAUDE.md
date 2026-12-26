@@ -4,7 +4,8 @@ SalesPal is where every site's leads land. The contract for that — the
 `inbound_leads` shape, `firestore.rules`, the import into Leads — is the leads
 standard in the private `SurfingWhale/creative-hub` repository
 (`standards/leads.md`, `sites/salespal.md`). Change the standard there first,
-then here.
+then here. New sites send through AgenticWhale to `POST /api/inbound`
+(`docs/LEAD-INTAKE.md`), which writes the same shape with the Admin SDK.
 
 - **`firestore.rules` is deployed as a whole and replaces what is live.** Every
   collection the app reads or writes must stay covered. Today that is
