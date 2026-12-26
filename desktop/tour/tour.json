@@ -2,7 +2,7 @@
  "desktop": [
   {
    "label": "Landing",
-   "ms": 1618,
+   "ms": 1641,
    "error": "",
    "screens": 9.7,
    "sideways": false,
@@ -32,7 +32,7 @@
   },
   {
    "label": "Beranda",
-   "ms": 9231,
+   "ms": 9207,
    "error": "",
    "screens": 2.8,
    "sideways": false,
@@ -41,24 +41,24 @@
   },
   {
    "label": "Hunting",
-   "ms": 9210,
+   "ms": 9212,
    "error": "",
    "screens": 4.2,
    "sideways": false,
    "longLists": [
     {
-     "list": "journey-prospek",
-     "rows": 26,
-     "screensTall": 3.3
+     "list": "Daftar journey prospek",
+     "rows": 24,
+     "screensTall": 3.2
     }
    ],
    "dialogs": []
   },
   {
    "label": "Jualan › Leads",
-   "ms": 9259,
+   "ms": 9240,
    "error": "",
-   "screens": 1.6,
+   "screens": 1.2,
    "sideways": false,
    "longLists": [],
    "dialogs": []
@@ -67,23 +67,23 @@
    "label": "Jualan › Penawaran",
    "ms": 9202,
    "error": "",
-   "screens": 3.3,
+   "screens": 1.3,
    "sideways": false,
    "longLists": [],
    "dialogs": []
   },
   {
    "label": "Jualan › Invoice",
-   "ms": 9218,
+   "ms": 9222,
    "error": "",
-   "screens": 3.3,
+   "screens": 1.3,
    "sideways": false,
    "longLists": [],
    "dialogs": []
   },
   {
    "label": "Jualan › Paket",
-   "ms": 9203,
+   "ms": 9202,
    "error": "",
    "screens": 1,
    "sideways": false,
@@ -92,22 +92,16 @@
   },
   {
    "label": "Tim & Report › Dashboard tim",
-   "ms": 9339,
+   "ms": 9321,
    "error": "",
-   "screens": 9.1,
+   "screens": 2.3,
    "sideways": false,
-   "longLists": [
-    {
-     "list": "div.",
-     "rows": 15,
-     "screensTall": 7.5
-    }
-   ],
+   "longLists": [],
    "dialogs": []
   },
   {
    "label": "Tim & Report › Guild",
-   "ms": 9181,
+   "ms": 9192,
    "error": "",
    "screens": 1,
    "sideways": false,
@@ -118,43 +112,22 @@
    "label": "Tim & Report › Report Klien",
    "ms": 9197,
    "error": "",
-   "screens": 3.9,
-   "sideways": false,
-   "longLists": [
-    {
-     "list": "div.",
-     "rows": 12,
-     "screensTall": 2
-    }
-   ],
-   "dialogs": []
-  },
-  {
-   "label": "Tim & Report › Log aktivitas",
-   "ms": 9244,
-   "error": "",
-   "screens": 8.3,
-   "sideways": false,
-   "longLists": [
-    {
-     "list": "div.",
-     "rows": 15,
-     "screensTall": 7.5
-    }
-   ],
-   "dialogs": []
-  },
-  {
-   "label": "Tim & Report › Outreach",
-   "ms": 9184,
-   "error": "",
-   "screens": 1,
+   "screens": 2.6,
    "sideways": false,
    "longLists": [],
    "dialogs": []
   },
   {
-   "label": "Tim & Report › Rejection Log",
+   "label": "Tim & Report › Log aktivitas",
+   "ms": 9235,
+   "error": "",
+   "screens": 1.4,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Tim & Report › Outreach",
    "ms": 9194,
    "error": "",
    "screens": 1,
@@ -163,8 +136,17 @@
    "dialogs": []
   },
   {
+   "label": "Tim & Report › Rejection Log",
+   "ms": 9193,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
    "label": "Belajar › Script Library",
-   "ms": 9223,
+   "ms": 9260,
    "error": "",
    "screens": 2.4,
    "sideways": false,
@@ -173,7 +155,7 @@
   },
   {
    "label": "Belajar › Analisis Chat",
-   "ms": 9171,
+   "ms": 9191,
    "error": "",
    "screens": 1,
    "sideways": false,
@@ -191,7 +173,7 @@
   },
   {
    "label": "Belajar › AI Playbook",
-   "ms": 9208,
+   "ms": 9200,
    "error": "",
    "screens": 1.9,
    "sideways": false,
@@ -200,9 +182,9 @@
   },
   {
    "label": "Leads › a lead's page",
-   "ms": 9310,
+   "ms": 9299,
    "error": "",
-   "screens": 1.6,
+   "screens": 1.2,
    "sideways": false,
    "longLists": [],
    "dialogs": [
@@ -211,9 +193,9 @@
   },
   {
    "label": "Leads › Tambah lead (Tempel)",
-   "ms": 9515,
+   "ms": 9508,
    "error": "",
-   "screens": 1.6,
+   "screens": 1.2,
    "sideways": false,
    "longLists": [],
    "dialogs": [
@@ -222,9 +204,9 @@
   },
   {
    "label": "Leads › Tambah lead (Cari di Maps)",
-   "ms": 8846,
+   "ms": 8865,
    "error": "",
-   "screens": 1.6,
+   "screens": 1.2,
    "sideways": false,
    "longLists": [],
    "dialogs": [
@@ -233,7 +215,7 @@
   },
   {
    "label": "Beranda › Perlu ditindak, semua",
-   "ms": 9574,
+   "ms": 9596,
    "error": "",
    "screens": 2.8,
    "sideways": false,
@@ -244,57 +226,7 @@
   },
   {
    "label": "Penawaran › a quote",
-   "ms": 9584,
-   "error": "",
-   "screens": 3.3,
-   "sideways": false,
-   "longLists": [],
-   "dialogs": []
-  },
-  {
-   "label": "Invoice › an invoice",
-   "ms": 9240,
-   "error": "",
-   "screens": 3.3,
-   "sideways": false,
-   "longLists": [],
-   "dialogs": []
-  },
-  {
-   "label": "Hunting › a prospect",
-   "ms": 30394,
-   "error": "locator.click: Timeout 30000ms exceeded.",
-   "screens": 4.2,
-   "sideways": false,
-   "longLists": [
-    {
-     "list": "journey-prospek",
-     "rows": 26,
-     "screensTall": 3.3
-    }
-   ],
-   "dialogs": []
-  },
-  {
-   "label": "Profil & Pengaturan",
-   "ms": 8867,
-   "error": "",
-   "screens": 4.2,
-   "sideways": false,
-   "longLists": [
-    {
-     "list": "journey-prospek",
-     "rows": 26,
-     "screensTall": 3.3
-    }
-   ],
-   "dialogs": [
-    "Profil & PengaturanF✎flow17982811569884906flow17982811569884"
-   ]
-  },
-  {
-   "label": "Insights (/insights)",
-   "ms": 9298,
+   "ms": 9554,
    "error": "",
    "screens": 1.3,
    "sideways": false,
@@ -302,8 +234,58 @@
    "dialogs": []
   },
   {
+   "label": "Invoice › an invoice",
+   "ms": 9238,
+   "error": "",
+   "screens": 1.3,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Hunting › a prospect",
+   "ms": 30405,
+   "error": "locator.click: Timeout 30000ms exceeded.",
+   "screens": 4.2,
+   "sideways": false,
+   "longLists": [
+    {
+     "list": "Daftar journey prospek",
+     "rows": 24,
+     "screensTall": 3.2
+    }
+   ],
+   "dialogs": []
+  },
+  {
+   "label": "Profil & Pengaturan",
+   "ms": 8871,
+   "error": "",
+   "screens": 4.2,
+   "sideways": false,
+   "longLists": [
+    {
+     "list": "Daftar journey prospek",
+     "rows": 24,
+     "screensTall": 3.2
+    }
+   ],
+   "dialogs": [
+    "Profil & PengaturanF✎flow17982826362986391flow17982826362986"
+   ]
+  },
+  {
+   "label": "Insights (/insights)",
+   "ms": 9376,
+   "error": "",
+   "screens": 1.4,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
    "label": "Akses AI (/izin-ai)",
-   "ms": 1502,
+   "ms": 1511,
    "error": "",
    "screens": 1,
    "sideways": false,
