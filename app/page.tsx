@@ -26,6 +26,12 @@ const FLOW: [IconName, string, string][] = [
   ["clipboard", "Report", "uang masuk kecatat"],
 ];
 
+const SCREENS: [string, string][] = [
+  ["/landing/beranda.webp", "Beranda: yang perlu ditindak hari ini, peta lead, nilai pipeline"],
+  ["/landing/lead.webp", "Halaman lead: pesan berikutnya udah dipilihin sesuai tahap"],
+  ["/landing/penawaran.webp", "Penawaran: satu tombol utama, sisanya rapi di bawah"],
+];
+
 // The app, drawn as itself (data-ui): what each moment of the day looks like.
 function HuntingUI() {
   return (
@@ -237,6 +243,22 @@ export default function LandingPage() {
             <div className="r"><span>Catat DP, kirim lewat WhatsApp</span><span>1 tap</span></div>
             <div className="end"><span>Invoice lunas, report bulanan jadi sendiri</span><span>1 hari</span></div>
           </div>
+        </section>
+
+        {/* 2b. The real screens, so the story above has faces (owner, 26 Des:
+            a story with no picture leaves the reader guessing). Fake data from the robot tour. */}
+        <section className="lp-screens" aria-labelledby="lp-screens-h">
+          <h2 id="lp-screens-h" data-rise="">Layar aslinya.</h2>
+          <p data-rise="" style={{ ["--i" as string]: 1 }}>Diambil dari app-nya langsung, pakai data contoh.</p>
+          <ul>
+            {SCREENS.map(([src, cap]) => (
+              <li key={src}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt={cap} width={390} height={844} loading="lazy" />
+                <span>{cap}</span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* 3. What's inside: stacking sheets */}
