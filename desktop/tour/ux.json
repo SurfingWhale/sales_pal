@@ -1,0 +1,140 @@
+{
+ "device": "1280×900",
+ "prod": true,
+ "results": [
+  {
+   "name": "tour: every screen with a busy account",
+   "failed": false,
+   "taps": 53,
+   "p75": 35,
+   "max": 89,
+   "audits": [
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "seed a production-size account (200 leads, 40 quotes, 50 invoices, 60 prospects)",
+     "found": []
+    },
+    {
+     "label": "tour Beranda",
+     "found": []
+    },
+    {
+     "label": "tour Hunting",
+     "found": []
+    },
+    {
+     "label": "tour Jualan › Leads",
+     "found": []
+    },
+    {
+     "label": "tour Jualan › Penawaran",
+     "found": []
+    },
+    {
+     "label": "tour Jualan › Invoice",
+     "found": []
+    },
+    {
+     "label": "tour Jualan › Paket",
+     "found": []
+    },
+    {
+     "label": "tour Tim & Report › Dashboard tim",
+     "found": []
+    },
+    {
+     "label": "tour Tim & Report › Guild",
+     "found": []
+    },
+    {
+     "label": "tour Tim & Report › Report Klien",
+     "found": []
+    },
+    {
+     "label": "tour Tim & Report › Log aktivitas",
+     "found": []
+    },
+    {
+     "label": "tour Tim & Report › Outreach",
+     "found": []
+    },
+    {
+     "label": "tour Tim & Report › Rejection Log",
+     "found": []
+    },
+    {
+     "label": "tour Belajar › Script Library",
+     "found": []
+    },
+    {
+     "label": "tour Belajar › Analisis Chat",
+     "found": []
+    },
+    {
+     "label": "tour Belajar › Simulator",
+     "found": []
+    },
+    {
+     "label": "tour Belajar › AI Playbook",
+     "found": []
+    },
+    {
+     "label": "visit every place and tab",
+     "found": []
+    },
+    {
+     "label": "tour Leads › a lead's page",
+     "found": []
+    },
+    {
+     "label": "tour Leads › Tambah lead (Tempel)",
+     "found": []
+    },
+    {
+     "label": "tour Leads › Tambah lead (Cari di Maps)",
+     "found": []
+    },
+    {
+     "label": "tour Beranda › Perlu ditindak, semua",
+     "found": []
+    },
+    {
+     "label": "tour Penawaran › a quote",
+     "found": []
+    },
+    {
+     "label": "tour Invoice › an invoice",
+     "found": []
+    },
+    {
+     "label": "tour Hunting › a prospect",
+     "found": []
+    },
+    {
+     "label": "tour Profil & Pengaturan",
+     "found": []
+    },
+    {
+     "label": "tour Insights (/insights)",
+     "found": [
+      "axe color-contrast (serious): div:nth-child(3) > div:nth-child(1) > span:nth-child(1) — “Warm”",
+      "axe color-contrast (serious): div:nth-child(4) > div:nth-child(1) > span:nth-child(1) — “Hot”",
+      "axe color-contrast (serious): div:nth-child(5) > div:nth-child(1) > span:nth-child(1) — “Closed”",
+      "axe color-contrast (serious): div:nth-child(4) > div:nth-child(3) > div > div:nth-child(2) > div:nth-child(1) > div:nth-child(1) — “60%”"
+     ]
+    },
+    {
+     "label": "tour Akses AI (/izin-ai)",
+     "found": []
+    },
+    {
+     "label": "open the things a seller opens all day",
+     "found": []
+    }
+   ]
+  }
+ ]
+}

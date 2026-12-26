@@ -1,0 +1,1843 @@
+{
+ "device": "1280×900",
+ "prod": true,
+ "results": [
+  {
+   "name": "cari bisnis: maps results to leads, template to import",
+   "failed": false,
+   "taps": 17,
+   "p75": 15,
+   "max": 35,
+   "audits": [
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "Beranda opens Cari bisnis",
+     "found": []
+    },
+    {
+     "label": "a search shows each business with its weak spots",
+     "found": []
+    },
+    {
+     "label": "the opening message names them and their weak spot",
+     "found": []
+    },
+    {
+     "label": "save as leads, once",
+     "found": []
+    },
+    {
+     "label": "back from Kirim WA, a yes logs the chat and sets a follow-up",
+     "found": []
+    },
+    {
+     "label": "the Excel template downloads with its columns",
+     "found": []
+    },
+    {
+     "label": "the filled template imports itself",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "landing: fill the quote, then sign in",
+   "failed": false,
+   "taps": 3,
+   "p75": 17,
+   "max": 17,
+   "audits": [
+    {
+     "label": "the landing opens on its headline",
+     "found": []
+    },
+    {
+     "label": "the quote follows the name and the package",
+     "found": []
+    },
+    {
+     "label": "the showcase tabs switch",
+     "found": []
+    },
+    {
+     "label": "Mulai gratis leads to the login",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "sign up and land on the dashboard",
+   "failed": false,
+   "taps": 2,
+   "p75": 14,
+   "max": 14,
+   "audits": [
+    {
+     "label": "login page loads with Google and email options",
+     "found": []
+    },
+    {
+     "label": "create an account with email",
+     "found": []
+    },
+    {
+     "label": "Beranda opens with the day's move, then the lead map, then the queue",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "navigation reaches every place and tab",
+   "failed": false,
+   "taps": 101,
+   "p75": 15,
+   "max": 27,
+   "audits": [
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "Beranda shows \"Perlu ditindak\"",
+     "found": []
+    },
+    {
+     "label": "Hunting shows \"Kalender aktivitas\"",
+     "found": []
+    },
+    {
+     "label": "Jualan → Leads shows \"Belum ada lead\"",
+     "found": []
+    },
+    {
+     "label": "Jualan → Penawaran shows \"Susun dari paket\"",
+     "found": []
+    },
+    {
+     "label": "Jualan → Invoice shows \"Invoice & Pembayaran\"",
+     "found": []
+    },
+    {
+     "label": "Jualan → Paket shows \"Paket & Harga\"",
+     "found": []
+    },
+    {
+     "label": "Tim → Dashboard tim shows \"Belum ada yang bisa dihitung\"",
+     "found": []
+    },
+    {
+     "label": "Tim → Guild shows \"Belum ikut guild\"",
+     "found": []
+    },
+    {
+     "label": "Tim → Report Klien shows \"Report Klien\"",
+     "found": []
+    },
+    {
+     "label": "Tim → Log aktivitas shows \"Belum ada aktivitas\"",
+     "found": []
+    },
+    {
+     "label": "Tim → Outreach shows \"Outreach Tracker\"",
+     "found": []
+    },
+    {
+     "label": "Tim → Rejection Log shows \"Rejection\"",
+     "found": []
+    },
+    {
+     "label": "Belajar → Script Library shows \"Script Library\"",
+     "found": []
+    },
+    {
+     "label": "Belajar → Simulator shows \"Simulator\"",
+     "found": []
+    },
+    {
+     "label": "Belajar → AI Playbook shows \"Playbook\"",
+     "found": []
+    },
+    {
+     "label": "each tab says in one line what it's for, once",
+     "found": []
+    },
+    {
+     "label": "no sideways scroll on any of them, also at 320px",
+     "found": []
+    },
+    {
+     "label": "dark mode toggles",
+     "found": []
+    },
+    {
+     "label": "pick a profile picture; the header shows it",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "leads: add, filter, follow-up, delete",
+   "failed": false,
+   "taps": 62,
+   "p75": 18,
+   "max": 105,
+   "audits": [
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "Simpan with no name says what is missing, Batal closes",
+     "found": []
+    },
+    {
+     "label": "add a lead worth 5jt",
+     "found": []
+    },
+    {
+     "label": "search finds it by status",
+     "found": []
+    },
+    {
+     "label": "a new Cold lead isn't contacted yet: Belum dikontak finds it",
+     "found": []
+    },
+    {
+     "label": "open it and schedule a follow-up tomorrow",
+     "found": []
+    },
+    {
+     "label": "it sits on the lead map as Cepat closing, and opens from there",
+     "found": []
+    },
+    {
+     "label": "fill the profile by hand and get the script for that customer",
+     "found": []
+    },
+    {
+     "label": "pull a WhatsApp chat export into the profile, keep only the summary",
+     "found": []
+    },
+    {
+     "label": "the follow-up shows in Perlu Ditindak",
+     "found": []
+    },
+    {
+     "label": "a sheet closes on its own: Escape leaves the lead open",
+     "found": []
+    },
+    {
+     "label": "delete asks first in a sheet, Batal keeps it, Hapus removes it",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "hunting workspace: the day in one row, leads inside Hunting, a known name stays a lead",
+   "failed": false,
+   "taps": 21,
+   "p75": 15,
+   "max": 33,
+   "audits": [
+    {
+     "label": "sign up, add two leads",
+     "found": []
+    },
+    {
+     "label": "Hunting: island",
+     "found": []
+    },
+    {
+     "label": "the island: the target is 12, and it opens on the week, 17 weeks and the jobs",
+     "found": []
+    },
+    {
+     "label": "Enter on a name with two leads keeps the list; one lead opens it",
+     "found": []
+    },
+    {
+     "label": "Kirim ke … still makes a new target from that name",
+     "found": []
+    },
+    {
+     "label": "Hunting: Leads",
+     "found": []
+    },
+    {
+     "label": "the Leads tab holds the same cards, and a Pesan from it goes on to the next one",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "script management: brand and use, default, archive, and marking a lead as contacted",
+   "failed": false,
+   "taps": 49,
+   "p75": 15,
+   "max": 50,
+   "audits": [
+    {
+     "label": "Script Management",
+     "found": []
+    },
+    {
+     "label": "sign up, add a lead, and write three scripts",
+     "found": []
+    },
+    {
+     "label": "Script: buang perubahan?",
+     "found": []
+    },
+    {
+     "label": "Back in the editor goes to the list, and asks before dropping typing",
+     "found": []
+    },
+    {
+     "label": "Lembar kerja",
+     "found": []
+    },
+    {
+     "label": "Pesan: tulis",
+     "found": []
+    },
+    {
+     "label": "Pesan",
+     "found": []
+    },
+    {
+     "label": "the default comes first, and it's what Pesan puts in",
+     "found": []
+    },
+    {
+     "label": "archived from Pesan, it's gone from there, and comes back from Arsip",
+     "found": []
+    },
+    {
+     "label": "contacted outside the app: marked by hand, with Batal",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "lead data: edit status and value, a chat counts as contact, gugur to the rejection log",
+   "failed": false,
+   "taps": 49,
+   "p75": 16,
+   "max": 42,
+   "audits": [
+    {
+     "label": "sign up and add a Cold lead",
+     "found": []
+    },
+    {
+     "label": "a script can be tagged for a type of business",
+     "found": []
+    },
+    {
+     "label": "tap the status: Hot, a number, and 7,5jt read as Rp 7.500.000",
+     "found": []
+    },
+    {
+     "label": "Chat: pick a script",
+     "found": []
+    },
+    {
+     "label": "Pesan: udah kekirim",
+     "found": []
+    },
+    {
+     "label": "Chat opens WhatsApp and counts as today's contact",
+     "found": []
+    },
+    {
+     "label": "Batal takes it back; chat again, Besok sets the follow-up",
+     "found": []
+    },
+    {
+     "label": "the chat is in Outreach",
+     "found": []
+    },
+    {
+     "label": "Gugur asks why and when to retry, and goes to the Rejection Log",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "whatsapp: a chat shared from Android becomes a new lead's profile",
+   "failed": false,
+   "taps": 4,
+   "p75": 90,
+   "max": 90,
+   "audits": [
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "share a chat export the way Android's share sheet does",
+     "found": []
+    },
+    {
+     "label": "make it a new lead and keep the summary",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "lokasi lead: from an address, then fine-tuned on the map",
+   "failed": false,
+   "taps": 15,
+   "p75": 18,
+   "max": 52,
+   "audits": [
+    {
+     "label": "sign up and add a lead",
+     "found": []
+    },
+    {
+     "label": "the lead has no location yet",
+     "found": []
+    },
+    {
+     "label": "Lokasi lead sheet with a result",
+     "found": []
+    },
+    {
+     "label": "search the address and pick the result",
+     "found": []
+    },
+    {
+     "label": "move the pin on the map",
+     "found": []
+    },
+    {
+     "label": "paste a Google Maps link: the point is read on the phone",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "tempel lead: a paste fills the form, a duplicate is offered",
+   "failed": false,
+   "taps": 21,
+   "p75": 15,
+   "max": 16,
+   "audits": [
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "Tambah lead filled from a pasted Maps share",
+     "found": []
+    },
+    {
+     "label": "a Maps share fills name, number, address and the point",
+     "found": []
+    },
+    {
+     "label": "a website fills only what's empty; the typed name stays",
+     "found": []
+    },
+    {
+     "label": "the same WhatsApp number offers the lead that's already there",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "tambah lead: one door, four ways, nothing twice",
+   "failed": false,
+   "taps": 34,
+   "p75": 16,
+   "max": 39,
+   "audits": [
+    {
+     "label": "sign up with 185 leads",
+     "found": []
+    },
+    {
+     "label": "Tambah lead: Tempel",
+     "found": []
+    },
+    {
+     "label": "Tambah lead opens one door: Tempel first, then Manual, Excel, Cari di Maps",
+     "found": []
+    },
+    {
+     "label": "Tambah lead: Manual",
+     "found": []
+    },
+    {
+     "label": "Manual: what's typed stays across the ways and a close",
+     "found": []
+    },
+    {
+     "label": "Tambah lead: Excel with dobel rows",
+     "found": []
+    },
+    {
+     "label": "Excel: a number already in Leads and a row the file repeats are dobel and stay out",
+     "found": []
+    },
+    {
+     "label": "Tambah lead: Cari di Maps results",
+     "found": []
+    },
+    {
+     "label": "Cari di Maps: nothing ticked, what's held set apart, Pilih semua takes the rest",
+     "found": []
+    },
+    {
+     "label": "results and picks survive a trip to another way; no second paid search",
+     "found": []
+    },
+    {
+     "label": "Tambah lead: Cari di Maps saved",
+     "found": []
+    },
+    {
+     "label": "Muat 20 lagi adds unticked results; Pilih semua takes them too",
+     "found": []
+    },
+    {
+     "label": "at 320 px the four ways fit without sideways scroll",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "satu funnel: a stamped date isn't a contact, the card says what's next, Riwayat tells the story",
+   "failed": false,
+   "taps": 16,
+   "p75": 48,
+   "max": 83,
+   "audits": [
+    {
+     "label": "sign up, with leads imported before 29 Okt and one offer out",
+     "found": []
+    },
+    {
+     "label": "Leads: status, what's missing, one button",
+     "found": []
+    },
+    {
+     "label": "a date stamped on import isn't a contact: it reads Belum dikontak, with Kirim intro",
+     "found": []
+    },
+    {
+     "label": "no number: the card says so and asks for it",
+     "found": []
+    },
+    {
+     "label": "Kirim intro opens the scripts on Intro, not Follow-up",
+     "found": []
+    },
+    {
+     "label": "A lead's worksheet with its Riwayat",
+     "found": []
+    },
+    {
+     "label": "the lead's page: where it stands, the next message, and Riwayat opens the offer",
+     "found": []
+    },
+    {
+     "label": "search finds the customer by the offer's number",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "sehari kerja: an owner's day, measured",
+   "failed": false,
+   "taps": 86,
+   "p75": 18,
+   "max": 63,
+   "audits": [
+    {
+     "label": "sign up with an account like the owner's: 130 Maps leads, 12 who replied, scripts, a package",
+     "found": []
+    },
+    {
+     "label": "walk the day",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "rekap jujur: old rows count, Follow-up beruntun asks, Outreach in the log, Performa first",
+   "failed": false,
+   "taps": 18,
+   "p75": 22,
+   "max": 47,
+   "audits": [
+    {
+     "label": "rows from before Fase 5 still count: a DM logged on Copy, a chat since marked Dibalas",
+     "found": []
+    },
+    {
+     "label": "Follow-up beruntun: udah kekirim?",
+     "found": []
+    },
+    {
+     "label": "Follow-up beruntun: back from WhatsApp it asks; Belum counts nothing, Udah counts it",
+     "found": []
+    },
+    {
+     "label": "Log aktivitas: rekap",
+     "found": []
+    },
+    {
+     "label": "Log aktivitas: the same 3, the chats read as Outreach",
+     "found": []
+    },
+    {
+     "label": "Performa",
+     "found": []
+    },
+    {
+     "label": "Performa answers first: the week's numbers, then which message works, then the tools",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "sell: package → quote → accepted → invoice → DP",
+   "failed": false,
+   "taps": 123,
+   "p75": 16,
+   "max": 71,
+   "audits": [
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "add a lead",
+     "found": []
+    },
+    {
+     "label": "fill in Info bisnis",
+     "found": []
+    },
+    {
+     "label": "add a package",
+     "found": []
+    },
+    {
+     "label": "create a quote for the lead from the package",
+     "found": []
+    },
+    {
+     "label": "send the quote with its SPK, filled from the quote and the defaults",
+     "found": []
+    },
+    {
+     "label": "signing is marked by hand, then the quote is accepted",
+     "found": []
+    },
+    {
+     "label": "a sent quote keeps the letterhead it went out with",
+     "found": []
+    },
+    {
+     "label": "accepting closed the lead",
+     "found": []
+    },
+    {
+     "label": "raise the DP invoice: one term, as a draft",
+     "found": []
+    },
+    {
+     "label": "Tagih via WA: words and PDF through your WhatsApp; sending issues it, Batal takes it back",
+     "found": []
+    },
+    {
+     "label": "money in issues the draft and settles the DP term",
+     "found": []
+    },
+    {
+     "label": "the quote shows what's received and what's left",
+     "found": []
+    },
+    {
+     "label": "an accepted quote changes by revision; the DP already billed carries over",
+     "found": []
+    },
+    {
+     "label": "money this month opens to the payments behind it",
+     "found": []
+    },
+    {
+     "label": "the PDF carries the letterhead and the terms",
+     "found": []
+    },
+    {
+     "label": "Simpan / kirim PDF hands over a real PDF file",
+     "found": []
+    },
+    {
+     "label": "a closing without a quote: + Invoice with the job's details",
+     "found": []
+    },
+    {
+     "label": "its PDF has every part in place, named after the invoice",
+     "found": []
+    },
+    {
+     "label": "one invoice's kop & rekening: new phone, account emptied, not printed",
+     "found": []
+    },
+    {
+     "label": "Profil bisnis in Profil & Pengaturan: several accounts, kept in a box",
+     "found": []
+    },
+    {
+     "label": "Kop & logo over the PDF: back closes Kop, then the PDF",
+     "found": []
+    },
+    {
+     "label": "Report Klien shows this month's sales from invoices",
+     "found": []
+    },
+    {
+     "label": "a changed form asks before throwing it away",
+     "found": []
+    },
+    {
+     "label": "deleting asks in the app: Batal keeps, Hapus removes",
+     "found": []
+    },
+    {
+     "label": "a payment's date changes with Simpan, and Batal leaves it",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "komponen: cost, margin, and a manual item saved to the catalog",
+   "failed": false,
+   "taps": 43,
+   "p75": 16,
+   "max": 56,
+   "audits": [
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "add a lead",
+     "found": []
+    },
+    {
+     "label": "a package with its cost shows its margin",
+     "found": []
+    },
+    {
+     "label": "a component goes into the catalog",
+     "found": []
+    },
+    {
+     "label": "Penawaran with internal cost and margin",
+     "found": []
+    },
+    {
+     "label": "a quote from the package, the component and a manual vendor item shows its margin",
+     "found": []
+    },
+    {
+     "label": "the copied quote carries its items and no cost or vendor",
+     "found": []
+    },
+    {
+     "label": "a new quote starts from the template; Simpan without a client says so at the field",
+     "found": []
+    },
+    {
+     "label": "the manual item is now a component, with its vendor",
+     "found": []
+    },
+    {
+     "label": "gear you own: its cost per job comes from depreciation",
+     "found": []
+    },
+    {
+     "label": "Penawaran with production costs",
+     "found": []
+    },
+    {
+     "label": "a quote's production costs: crew and gear wear count in the margin, with the least to ask",
+     "found": []
+    },
+    {
+     "label": "Penawaran with a point on the map",
+     "found": []
+    },
+    {
+     "label": "where the job is: a point on the map, printed as a Maps link",
+     "found": []
+    },
+    {
+     "label": "the copied quote carries the Maps link and none of the production costs",
+     "found": []
+    },
+    {
+     "label": "the PDF shows the point; reopened, the production costs are still there",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "pricelist: site prices with sync, read and written by a site",
+   "failed": false,
+   "taps": 13,
+   "p75": 14,
+   "max": 16,
+   "audits": [
+    {
+     "label": "the owner signs in",
+     "found": []
+    },
+    {
+     "label": "a package with its cost, and this space feeds the sites",
+     "found": []
+    },
+    {
+     "label": "Paket → Harga di situs",
+     "found": []
+    },
+    {
+     "label": "on Visufavor, linked: the site reads the SalesPal price and nothing internal",
+     "found": []
+    },
+    {
+     "label": "its own price on the site: the card says by how much",
+     "found": []
+    },
+    {
+     "label": "the site's admin changes it through SalesPal; an old copy and a wrong key are refused",
+     "found": []
+    },
+    {
+     "label": "sync: the site's price becomes the SalesPal price",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "akun besar: every place with production-size data",
+   "failed": false,
+   "taps": 57,
+   "p75": 45,
+   "max": 89,
+   "audits": [
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "seed a production-size account",
+     "found": []
+    },
+    {
+     "label": "Leads scrolled far: the header is solid, the funnel stays, tapping the tab goes back up",
+     "found": []
+    },
+    {
+     "label": "Beranda → Peta 3D with a lead card (big account)",
+     "found": []
+    },
+    {
+     "label": "Beranda → Peta 3D with my location (big account)",
+     "found": []
+    },
+    {
+     "label": "Peta 3D: leads with a point show as pins; a pin opens its card with Rute",
+     "found": []
+    },
+    {
+     "label": "a lead opened from Beranda: its delete sheet sits inside the screen",
+     "found": []
+    },
+    {
+     "label": "Beranda → a prospect's chat (big account)",
+     "found": []
+    },
+    {
+     "label": "a prospect's card on Beranda shows its journey and opens the chat so far",
+     "found": []
+    },
+    {
+     "label": "Beranda → Lihat semua sheet (big account)",
+     "found": []
+    },
+    {
+     "label": "Perlu ditindak is a bounded queue: ten cards, the rest in a sheet that scrolls itself",
+     "found": []
+    },
+    {
+     "label": "Beranda opens with its data",
+     "found": []
+    },
+    {
+     "label": "Beranda (big account)",
+     "found": []
+    },
+    {
+     "label": "Hunting opens with its data",
+     "found": []
+    },
+    {
+     "label": "Hunting (big account)",
+     "found": []
+    },
+    {
+     "label": "Jualan → Leads opens with its data",
+     "found": []
+    },
+    {
+     "label": "Jualan → Leads (big account)",
+     "found": []
+    },
+    {
+     "label": "Jualan → Penawaran opens with its data",
+     "found": []
+    },
+    {
+     "label": "Jualan → Penawaran (big account)",
+     "found": []
+    },
+    {
+     "label": "Jualan → Invoice opens with its data",
+     "found": []
+    },
+    {
+     "label": "Jualan → Invoice (big account)",
+     "found": []
+    },
+    {
+     "label": "Tim → Report Klien opens with its data",
+     "found": []
+    },
+    {
+     "label": "Tim → Report Klien (big account)",
+     "found": []
+    },
+    {
+     "label": "search 200 leads",
+     "found": []
+    },
+    {
+     "label": "find a prospect by ID among 60",
+     "found": []
+    },
+    {
+     "label": "the month's occupancy opens from one toggle",
+     "found": []
+    },
+    {
+     "label": "search finds a lead by part of its phone number",
+     "found": []
+    },
+    {
+     "label": "quick views and sort answer the daily questions",
+     "found": []
+    },
+    {
+     "label": "follow-up one lead after another, without going back to the list",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "dialogs: × visible, last button reachable, back closes (small phone)",
+   "failed": false,
+   "taps": 78,
+   "p75": 15,
+   "max": 43,
+   "audits": [
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "Tambah lead: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Tambah lead: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "Jadwal lead: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Jadwal lead: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "Profil lead: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Profil lead: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "Ubah data lead: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Ubah data lead: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "Tarik dari WhatsApp: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Tarik dari WhatsApp: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "close the lead",
+     "found": []
+    },
+    {
+     "label": "Profil: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Profil: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "Kop & logo: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Kop & logo: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "a brand logo fills the letterhead",
+     "found": []
+    },
+    {
+     "label": "Paket baru: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Paket baru: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "Penawaran baru: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Penawaran baru: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "Invoice baru: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Invoice baru: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "typing in the invoice form keeps the field focused",
+     "found": []
+    },
+    {
+     "label": "Klien baru: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Klien baru: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "Catat outreach: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Catat outreach: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "Catat penolakan: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Catat penolakan: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "Bikin guild: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Bikin guild: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "Script baru: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Script baru: back closes it and stays in the app",
+     "found": []
+    },
+    {
+     "label": "Quick Pitch: open, × and last button in reach",
+     "found": []
+    },
+    {
+     "label": "Quick Pitch: back closes it and stays in the app",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "hunting: paste a link, log DMs, statuses, lead, goal",
+   "failed": false,
+   "taps": 52,
+   "p75": 16,
+   "max": 39,
+   "audits": [
+    {
+     "label": "sign up and open Hunting: Kirim is a table with a search box",
+     "found": []
+    },
+    {
+     "label": "Radar shows as coming soon",
+     "found": []
+    },
+    {
+     "label": "paste a Threads link fills target and platform",
+     "found": []
+    },
+    {
+     "label": "nothing floats over the Kirim WA button",
+     "found": []
+    },
+    {
+     "label": "copy a template: nothing is logged until you say it went out",
+     "found": []
+    },
+    {
+     "label": "the person stays on screen after the send, short, with an ID under Detail",
+     "found": []
+    },
+    {
+     "label": "the log row says when it went out and what to do next",
+     "found": []
+    },
+    {
+     "label": "mark it Tertarik and make it a lead",
+     "found": []
+    },
+    {
+     "label": "log a second DM, decline it with a reason",
+     "found": []
+    },
+    {
+     "label": "Balas cepat picks 'Sudah Punya' from the reason and copies a reply",
+     "found": []
+    },
+    {
+     "label": "back to Terkirim, Balas cepat closes with its button",
+     "found": []
+    },
+    {
+     "label": "a Threads target: Copy & DM opens Instagram's DM to that username",
+     "found": []
+    },
+    {
+     "label": "what you offer comes from the default; their need is never guessed",
+     "found": []
+    },
+    {
+     "label": "change the daily goal to 25 in a sheet with Batal",
+     "found": []
+    },
+    {
+     "label": "a name typed by hand drops the last person's link",
+     "found": []
+    },
+    {
+     "label": "the referral editor has Batal, and status buttons sit in a grid",
+     "found": []
+    },
+    {
+     "label": "Prospek → + menu",
+     "found": []
+    },
+    {
+     "label": "Kirim search: a known name filters the table, a new @name + Enter opens its page; + ▾ lists the other ways in",
+     "found": []
+    },
+    {
+     "label": "the new lead is in Leads",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "journey: shared post, intro, answer, data to ETB, DNC, session bar",
+   "failed": false,
+   "taps": 114,
+   "p75": 35,
+   "max": 74,
+   "audits": [
+    {
+     "label": "sign up and open Hunting",
+     "found": []
+    },
+    {
+     "label": "a post shared from Threads opens as a prospect with its words",
+     "found": []
+    },
+    {
+     "label": "before the message: the post's context and the stage that fits",
+     "found": []
+    },
+    {
+     "label": "their date, as a day, checked against booked jobs",
+     "found": []
+    },
+    {
+     "label": "Saran fitted to the post",
+     "found": []
+    },
+    {
+     "label": "Saran: the script fitted to their post, every change said, still editable",
+     "found": []
+    },
+    {
+     "label": "an empty stage takes an example, filled in with their need",
+     "found": []
+    },
+    {
+     "label": "a new template shows its stage, the words it can use, and a preview",
+     "found": []
+    },
+    {
+     "label": "start a session: the bar shows over the page",
+     "found": []
+    },
+    {
+     "label": "Copy, then Udah, logs the intro; Batal takes it back",
+     "found": []
+    },
+    {
+     "label": "send it for real from the journey; the bar counts it",
+     "found": []
+    },
+    {
+     "label": "they answer: the reply goes in the history, then Tertarik",
+     "found": []
+    },
+    {
+     "label": "their page: the answer is marked there, Back returns to their card",
+     "found": []
+    },
+    {
+     "label": "this month's promo: a campaign made from their page and sent from it",
+     "found": []
+    },
+    {
+     "label": "Kasih data makes them ETB and a Hot lead",
+     "found": []
+    },
+    {
+     "label": "the DM log follows the journey",
+     "found": []
+    },
+    {
+     "label": "percakapan: a person reads like a chat, and the next message goes from there",
+     "found": []
+    },
+    {
+     "label": "the next person comes from a queue; a quiet one is dropped to Arsip and brought back",
+     "found": []
+    },
+    {
+     "label": "pasted from the bar; asking not to be contacted locks them",
+     "found": []
+    },
+    {
+     "label": "find a journey by its ID, with its summary",
+     "found": []
+    },
+    {
+     "label": "ending the session leaves a summary",
+     "found": []
+    },
+    {
+     "label": "performa hunter counts the conversion",
+     "found": []
+    },
+    {
+     "label": "the Hot lead is in Leads",
+     "found": []
+    },
+    {
+     "label": "log aktivitas: today on the heat map, that day's list, one kind",
+     "found": []
+    },
+    {
+     "label": "dashboard kamu: the month's numbers, trend and funnel",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "perlu ditindak: the most money due on top, WhatsApp from a card counts once you say so, Batal",
+   "failed": false,
+   "taps": 9,
+   "p75": 15,
+   "max": 18,
+   "audits": [
+    {
+     "label": "sign up, then two follow-ups and a late bill arrive",
+     "found": []
+    },
+    {
+     "label": "the most money due is Paling mendesak; the rest by date",
+     "found": []
+    },
+    {
+     "label": "Chat on a follow-up opens WhatsApp, is logged, and comes back in three days",
+     "found": []
+    },
+    {
+     "label": "Batal puts it back on top",
+     "found": []
+    },
+    {
+     "label": "Kirim pengingat on a late bill rests it for two days",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "beranda: three modes — jualan, report & closing, belajar",
+   "failed": false,
+   "taps": 19,
+   "p75": 16,
+   "max": 41,
+   "audits": [
+    {
+     "label": "sign up: Beranda opens on Jualan",
+     "found": []
+    },
+    {
+     "label": "Report & closing: the month, both funnels, and the full reports",
+     "found": []
+    },
+    {
+     "label": "Atur target: a sheet with Batal, a reason when empty, then saved",
+     "found": []
+    },
+    {
+     "label": "the mode is remembered when coming back",
+     "found": []
+    },
+    {
+     "label": "Belajar: what works, the no's, practice, tips per stage",
+     "found": []
+    },
+    {
+     "label": "the bell's popover closes with Escape and a tap outside",
+     "found": []
+    },
+    {
+     "label": "back to Jualan: start hunting from the strip",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "guild: bring Pribadi data in under your name, and back",
+   "failed": false,
+   "taps": 37,
+   "p75": 15,
+   "max": 16,
+   "audits": [
+    {
+     "label": "a lead and a client with a chat in Pribadi, then a new guild",
+     "found": []
+    },
+    {
+     "label": "with the workspace picker, the header still fits a 320px phone",
+     "found": []
+    },
+    {
+     "label": "in the guild, Leads says a lead is still in Pribadi",
+     "found": []
+    },
+    {
+     "label": "bring it in: it's in the guild and gone from Pribadi",
+     "found": []
+    },
+    {
+     "label": "and back to Pribadi",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "website leads: member, then claim, become one lead",
+   "failed": false,
+   "taps": 5,
+   "p75": 15,
+   "max": 18,
+   "audits": [
+    {
+     "label": "a member signs up on the site",
+     "found": []
+    },
+    {
+     "label": "the owner signs in",
+     "found": []
+    },
+    {
+     "label": "the member shows as a lead nobody has contacted yet",
+     "found": []
+    },
+    {
+     "label": "the same person claims the offer",
+     "found": []
+    },
+    {
+     "label": "it becomes one lead that wrote in, not two",
+     "found": []
+    },
+    {
+     "label": "Dari mana uangnya lists the campaign",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "access: invite-only, and who may spend the Google key",
+   "failed": false,
+   "taps": 21,
+   "p75": 15,
+   "max": 100,
+   "audits": [
+    {
+     "label": "someone who signs up on their own finds it closed",
+     "found": []
+    },
+    {
+     "label": "and the server refuses them the Google key",
+     "found": []
+    },
+    {
+     "label": "they ask an admin to let them in",
+     "found": []
+    },
+    {
+     "label": "the owner comes in and may search",
+     "found": []
+    },
+    {
+     "label": "the owner approves them for AI scan only, and makes them an admin",
+     "found": []
+    },
+    {
+     "label": "the owner's guild lets the invited person in, Cari bisnis not yet",
+     "found": []
+    },
+    {
+     "label": "the Leader opens Cari bisnis to members, and the member may search",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "dialogs work from the keyboard",
+   "failed": false,
+   "taps": 11,
+   "p75": 21,
+   "max": 67,
+   "audits": [
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "a lead opens with Enter",
+     "found": []
+    },
+    {
+     "label": "Escape closes it and focus returns to what opened it",
+     "found": []
+    },
+    {
+     "label": "the add-lead dialog focuses its first field and keeps Tab inside",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "analisis chat: stage, script match and an adjusted reply, kept and deleted",
+   "failed": false,
+   "taps": 11,
+   "p75": 15,
+   "max": 21,
+   "audits": [
+    {
+     "label": "sign up and open Analisis Chat",
+     "found": []
+    },
+    {
+     "label": "two names and no seller: it asks who you are instead of guessing",
+     "found": []
+    },
+    {
+     "label": "Analisis Chat result",
+     "found": []
+    },
+    {
+     "label": "an existing provider is an objection: acknowledge and ask, no pitch",
+     "found": []
+    },
+    {
+     "label": "a price question can't go out without a real price",
+     "found": []
+    },
+    {
+     "label": "history: both kept, one opened again, all deleted",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "script library and quick pitch",
+   "failed": false,
+   "taps": 13,
+   "p75": 15,
+   "max": 21,
+   "audits": [
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "Script Library shows 8, then more",
+     "found": []
+    },
+    {
+     "label": "no match says so and Reset saringan brings every script back",
+     "found": []
+    },
+    {
+     "label": "Simulator: pick a type and a scenario, copy a script, start over",
+     "found": []
+    },
+    {
+     "label": "Quick Pitch steps aside while scrolling down, and the page ends clear of it",
+     "found": []
+    },
+    {
+     "label": "Quick Pitch opens from the floating button",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "guild: found, invite, join by link, sell, team report with target",
+   "failed": false,
+   "taps": 52,
+   "p75": 15,
+   "max": 46,
+   "audits": [
+    {
+     "label": "leader signs up and founds a guild",
+     "found": []
+    },
+    {
+     "label": "the crest: colour and symbol, then a PNG logo, from the banner",
+     "found": []
+    },
+    {
+     "label": "each member picks their own character",
+     "found": []
+    },
+    {
+     "label": "leader makes a member invite link",
+     "found": []
+    },
+    {
+     "label": "someone else opens the link, signs up, and joins",
+     "found": []
+    },
+    {
+     "label": "the member logs a chat and closes it",
+     "found": []
+    },
+    {
+     "label": "the member sees only their own row in the team report",
+     "found": []
+    },
+    {
+     "label": "the leader sees the member's deal in the team pipeline",
+     "found": []
+    },
+    {
+     "label": "the leader sets a target and sees progress",
+     "found": []
+    },
+    {
+     "label": "the leader freezes the team report",
+     "found": []
+    },
+    {
+     "label": "the leader saves the team report as a named PDF file",
+     "found": []
+    },
+    {
+     "label": "reopening a frozen team report asks first",
+     "found": []
+    },
+    {
+     "label": "the activity log shows who did what",
+     "found": []
+    },
+    {
+     "label": "the leader hands the member's deal to themself",
+     "found": []
+    },
+    {
+     "label": "the guild as a workspace: a member's lead reaches the leader, not Pribadi",
+     "found": []
+    },
+    {
+     "label": "dashboard tim: a member sees their own, the leader sees each seller and opens one",
+     "found": []
+    },
+    {
+     "label": "the leader promotes the member to officer",
+     "found": []
+    },
+    {
+     "label": "removing a member asks first, with Batal",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "server: API needs sign-in, a new account starts empty",
+   "failed": false,
+   "taps": 4,
+   "p75": 15,
+   "max": 15,
+   "audits": [
+    {
+     "label": "scan and Threads refuse a caller who isn't signed in",
+     "found": []
+    },
+    {
+     "label": "a signed-in caller gets past the gate",
+     "found": []
+    },
+    {
+     "label": "sign up: no example leads are written into the account",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "report klien: chat with source to lunas, content, frozen report",
+   "failed": false,
+   "taps": 48,
+   "p75": 14,
+   "max": 48,
+   "audits": [
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "add a client",
+     "found": []
+    },
+    {
+     "label": "log a chat from TikTok with what the customer said",
+     "found": []
+    },
+    {
+     "label": "move it qualified → penawaran → won → lunas",
+     "found": []
+    },
+    {
+     "label": "a lunas deal with an unknown source asks for it",
+     "found": []
+    },
+    {
+     "label": "add this month's content numbers",
+     "found": []
+    },
+    {
+     "label": "the report joins them: baseline month, source, unknown row",
+     "found": []
+    },
+    {
+     "label": "freeze it and get a WhatsApp link",
+     "found": []
+    },
+    {
+     "label": "the monthly report saves as a PDF named after it",
+     "found": []
+    },
+    {
+     "label": "reopening a frozen report asks first",
+     "found": []
+    },
+    {
+     "label": "a typed-in chat asks before it's thrown away; a deal delete asks too",
+     "found": []
+    },
+    {
+     "label": "a chat untouched for 10 days shows up in Perlu Ditindak",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "script pesan: lifecycle, rows, actions in a sheet, filter, keyboard, three screen sizes",
+   "failed": false,
+   "taps": 18,
+   "p75": 16,
+   "max": 26,
+   "audits": [
+    {
+     "label": "Script pesan 390×844",
+     "found": []
+    },
+    {
+     "label": "Script pesan 375×667",
+     "found": []
+    },
+    {
+     "label": "Script pesan 1440×900",
+     "found": []
+    },
+    {
+     "label": "seeded scripts sit under their stage, at 390, 375 and 1440 wide",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "navigasi balik: closing lands where you came from",
+   "failed": false,
+   "taps": 26,
+   "p75": 44,
+   "max": 71,
+   "audits": [
+    {
+     "label": "a production-size account",
+     "found": []
+    },
+    {
+     "label": "Percakapan over the contact page",
+     "found": []
+    },
+    {
+     "label": "their contact page → Percakapan → close: back on their contact page",
+     "found": []
+    },
+    {
+     "label": "a lead's Chat button → Pesan → close: back on the list, not on a page you didn't open",
+     "found": []
+    },
+    {
+     "label": "Beranda → a prospect's card → their contact page in Hunting → close: back on Beranda",
+     "found": []
+    },
+    {
+     "label": "Perlu ditindak → a lead → close: the list is still open",
+     "found": []
+    },
+    {
+     "label": "a lead's Riwayat → a quote → Kembali ke the lead: its page, on the tab it was opened from",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "kiriman tertunda: a send whose screen is gone is asked app-wide, also after a reload",
+   "failed": false,
+   "taps": 16,
+   "p75": 17,
+   "max": 40,
+   "audits": [
+    {
+     "label": "a script to send",
+     "found": []
+    },
+    {
+     "label": "Kiriman tertunda",
+     "found": []
+    },
+    {
+     "label": "copied, then left Hunting before answering: the app asks, and Udah records it",
+     "found": []
+    },
+    {
+     "label": "copied, then the app reloads (iOS does that in WhatsApp): asked again, Belum records nothing",
+     "found": []
+    },
+    {
+     "label": "answered on its own screen: never asked twice",
+     "found": []
+    }
+   ]
+  },
+  {
+   "name": "akses AI: connect a connector read-only, use it, revoke it",
+   "failed": false,
+   "taps": 4,
+   "p75": 19,
+   "max": 19,
+   "audits": [
+    {
+     "label": "Akses AI",
+     "found": []
+    },
+    {
+     "label": "Akses AI opens with nothing connected",
+     "found": []
+    },
+    {
+     "label": "Izin AI",
+     "found": []
+    },
+    {
+     "label": "a connector registers and asks; the page names it and offers three answers",
+     "found": []
+    },
+    {
+     "label": "the code becomes a token that reads, and is refused a write",
+     "found": []
+    },
+    {
+     "label": "Cabut on Akses AI ends the token at once",
+     "found": []
+    }
+   ]
+  }
+ ]
+}

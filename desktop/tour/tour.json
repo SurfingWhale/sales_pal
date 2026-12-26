@@ -1,0 +1,284 @@
+{
+ "desktop": [
+  {
+   "label": "Beranda",
+   "ms": 9263,
+   "error": "",
+   "screens": 2.8,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Hunting",
+   "ms": 9221,
+   "error": "",
+   "screens": 4.2,
+   "sideways": false,
+   "longLists": [
+    {
+     "list": "journey-prospek",
+     "rows": 26,
+     "screensTall": 3.3
+    }
+   ],
+   "dialogs": []
+  },
+  {
+   "label": "Jualan › Leads",
+   "ms": 9259,
+   "error": "",
+   "screens": 1.6,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Jualan › Penawaran",
+   "ms": 9190,
+   "error": "",
+   "screens": 2.6,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Jualan › Invoice",
+   "ms": 9220,
+   "error": "",
+   "screens": 3.3,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Jualan › Paket",
+   "ms": 9204,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Tim & Report › Dashboard tim",
+   "ms": 9334,
+   "error": "",
+   "screens": 9.1,
+   "sideways": false,
+   "longLists": [
+    {
+     "list": "div.",
+     "rows": 15,
+     "screensTall": 7.5
+    }
+   ],
+   "dialogs": []
+  },
+  {
+   "label": "Tim & Report › Guild",
+   "ms": 9182,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Tim & Report › Report Klien",
+   "ms": 9213,
+   "error": "",
+   "screens": 3.9,
+   "sideways": false,
+   "longLists": [
+    {
+     "list": "div.",
+     "rows": 12,
+     "screensTall": 2
+    }
+   ],
+   "dialogs": []
+  },
+  {
+   "label": "Tim & Report › Log aktivitas",
+   "ms": 9226,
+   "error": "",
+   "screens": 8.3,
+   "sideways": false,
+   "longLists": [
+    {
+     "list": "div.",
+     "rows": 15,
+     "screensTall": 7.5
+    }
+   ],
+   "dialogs": []
+  },
+  {
+   "label": "Tim & Report › Outreach",
+   "ms": 9191,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Tim & Report › Rejection Log",
+   "ms": 9195,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Belajar › Script Library",
+   "ms": 9252,
+   "error": "",
+   "screens": 2.4,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Belajar › Analisis Chat",
+   "ms": 9189,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Belajar › Simulator",
+   "ms": 9179,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Belajar › AI Playbook",
+   "ms": 9204,
+   "error": "",
+   "screens": 1.9,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Leads › a lead's page",
+   "ms": 9317,
+   "error": "",
+   "screens": 1.6,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": [
+    "Profil Usaha Contoh 180"
+   ]
+  },
+  {
+   "label": "Leads › Tambah lead (Tempel)",
+   "ms": 9513,
+   "error": "",
+   "screens": 1.6,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": [
+    "Tambah leadTempelManualExcelCari di MapsTempel link atau tek"
+   ]
+  },
+  {
+   "label": "Leads › Tambah lead (Cari di Maps)",
+   "ms": 8873,
+   "error": "",
+   "screens": 1.6,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": [
+    "Tambah leadTempelManualExcelCari di MapsTempel link atau tek"
+   ]
+  },
+  {
+   "label": "Beranda › Perlu ditindak, semua",
+   "ms": 9585,
+   "error": "",
+   "screens": 2.8,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": [
+    "Perlu ditindak 144TutupUsaha Contoh 116Follow-up · Telat 4 h"
+   ]
+  },
+  {
+   "label": "Penawaran › a quote",
+   "ms": 9584,
+   "error": "",
+   "screens": 2.6,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Invoice › an invoice",
+   "ms": 9247,
+   "error": "",
+   "screens": 3.3,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Hunting › a prospect",
+   "ms": 30388,
+   "error": "locator.click: Timeout 30000ms exceeded.",
+   "screens": 4.2,
+   "sideways": false,
+   "longLists": [
+    {
+     "list": "journey-prospek",
+     "rows": 26,
+     "screensTall": 3.3
+    }
+   ],
+   "dialogs": []
+  },
+  {
+   "label": "Profil & Pengaturan",
+   "ms": 8887,
+   "error": "",
+   "screens": 4.2,
+   "sideways": false,
+   "longLists": [
+    {
+     "list": "journey-prospek",
+     "rows": 26,
+     "screensTall": 3.3
+    }
+   ],
+   "dialogs": [
+    "Profil & PengaturanF✎flow17982740203365625flow17982740203365"
+   ]
+  },
+  {
+   "label": "Insights (/insights)",
+   "ms": 9342,
+   "error": "",
+   "screens": 1.2,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Akses AI (/izin-ai)",
+   "ms": 1499,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  }
+ ]
+}
