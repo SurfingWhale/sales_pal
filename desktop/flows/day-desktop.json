@@ -2,19 +2,19 @@
  {
   "name": "1. Pagi: siapa yang bales",
   "taps": 2,
-  "sec": 0.4,
+  "sec": 0.5,
   "note": "Dibales 12"
  },
  {
   "name": "2. Balas satu orang",
   "taps": 4,
-  "sec": 0.5,
+  "sec": 0.6,
   "note": ""
  },
  {
   "name": "3. Intro 12 lead dari Maps",
   "taps": 27,
-  "sec": 4.2,
+  "sec": 4.5,
   "note": "Belum dikontak 130 → Belum dikontak 118"
  },
  {
@@ -26,19 +26,19 @@
  {
   "name": "4. Cari lead di Hunting",
   "taps": 2,
-  "sec": 0.1,
+  "sec": 0.4,
   "note": ""
  },
  {
   "name": "5. Import 20 dari Excel",
   "taps": 6,
-  "sec": 1,
+  "sec": 1.1,
   "note": "nomor sama beda ejaan ditandai dobel: 1 · Lead-nya udah ada di Leads. 1 baris dobel dilewati."
  },
  {
   "name": "6. Cari di Maps, simpan 20",
   "taps": 6,
-  "sec": 1.3,
+  "sec": 1.4,
   "note": "tombol pilih semua: 1 · centang manual: 0 · nomor sama beda ejaan ditandai dobel: 1"
  },
  {
@@ -50,7 +50,7 @@
  {
   "name": "8. Bikin penawaran dari lead",
   "taps": 4,
-  "sec": 1.4,
+  "sec": 0.8,
   "note": ""
  },
  {
@@ -62,31 +62,31 @@
  {
   "name": "8c. Disetujui, bikin invoice DP",
   "taps": 4,
-  "sec": 0.5,
+  "sec": 0.6,
   "note": ""
  },
  {
   "name": "8d. Abis disetujui: brief sesi, revisi, kirim hasil",
   "taps": 7,
-  "sec": 0.8,
+  "sec": 0.9,
   "note": "minta testimoni siap"
  },
  {
   "name": "9. Paket 300rb, kamera 15 juta",
   "taps": 4,
-  "sec": 0.7,
+  "sec": 0.6,
   "note": "Modal Rp 15.000.000 · margin -4900% · ada peringatan/arah ke penyusutan: 2"
  },
  {
   "name": "9b. Jalur penyusutan yang bener",
   "taps": 4,
-  "sec": 0.4,
+  "sec": 0.1,
   "note": "form penyusutan ada: 1 · paket bisa dipasangi komponen: 0"
  },
  {
   "name": "10. Sore: berapa kekirim hari ini",
   "taps": 6,
-  "sec": 1.2,
+  "sec": 1.3,
   "note": "Beranda 14 · Hunting 14 · Log aktivitas 14, daftar Outreach 14 · Catatan 0"
  }
 ]
