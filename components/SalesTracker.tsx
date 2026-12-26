@@ -321,26 +321,33 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
   const gotoHunting = useCallback(() => setActiveTab("Hunting"), []);
   const gotoScripts = useCallback(() => { setActiveTab("Script Library"); window.scrollTo({ top: 0 }); }, []);
 
+  // A read Firestore refuses (rules, quota, a network that never answers)
+  // used to leave an empty list, which looks like "no leads yet". Now the
+  // page says which list failed and offers one tap to try again.
+  const [loadFailed, setLoadFailed] = useState<string[]>([]);
+  const [reloadKey, setReloadKey] = useState(0);
   useEffect(() => {
     // A different space: start from empty rather than show the last one's rows.
-    setLeads([]); setOutreach([]); setRejections([]); setSelectedLead(null);
+    setLeads([]); setOutreach([]); setRejections([]); setSelectedLead(null); setLoadFailed([]);
+    const fail = (name: string) => () => setLoadFailed(f => f.includes(name) ? f : [...f, name]);
+    const ok = (name: string) => setLoadFailed(f => f.includes(name) ? f.filter(x => x !== name) : f);
     const unsubs = [
       onSnapshot(spaceQuery(space, "leads"), (snap) => {
         const docs = snap.docs.map(d => ({ id: d.id, ...d.data() } as Lead));
-        setLeads(docs);
-      }),
+        setLeads(docs); ok("lead");
+      }, fail("lead")),
       onSnapshot(spaceQuery(space, "outreach"), (snap) => {
         const docs = snap.docs.map(d => ({ id: d.id, ...d.data() } as Outreach));
-        setOutreach(docs);
-      }),
+        setOutreach(docs); ok("log aktivitas");
+      }, fail("log aktivitas")),
       onSnapshot(spaceQuery(space, "rejections"), (snap) => {
         const docs = snap.docs.map(d => ({ id: d.id, ...d.data() } as Rejection));
-        setRejections(docs);
-      }),
+        setRejections(docs); ok("penolakan");
+      }, fail("penolakan")),
     ];
     return () => unsubs.forEach(u => u());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spaceKey]);
+  }, [spaceKey, reloadKey]);
 
   // A guild picked as the main workspace (PRD-007 §2.7) also takes the website leads.
   const [mainGuild, setMainGuild] = useState<string | null>(null);
@@ -883,6 +890,12 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
         {offline && (
           <p role="status" className="sp-offline">Offline. Perubahan disimpan di HP ini dan dikirim begitu ada sinyal.</p>
         )}
+        {loadFailed.length > 0 && (
+          <div role="alert" className="sp-offline" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <span style={{ flex: "1 1 200px" }}>Daftar {loadFailed.join(", ")} gagal dimuat, jadi yang kelihatan belum lengkap. Cek sinyal, lalu coba lagi.</span>
+            <button type="button" onClick={() => setReloadKey(k => k + 1)} style={{ minHeight: 44, padding: "0 16px", border: "1px solid var(--app-line-strong)", borderRadius: 999, background: "transparent", color: "var(--app-text)", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>Coba lagi</button>
+          </div>
+        )}
         {/* You jumped here from somewhere: one tap back to it, by its name (PRD-026). */}
         {cameFrom && cameFrom.tab !== activeTab && (
           <button type="button" className="sp-return" onClick={goBack}><Icon name="chevronLeft" size={18} stroke={2} />Kembali ke {cameFrom.label}</button>
@@ -972,8 +985,8 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
             {filteredLeads.length === 0 ? (
               <div style={{ marginTop: 24, background: "var(--app-card)", border: "1px solid var(--app-border)", borderRadius: 20, padding: "56px 24px", textAlign: "center" }}>
                 <div style={{ display: "flex", justifyContent: "center", marginBottom: 12, color: "var(--app-muted)" }}><Icon name={leads.length === 0 ? "users" : "search"} size={34} stroke={1.4} /></div>
-                <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>{leads.length === 0 ? "Belum ada lead" : "Ga ada lead yang cocok"}</div>
-                <div style={{ fontSize: 13, color: "var(--app-muted)", marginBottom: 20 }}>{leads.length === 0 ? "Mulai dengan import Excel/CSV, atau tambah manual." : "Coba ganti pencarian atau saringannya."}</div>
+                <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>{leads.length === 0 ? (loadFailed.includes("lead") ? "Lead gagal dimuat" : "Belum ada lead") : "Ga ada lead yang cocok"}</div>
+                <div style={{ fontSize: 13, color: "var(--app-muted)", marginBottom: 20 }}>{leads.length === 0 ? (loadFailed.includes("lead") ? "Lead kamu belum kebaca dari server. Tap Coba lagi di atas." : "Mulai dengan import Excel/CSV, atau tambah manual.") : "Coba ganti pencarian atau saringannya."}</div>
                 {leads.length === 0 ? (
                   <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
                     <button onClick={() => setDoor("excel")} style={{ height: 44, padding: "0 18px", border: "1px solid var(--app-line-strong)", borderRadius: 999, background: "transparent", color: "var(--app-text)", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Import Excel/CSV</button>
