@@ -22,6 +22,8 @@ export interface ChatLead {
   id?: string;                       // to keep an unanswered "udah kekirim?" (lib/pendingSend)
   name: string; contact: string; phone: string; email?: string; status: string; lastContact: string;
   quoted?: boolean;                  // a live offer is out
+  lastReplyAt?: string;              // when they last answered
+  contactedAt?: string;              // our last message that was confirmed sent
   category: string | null;           // their type of business, read from the lead (lib/scriptPick categoryOf)
   need?: string; pain?: string;
 }
@@ -32,6 +34,10 @@ export function leadStage(l: ChatLead): Stage {
   if (l.quoted) return "closing";
   if (l.status === "Hot") return "offering";
   if (l.status === "Warm") return "gali";
+  // They answered and we haven't written since: dig into the need, never a
+  // "just following up" (robot-touch, 26 Des: a lead that replied today was
+  // offered the follow-up with "slot promo").
+  if (l.lastReplyAt && (!l.contactedAt || l.lastReplyAt >= l.contactedAt)) return "gali";
   return l.lastContact ? "followup" : "intro";
 }
 

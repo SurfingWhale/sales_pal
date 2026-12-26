@@ -441,7 +441,8 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
       onSavePhone: phone => updateDoc(spaceDoc(space, "leads", l.id), { phone }),
       onSaveGeo: (geo, address) => updateDoc(spaceDoc(space, "leads", l.id), { geo: geo || deleteField(), ...(address !== undefined ? { address } : {}) }),
       onSaveLead: (patch, lost) => saveLead(l, patch, lost),
-      onContacted: what => logContact(l, what),
+      // A script picked on the lead's page names the send (Insights: Script ke lead); a free chat or a reply doesn't.
+      onContacted: what => logContact(l, what, /^(Chat WhatsApp|Balas:)/.test(what) ? undefined : what),
       onMarkContacted: () => markContacted(l),
     };
   }
@@ -462,7 +463,7 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
   // Outreach under whoever chatted (Log aktivitas, Dashboard tim). The undo
   // puts both back.
   const contacted = useRef(new Set<string>());
-  async function logContact(l: Lead, what: string) {
+  async function logContact(l: Lead, what: string, script?: string) {
     const on = today();
     const key = `${l.id}_${on}`;
     if (l.contactedAt === on || contacted.current.has(key)) return;
@@ -472,7 +473,7 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
     const out = spaceDoc(space, "outreach", `out_${Date.now()}`);
     const batch = writeBatch(db);
     batch.update(ref, { lastContact: on, contactedAt: on });
-    batch.set(out, stamp(space, { leadName: l.name, leadId: l.id, type: "WhatsApp", date: on, subject: what, status: "Sent", opens: 0, clicks: 0 }));
+    batch.set(out, stamp(space, { leadName: l.name, leadId: l.id, type: "WhatsApp", date: on, subject: what, ...(script ? { script } : {}), status: "Sent", opens: 0, clicks: 0 }));
     try { await batch.commit(); } catch (e) { contacted.current.delete(key); throw e; }
     return async () => {
       const b = writeBatch(db);
@@ -644,7 +645,7 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
       what: `${statusLabel(p, view(p, now, strategy))} via ${p.platform}`, phone: "", text: "",
       kind: "Hunting", action: p.contact === "baru" ? "Kirim intro" : "Follow-up", wa: false, amount: 0,
       open: () => { setHuntFocus(p.id); jump("Hunting"); },
-      journey: journeyOf(p),
+      journey: journeyOf(p), fresh: p.contact === "baru",
     })),
     ...hunts.filter(h => h.status === "Tertarik" && !h.leadId && !h.prospectId).map(h => ({
       key: `h_${h.id}`, when: h.date, icon: "target" as IconName, title: h.target || "Tanpa nama",

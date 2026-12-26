@@ -88,6 +88,13 @@ export const placeLeadId = (placeId: string) => `gm_${placeId.replace(/[^A-Za-z0
 
 export const snippet = (s: string, n = 160) => { const t = s.replace(/\s+/g, " ").trim(); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 
+// Which opening message went out, for Insights: the template's first words,
+// placeholders kept, so every send of one version shares one name.
+export function openerLabel(template: string): string {
+  const words = template.replace(/\s+/g, " ").trim().split(" ");
+  return `Pembuka Maps · ${words.slice(0, 8).join(" ")}${words.length > 8 ? "…" : ""}`;
+}
+
 export const DEFAULT_OPENER = "Halo {nama}! Aku dari {bisnis}. Tadi lihat {nama} di Google Maps, {kelemahan}. Aku biasa bantu bisnis kayak gini lewat {jasa}. Boleh aku kirim contoh hasilnya?";
 
 // {nama} {kelemahan} {rating} {bisnis} {jasa}; an empty weakness drops its clause.
