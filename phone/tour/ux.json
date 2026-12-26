@@ -4,10 +4,10 @@
  "results": [
   {
    "name": "tour: every screen with a busy account",
-   "failed": true,
-   "taps": 0,
-   "p75": 0,
-   "max": 0,
+   "failed": false,
+   "taps": 53,
+   "p75": 22,
+   "max": 59,
    "audits": [
     {
      "label": "tour Landing",
@@ -23,6 +23,134 @@
       "axe html-has-lang (serious): html — “”",
       "axe image-alt (critical): img — “”"
      ]
+    },
+    {
+     "label": "tour icons",
+     "found": []
+    },
+    {
+     "label": "landing page, tab icon and link preview are SalesPal's own",
+     "found": []
+    },
+    {
+     "label": "sign up",
+     "found": []
+    },
+    {
+     "label": "seed a production-size account (200 leads, 40 quotes, 50 invoices, 60 prospects)",
+     "found": []
+    },
+    {
+     "label": "tour Beranda",
+     "found": []
+    },
+    {
+     "label": "tour Hunting",
+     "found": []
+    },
+    {
+     "label": "tour Jualan › Leads",
+     "found": []
+    },
+    {
+     "label": "tour Jualan › Penawaran",
+     "found": []
+    },
+    {
+     "label": "tour Jualan › Invoice",
+     "found": []
+    },
+    {
+     "label": "tour Jualan › Paket",
+     "found": []
+    },
+    {
+     "label": "tour Tim & Report › Dashboard tim",
+     "found": []
+    },
+    {
+     "label": "tour Tim & Report › Guild",
+     "found": []
+    },
+    {
+     "label": "tour Tim & Report › Report Klien",
+     "found": []
+    },
+    {
+     "label": "tour Tim & Report › Log aktivitas",
+     "found": []
+    },
+    {
+     "label": "tour Tim & Report › Outreach",
+     "found": []
+    },
+    {
+     "label": "tour Tim & Report › Rejection Log",
+     "found": []
+    },
+    {
+     "label": "tour Belajar › Script Library",
+     "found": []
+    },
+    {
+     "label": "tour Belajar › Analisis Chat",
+     "found": []
+    },
+    {
+     "label": "tour Belajar › Simulator",
+     "found": []
+    },
+    {
+     "label": "tour Belajar › AI Playbook",
+     "found": []
+    },
+    {
+     "label": "visit every place and tab",
+     "found": []
+    },
+    {
+     "label": "tour Leads › a lead's page",
+     "found": []
+    },
+    {
+     "label": "tour Leads › Tambah lead (Tempel)",
+     "found": []
+    },
+    {
+     "label": "tour Leads › Tambah lead (Cari di Maps)",
+     "found": []
+    },
+    {
+     "label": "tour Beranda › Perlu ditindak, semua",
+     "found": []
+    },
+    {
+     "label": "tour Penawaran › a quote",
+     "found": []
+    },
+    {
+     "label": "tour Invoice › an invoice",
+     "found": []
+    },
+    {
+     "label": "tour Hunting › a prospect",
+     "found": []
+    },
+    {
+     "label": "tour Profil & Pengaturan",
+     "found": []
+    },
+    {
+     "label": "tour Insights (/insights)",
+     "found": []
+    },
+    {
+     "label": "tour Akses AI (/izin-ai)",
+     "found": []
+    },
+    {
+     "label": "open the things a seller opens all day",
+     "found": []
     }
    ]
   }
