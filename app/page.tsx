@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import "./landing.css";
+import Icon, { type IconName } from "@/components/Icon";
 
 // The landing page (TasteSkill v2, "The page is the object"): a studio's
 // quote slip — what SalesPal hands a client on WhatsApp — is the page. The
@@ -14,6 +15,16 @@ const PACKAGES = [
   { id: "event", name: "Liputan event sehari", price: 6_000_000 },
 ];
 const rp = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
+
+// Calon klien → uang masuk, in six steps, for the "Satu hari" picture.
+const FLOW: [IconName, string, string][] = [
+  ["map", "Cari di Maps / Threads", "bisnis yang lagi butuh"],
+  ["users", "Jadi lead", "nomor, kebutuhan, tanggal"],
+  ["chat", "Sapa lewat WhatsApp", "script sesuai tahap"],
+  ["doc", "Penawaran", "dari paket kamu"],
+  ["receipt", "Invoice + DP", "PDF, kirim WA"],
+  ["clipboard", "Report", "uang masuk kecatat"],
+];
 
 // The app, drawn as itself (data-ui): what each moment of the day looks like.
 function HuntingUI() {
@@ -204,6 +215,12 @@ export default function LandingPage() {
           <div className="lp-day-text">
             <h2 id="lp-day-h" data-rise="">Satu hari jualan.</h2>
             <p data-rise="" style={{ ["--i" as string]: 1 }}>Begini satu hari di SalesPal, dari notifikasi pagi sampai uang masuk dan kecatat di report.</p>
+            {/* The same day as a picture: where a client comes from and where the money lands. */}
+            <ol className="lp-flow" aria-label="Alur dari calon klien sampai lunas" data-rise="" style={{ ["--i" as string]: 2 }}>
+              {FLOW.map(([icon, word, sub]) => (
+                <li key={word}><span className="ic" aria-hidden="true"><Icon name={icon} size={22} /></span><span><b>{word}</b><small>{sub}</small></span></li>
+              ))}
+            </ol>
           </div>
           <div className="lp-slip tnum" data-rise="" style={{ ["--i" as string]: 2 }}>
             <h3>Pagi</h3>
