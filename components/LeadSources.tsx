@@ -5,7 +5,8 @@ import { Invoice, rupiah } from "@/lib/billing";
 import { ReportMode, SourcedLead, sourceReport } from "@/lib/report";
 import { card, chip, font } from "@/components/ui";
 
-const MODES: [ReportMode, string][] = [["channel", "Sumber"], ["campaign", "Kampanye"]];
+const MODES: [ReportMode, string][] = [["channel", "Sumber"], ["category", "Jenis bisnis"], ["campaign", "Kampanye"]];
+const NOUN: Record<ReportMode, string> = { channel: "sumber", category: "jenis bisnis", campaign: "kampanye" };
 
 export default function LeadSources({ leads, invoices }: { leads: SourcedLead[]; invoices: Invoice[] }) {
   const [mode, setMode] = useState<ReportMode>("channel");
@@ -20,7 +21,7 @@ export default function LeadSources({ leads, invoices }: { leads: SourcedLead[];
     <section aria-label="Dari mana uangnya" className="sp-sources" style={{ ...card, padding: 24, marginBottom: 24 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, flexWrap: "wrap", marginBottom: 4 }}>
         <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700, fontFamily: font }}>Dari mana uangnya?</h2>
-        <div role="group" aria-label="Kelompokkan" style={{ display: "flex", gap: 6 }}>
+        <div role="group" aria-label="Kelompokkan" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           {MODES.map(([m, label]) => (
             <button key={m} onClick={() => setMode(m)} aria-pressed={mode === m}
               style={{ ...chip, fontWeight: 700, ...(mode === m ? { background: "#005eb0", color: "#fff", border: "1px solid #005eb0" } : {}) }}>{label}</button>
@@ -30,11 +31,13 @@ export default function LeadSources({ leads, invoices }: { leads: SourcedLead[];
       <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 14 }}>
         {mode === "channel"
           ? "Lead per sumber, berapa yang closing, dan uang yang sudah masuk dari invoice-nya. Member = baru daftar di situs."
+          : mode === "category"
+          ? "Jenis bisnis mana yang paling sering closing dan bayar. Pakai buat milih yang dicari di Cari di Maps."
           : "Lead dari link ber-UTM (iklan, boost, bio). Pakai link bertag supaya kampanye kelihatan di sini."}
       </div>
       {rows.length === 0 && (
         <div style={{ fontSize: 12, color: "var(--app-muted)", padding: "8px 0" }}>
-          {mode === "channel" ? "Belum ada lead. Tambah atau import lead dulu, nanti kelihatan sumber mana yang paling banyak closing." : "Belum ada lead dari link ber-UTM. Contoh: ?utm_source=instagram&utm_medium=paid&utm_campaign=2026-10-menu"}
+          {mode !== "campaign" ? "Belum ada lead. Tambah atau import lead dulu, nanti kelihatan sumber mana yang paling banyak closing." : "Belum ada lead dari link ber-UTM. Contoh: ?utm_source=instagram&utm_medium=paid&utm_campaign=2026-10-menu"}
         </div>
       )}
       {shown.map(r => {
@@ -61,7 +64,7 @@ export default function LeadSources({ leads, invoices }: { leads: SourcedLead[];
       })}
       {rows.length > TOP && (
         <button onClick={() => setAll(!all)} aria-expanded={all} style={{ display: "inline-flex", alignItems: "center", minHeight: 44, padding: 0, border: 0, background: "none", color: "var(--brand-text)", font: "inherit", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
-          {all ? "Tampilkan 3 teratas" : `Lihat semua ${rows.length} ${mode === "channel" ? "sumber" : "kampanye"}`}
+          {all ? "Tampilkan 3 teratas" : `Lihat semua ${rows.length} ${NOUN[mode]}`}
         </button>
       )}
     </section>

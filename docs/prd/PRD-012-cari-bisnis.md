@@ -107,6 +107,15 @@ Satu key dipakai buat dua hal: **Cari bisnis** (`/api/places`) dan **Cari alamat
 | "…billing…" | Billing belum ke-link | Langkah 2 |
 | "Batas pencarian hari ini (30) udah habis" | Batas per user di app | Naikin `PLACES_DAILY_LIMIT` |
 
+## 6b. Tambahan 26 Des — skor butuh, foto, dan follow-up
+
+- **Foto di Maps:** field mask minta `places.photos` (cuma dihitung; Google ngasih paling banyak 10). 0 foto = "Belum ada foto di Maps", di bawah 5 = "Foto di Maps sedikit (n)". Ga nambah tingkat biaya: request ditagih di SKU tertinggi di field mask, dan ulasan udah bikin Enterprise + Atmosphere.
+- **Skor butuh 0–100** (`needScore` di `lib/places.ts`) dari titik lemah: foto 20–30, foto/tampilan beda 20, website 20, rating 15, ulasan sedikit 15, keluhan lain 10. Kalau "Jasa apa" di Kop & logo visual (foto, video, konten, desain), bobot foto ×1,5. Petunjuk, bukan vonis.
+- **Urutan:** bawaan "Paling butuh", bisa balik ke "Urutan Maps". Titik lemah diurut dari yang terberat, jadi pesan pembuka nyebut yang paling relevan.
+- **Daftar hasil** di kotak tinggi tetap yang scroll di dalam (aturan owner: daftar panjang ga manjangin halaman).
+- **Abis Kirim WA:** kartunya nanya "Pesannya udah kekirim?". **Udah** → bisnis disimpan jadi lead kalau belum ada, chat masuk Outreach dan `contactedAt`, plus pengingat "Follow-up pesan pembuka" 3 hari lagi (pengingat lama di lead tetap dipakai). Pengingatnya muncul di Perlu Ditindak dan Follow-up seperti pengingat lain. Ga ada kirim otomatis.
+- **Dari mana uangnya?** punya mode ketiga **Jenis bisnis** (kategori lead), dan "GMaps" + "Google Maps" dihitung satu sumber.
+
 ## 7. Fase berikutnya
 
 | Fase | Isi | Butuh |
