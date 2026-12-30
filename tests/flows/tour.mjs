@@ -106,10 +106,15 @@ export const flows = [
         // The icons themselves, for a look by eye.
         await page.goto(base + "/og.png");
         await t.audit("tour og-image");
-        await page.goto(base + "/icon-32.png");
-        await page.setContent(`<body style="margin:0;padding:24px;display:flex;gap:24px;align-items:center;background:#eee">
-          <img src="/favicon.ico" width="16"><img src="/favicon.ico" width="32"><img src="/icon-192.png" width="96">
-          <img src="/apple-touch-icon.png" width="90" style="border-radius:20px"><img src="/icon-maskable-512.png" width="96" style="border-radius:50%"></body>`, { waitUntil: "domcontentloaded" });
+        // Same origin, plain page: an image document never finishes setContent,
+        // and a blank page can't load from localhost.
+        await page.goto(base + "/login");
+        await page.evaluate(() => {
+          document.body.innerHTML = `<div style="position:fixed;inset:0;z-index:99999;padding:24px;display:flex;gap:24px;align-items:center;background:#eee">
+            <img src="/favicon.ico" width="16" alt="favicon 16"><img src="/favicon.ico" width="32" alt="favicon 32"><img src="/icon-192.png" width="96" alt="ikon app">
+            <img src="/apple-touch-icon.png" width="90" style="border-radius:20px" alt="ikon iPhone"><img src="/icon-maskable-512.png" width="96" style="border-radius:50%" alt="ikon Android"></div>`;
+          return Promise.all([...document.images].map(i => i.complete || new Promise(r => { i.onload = r; i.onerror = r; })));
+        });
         await page.waitForTimeout(500);
         await t.audit("tour icons");
       });
