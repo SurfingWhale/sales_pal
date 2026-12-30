@@ -250,7 +250,7 @@ export default function LandingPage() {
         <section className="lp-screens" aria-labelledby="lp-screens-h">
           <h2 id="lp-screens-h" data-rise="">Layar aslinya.</h2>
           <p data-rise="" style={{ ["--i" as string]: 1 }}>Diambil dari app-nya langsung, pakai data contoh.</p>
-          <ul>
+          <ul aria-label="Foto layar app" tabIndex={0}>
             {SCREENS.map(([src, cap]) => (
               <li key={src}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}

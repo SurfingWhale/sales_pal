@@ -528,7 +528,7 @@ function Content({ clientId, posts }: { clientId: string; posts: Post[] }) {
       {fileErr && <div role="alert" style={{ fontSize: 13, marginBottom: 12, color: "color-mix(in srgb, #ff4444 55%, var(--app-text))" }}>{fileErr}</div>}
 
       {m.platforms.length > 0 && (
-        <div className="sp-scrollbox" style={{ ...card, padding: 0, overflowX: "auto", marginBottom: 14 }}>
+        <div className="sp-scrollbox" role="region" aria-label="Angka per platform" tabIndex={0} style={{ ...card, padding: 0, overflowX: "auto", marginBottom: 14 }}>
           <table className="sp-rtable" style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, minWidth: 460 }}>
             <thead>
               <tr style={{ background: "var(--app-inner)", textAlign: "left" }}>
@@ -787,7 +787,7 @@ function Report({ client, deals, posts, reports }: { client: Client; deals: Deal
           </div>
 
           {m.platforms.length > 0 && (
-            <div className="sp-scrollbox" style={{ ...card, padding: 0, overflowX: "auto" }}>
+            <div className="sp-scrollbox" role="region" aria-label="Angka per platform bulan ini" tabIndex={0} style={{ ...card, padding: 0, overflowX: "auto" }}>
               <table className="sp-rtable" style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, minWidth: 480 }}>
                 <thead>
                   <tr style={{ background: "var(--app-inner)", textAlign: "left" }}>
