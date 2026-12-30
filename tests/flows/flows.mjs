@@ -3098,6 +3098,44 @@ export const flows = [
     },
   },
   {
+    // Every site's leads come through AgenticWhale (docs/LEAD-INTAKE.md): it
+    // signs, /api/inbound checks and keeps, the owner's app imports.
+    name: "website leads via AgenticWhale: signed lead lands in Leads, unsigned is refused",
+    async run(t) {
+      const { page, base } = t;
+      const { sign } = await import("../../lib/intake/sign.mjs");
+      const secret = process.env.AGENTICWHALE_INBOUND_SECRET || "flow-agenticwhale-key-not-a-secret";
+      const id = `flow${Date.now()}`;
+      const lead = { v: 1, site: "portfolio", siteUrl: "https://surfing-whale.vercel.app/", contact: { name: "Dina Flow", email: "dina.flow@contoh.id", business: "Studio Dina Flow" }, answers: { need: "Project", message: "Butuh dashboard penjualan" } };
+      const post = (body, key = secret) => { const raw = JSON.stringify(body); return fetch(`${base}/api/inbound`, { method: "POST", headers: { "Content-Type": "application/json", ...sign(key, raw) }, body: raw }); };
+      await t.step("a lead signed by someone else is refused", async () => {
+        const r = await post({ id, lead }, "not-the-agenticwhale-secret-000000");
+        if (r.status !== 401) throw new Error(`expected 401, got ${r.status}`);
+      });
+      await t.step("AgenticWhale's signed lead is kept", async () => {
+        const r = await post({ id, lead });
+        if (r.status !== 201) throw new Error(`expected 201, got ${r.status} ${await r.text()}`);
+        const again = await post({ id, lead });
+        if (again.status !== 200) throw new Error(`a repeat should be one lead, got ${again.status}`);
+      });
+      await t.step("the owner signs in", () => ownerLogin(t));
+      await t.step("Lead masuk dari situs shows it with its site", async () => {
+        await go(page, "Beranda");
+        const box = page.getByRole("region", { name: "Lead masuk dari situs" });
+        await box.getByRole("button", { name: /^Studio Dina Flow, dari Portofolio, Udah di Leads/ }).waitFor({ timeout: 20000 });
+        await t.audit("Beranda: Lead masuk dari situs");
+      });
+      await t.step("and it is one lead in Leads, opened from the box", async () => {
+        await page.getByRole("region", { name: "Lead masuk dari situs" }).getByRole("button", { name: /^Studio Dina Flow/ }).click();
+        await page.getByRole("dialog", { name: /^Profil Studio Dina Flow/ }).waitFor();
+        await closeAll(page);
+        await go(page, "Jualan", "Leads");
+        const n = await page.locator(".lead-row", { hasText: "Studio Dina Flow" }).count();
+        if (n !== 1) throw new Error(`${n} rows for one lead`);
+      });
+    },
+  },
+  {
     name: "access: invite-only, and who may spend the Google key",
     async run(t) {
       const { page, base, project } = t;

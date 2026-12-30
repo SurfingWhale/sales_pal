@@ -49,6 +49,8 @@ jobs:
       NEXT_TELEMETRY_DISABLED: "1"
       # The "pricelist" flow plays a site's admin; a test value, not a secret.
       PRICELIST_KEY_VISUFAVOR: flow-pricelist-key-not-a-secret
+      # The "leads via AgenticWhale" flow signs as AgenticWhale; a test value, not a secret.
+      AGENTICWHALE_INBOUND_SECRET: flow-agenticwhale-key-not-a-secret
       DEVICE: ${{ matrix.device }}
       DESKTOP: ${{ matrix.desktop }}
       PROD: "1"
@@ -73,6 +75,8 @@ jobs:
           PYTHONPATH: api
       # Akses AI (docs/AKSES-AI.md): OAuth + every tool against an in-memory Firestore.
       - run: node --test tests/mcp/mcp.test.mjs
+      # Leads routed by AgenticWhale (docs/LEAD-INTAKE.md): signature + shape.
+      - run: node --test tests/intake/intake.test.mjs
       - run: npm ci
       - run: npm install -g firebase-tools@14
       - run: npx playwright install --with-deps ${{ matrix.browser }}
