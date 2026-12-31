@@ -27,3 +27,9 @@ Tanpa itu `/api/inbound` jawab 503 dan gak ada yang kesimpen. `FIREBASE_SERVICE_
 ## Jalur lama
 
 Visufavor masih nulis langsung dari browser ke `inbound_leads` sampai versi barunya live. Setelah itu `allow create` publik di `firestore.rules` bisa ditutup.
+
+## Status buat dashboard AgenticWhale
+
+- `GET /api/agentic/status` (`app/api/agentic/status/route.ts`, logika di `lib/intake/status.mjs`): cuma jawab permintaan yang ditandatangani AgenticWhale pakai secret yang sama dengan `/api/inbound` (`AGENTICWHALE_INBOUND_SECRET`), atas teks `GET /api/agentic/status`. Gak perlu env baru.
+- Isinya angka doang: lead masuk 24 jam dan 7 hari, per situs, dan kapan lead terakhir masuk. Nama, kontak dan pesan gak keluar dari Sales Pal.
+
