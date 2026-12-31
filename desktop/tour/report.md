@@ -1,4 +1,4 @@
-# Flow test report — 2026-12-31 00:01
+# Flow test report — 2026-12-31 01:48
 
 1/1 flows passed · 1280×900 · production build · emulators (project `demo-salespal`)
 
@@ -6,9 +6,9 @@
 
 | Flow | Taps | Tap → next frame p75 / max | HIG audit |
 |---|---:|---|---|
-| tour: every screen with a busy account | 55 | 27 / 66 ms | 35/36 clean |
+| tour: every screen with a busy account | 55 | 34 / 88 ms | 35/36 clean |
 
-All taps: 55, p75 27 ms, p95 58 ms, max 66 ms.
+All taps: 55, p75 34 ms, p95 73 ms, max 88 ms.
 
 ## HIG audit findings (2 unique)
 
@@ -17,8 +17,8 @@ All taps: 55, p75 27 ms, p95 58 ms, max 66 ms.
 
 ## ✓ tour: every screen with a busy account
 
-- ✓ landing page, tab icon and link preview are SalesPal's own (13302ms)
-- ✓ sign up (2081ms)
-- ✓ seed a production-size account (200 leads, 40 quotes, 50 invoices, 60 prospects) (1159ms)
-- ✓ visit every place and tab (169402ms)
-- ✓ open the things a seller opens all day (100294ms)
+- ✓ landing page, tab icon and link preview are SalesPal's own (14014ms)
+- ✓ sign up (2621ms)
+- ✓ seed a production-size account (200 leads, 40 quotes, 50 invoices, 60 prospects) (1432ms)
+- ✓ visit every place and tab (172661ms)
+- ✓ open the things a seller opens all day (102832ms)
