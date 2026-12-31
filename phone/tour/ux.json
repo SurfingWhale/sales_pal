@@ -11,21 +11,15 @@
    "audits": [
     {
      "label": "tour Landing",
-     "found": [
-      "axe scrollable-region-focusable (serious): .lp-screens > ul — “”"
-     ]
+     "found": []
     },
     {
      "label": "tour Landing alur",
-     "found": [
-      "axe scrollable-region-focusable (serious): .lp-screens > ul — “”"
-     ]
+     "found": []
     },
     {
      "label": "tour Landing layar aslinya",
-     "found": [
-      "axe scrollable-region-focusable (serious): .lp-screens > ul — “”"
-     ]
+     "found": []
     },
     {
      "label": "tour og-image",

@@ -2,7 +2,7 @@
  "phone": [
   {
    "label": "Landing",
-   "ms": 1633,
+   "ms": 1672,
    "error": "",
    "screens": 12.2,
    "sideways": false,
@@ -11,7 +11,7 @@
   },
   {
    "label": "Landing alur",
-   "ms": 855,
+   "ms": 867,
    "error": "",
    "screens": 12.2,
    "sideways": false,
@@ -20,7 +20,7 @@
   },
   {
    "label": "Landing layar aslinya",
-   "ms": 839,
+   "ms": 850,
    "error": "",
    "screens": 12.2,
    "sideways": false,
