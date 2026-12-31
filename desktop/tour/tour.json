@@ -2,7 +2,7 @@
  "desktop": [
   {
    "label": "Landing",
-   "ms": 1732,
+   "ms": 1568,
    "error": "",
    "screens": 11.1,
    "sideways": false,
@@ -11,7 +11,7 @@
   },
   {
    "label": "Landing alur",
-   "ms": 870,
+   "ms": 856,
    "error": "",
    "screens": 11.1,
    "sideways": false,
@@ -38,6 +38,252 @@
    ],
    "og": "https://salespal-alpha.vercel.app/og.png",
    "title": "SalesPal – Dari DM sampai lunas"
+  },
+  {
+   "label": "Beranda",
+   "ms": 9181,
+   "error": "",
+   "screens": 2.8,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Hunting",
+   "ms": 9188,
+   "error": "",
+   "screens": 1.6,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Jualan › Leads",
+   "ms": 9245,
+   "error": "",
+   "screens": 1.2,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Jualan › Penawaran",
+   "ms": 9186,
+   "error": "",
+   "screens": 1.3,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Jualan › Invoice",
+   "ms": 9204,
+   "error": "",
+   "screens": 1.3,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Jualan › Paket",
+   "ms": 9188,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Tim & Report › Dashboard tim",
+   "ms": 9280,
+   "error": "",
+   "screens": 2.3,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Tim & Report › Guild",
+   "ms": 9173,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Tim & Report › Report Klien",
+   "ms": 9202,
+   "error": "",
+   "screens": 2.4,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Tim & Report › Log aktivitas",
+   "ms": 9216,
+   "error": "",
+   "screens": 1.4,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Tim & Report › Outreach",
+   "ms": 9189,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Tim & Report › Rejection Log",
+   "ms": 9192,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Belajar › Script Library",
+   "ms": 9222,
+   "error": "",
+   "screens": 2.4,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Belajar › Analisis Chat",
+   "ms": 9179,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Belajar › Simulator",
+   "ms": 9176,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Belajar › AI Playbook",
+   "ms": 9190,
+   "error": "",
+   "screens": 1.9,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Leads › a lead's page",
+   "ms": 9277,
+   "error": "",
+   "screens": 1.2,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": [
+    "Profil Usaha Contoh 180"
+   ]
+  },
+  {
+   "label": "Leads › Tambah lead (Tempel)",
+   "ms": 9484,
+   "error": "",
+   "screens": 1.2,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": [
+    "Tambah leadTempelManualExcelCari di MapsTempel link atau tek"
+   ]
+  },
+  {
+   "label": "Leads › Tambah lead (Cari di Maps)",
+   "ms": 8853,
+   "error": "",
+   "screens": 1.2,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": [
+    "Tambah leadTempelManualExcelCari di MapsTempel link atau tek"
+   ]
+  },
+  {
+   "label": "Beranda › Perlu ditindak, semua",
+   "ms": 9530,
+   "error": "",
+   "screens": 2.8,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": [
+    "Perlu ditindak 138 hari ini · 10 nantiTutupUsaha Contoh 116F"
+   ]
+  },
+  {
+   "label": "Penawaran › a quote",
+   "ms": 9525,
+   "error": "",
+   "screens": 1.3,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Invoice › an invoice",
+   "ms": 9228,
+   "error": "",
+   "screens": 1.3,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Hunting › a prospect",
+   "ms": 9211,
+   "error": "",
+   "screens": 1.6,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": [
+    "Kontak @contoh_060"
+   ]
+  },
+  {
+   "label": "Profil & Pengaturan",
+   "ms": 9135,
+   "error": "",
+   "screens": 1.6,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": [
+    "Profil & PengaturanF✎flow17986749961606959flow17986749961606"
+   ]
+  },
+  {
+   "label": "Insights (/insights)",
+   "ms": 9335,
+   "error": "",
+   "screens": 1.4,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
+   "label": "Akses AI (/izin-ai)",
+   "ms": 1474,
+   "error": "",
+   "screens": 1,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
   }
  ]
 }
