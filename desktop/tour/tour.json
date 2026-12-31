@@ -2,7 +2,7 @@
  "desktop": [
   {
    "label": "Landing",
-   "ms": 1607,
+   "ms": 1732,
    "error": "",
    "screens": 11.1,
    "sideways": false,
@@ -11,7 +11,7 @@
   },
   {
    "label": "Landing alur",
-   "ms": 859,
+   "ms": 870,
    "error": "",
    "screens": 11.1,
    "sideways": false,
@@ -20,7 +20,7 @@
   },
   {
    "label": "Landing layar aslinya",
-   "ms": 837,
+   "ms": 843,
    "error": "",
    "screens": 11.1,
    "sideways": false,
