@@ -8,25 +8,25 @@
  {
   "name": "2. Balas satu orang",
   "taps": 4,
-  "sec": 0.5,
+  "sec": 0.4,
   "note": ""
  },
  {
   "name": "3. Intro 12 lead dari Maps",
   "taps": 27,
-  "sec": 4,
+  "sec": 4.1,
   "note": "Belum dikontak 130 → Belum dikontak 118"
  },
  {
   "name": "3b. DM satu prospek dari Hunting",
   "taps": 5,
-  "sec": 0.8,
+  "sec": 0.5,
   "note": "13 → 14"
  },
  {
   "name": "4. Cari lead di Hunting",
   "taps": 2,
-  "sec": 0.4,
+  "sec": 0.1,
   "note": ""
  },
  {
@@ -44,13 +44,13 @@
  {
   "name": "7. Catat: dia bales",
   "taps": 6,
-  "sec": 0.8,
+  "sec": 0.7,
   "note": ""
  },
  {
   "name": "8. Bikin penawaran dari lead",
   "taps": 4,
-  "sec": 1.4,
+  "sec": 0.5,
   "note": ""
  },
  {
@@ -68,13 +68,13 @@
  {
   "name": "8d. Abis disetujui: brief sesi, revisi, kirim hasil",
   "taps": 7,
-  "sec": 0.9,
+  "sec": 0.8,
   "note": "minta testimoni siap"
  },
  {
   "name": "9. Paket 300rb, kamera 15 juta",
   "taps": 4,
-  "sec": 0.8,
+  "sec": 0.7,
   "note": "Modal Rp 15.000.000 · margin -4900% · ada peringatan/arah ke penyusutan: 2"
  },
  {
