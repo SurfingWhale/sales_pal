@@ -10,6 +10,7 @@ import { Campaign, GROUPS, GROUP_LABEL, Group, Prospect, Segment, Strategy, audi
 import { clean, recordSend } from "@/lib/prospectStore";
 import { btnMuted, btnPrimary, card, chip, font, inputStyle, label, modalBox } from "@/components/ui";
 import { useConfirm } from "@/components/ConfirmSheet";
+import { kindOf } from "@/lib/businessKind";
 
 // A campaign is one message for a group of prospects (docs/prd/PRD-009 §7).
 // There is no sending in bulk — the platforms have no API for it — so it runs
@@ -26,6 +27,7 @@ export default function Campaigns({ prospects, templates, strategy, sessionId, d
   const canEdit = canEditCatalog(space);
   const campaigns = useSpaceCollection<Campaign>(space, "campaigns").slice().sort((a, b) => b.createdAt - a.createdAt);
   const business = useBusiness(space);
+  const ph = kindOf(business).ph;
   // The same message, in each person's own words (lib/templates.ts).
   const textFor = (t: PitchTemplate, p: Prospect) => fillTemplate(t.body, dataFor(p.handle, p, business.name, defaults));
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -145,7 +147,7 @@ export default function Campaigns({ prospects, templates, strategy, sessionId, d
           <div role="dialog" aria-modal="true" aria-labelledby="cmp-title" onClick={e => e.stopPropagation()} style={{ ...modalBox, maxWidth: 460 }}>
             <div id="cmp-title" style={{ fontSize: 16, fontWeight: 700, fontFamily: font, marginBottom: 16 }}>Kampanye baru</div>
             <label htmlFor="cmp-name" style={label}>Nama</label>
-            <input id="cmp-name" value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} placeholder="mis. Promo foto menu Oktober" style={{ ...inputStyle, fontSize: 16, marginBottom: 12 }} />
+            <input id="cmp-name" value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} placeholder={ph.campaign} style={{ ...inputStyle, fontSize: 16, marginBottom: 12 }} />
             <label htmlFor="cmp-template" style={label}>Pesan (template)</label>
             <select id="cmp-template" value={draft.templateId} onChange={e => setDraft({ ...draft, templateId: e.target.value })} style={{ ...inputStyle, fontSize: 16, marginBottom: 12 }}>
               {templates.length === 0 && <option value="">Belum ada template</option>}

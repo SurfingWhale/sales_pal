@@ -5,6 +5,7 @@ import { deleteDoc, onSnapshot, query, setDoc, where, writeBatch } from "firebas
 import { db } from "@/lib/firebase";
 import { authFetch } from "@/lib/authFetch";
 import { useBusiness, useSpaceCollection } from "@/lib/billing";
+import { kindOf } from "@/lib/businessKind";
 import type { PitchTemplate } from "@/lib/hunting";
 import { canEditCatalog, spaceCol, spaceDoc, stamp, useSpace } from "@/lib/space";
 import { useConfirm } from "@/components/ConfirmSheet";
@@ -149,7 +150,7 @@ export default function ChatAnalysis() {
       <section aria-label="Percakapan" style={box}>
         <label htmlFor="ca-text" style={label}>Percakapan</label>
         <textarea id="ca-text" value={text} onChange={e => setText(e.target.value)} rows={8}
-          placeholder={"Tempel chat-nya, mis.\nDita: Halo kak, buat foto menu 20 item berapa ya?\nAku: Halo kak Dita!"}
+          placeholder={`Tempel chat-nya, mis.\n${kindOf(business).ph.chatSample}\nAku: Halo kak Dita!`}
           style={{ ...inputStyle, fontSize: 16, width: "100%", boxSizing: "border-box", resize: "vertical", lineHeight: 1.5 }} />
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))", gap: 12, marginTop: 12 }}>
           <div>
@@ -260,7 +261,7 @@ export default function ChatAnalysis() {
             {canEditCatalog(space) && (saving ? (
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
                 <label htmlFor="ca-script-title" className="vh">Nama script</label>
-                <input id="ca-script-title" value={saving.title} onChange={e => setSaving({ title: e.target.value })} placeholder="mis. Udah punya fotografer" autoFocus
+                <input id="ca-script-title" value={saving.title} onChange={e => setSaving({ title: e.target.value })} placeholder={kindOf(business).ph.rejectNote.replace(/^mis\. (.)/, (_, c: string) => `mis. ${c.toUpperCase()}`)} autoFocus
                   style={{ ...inputStyle, fontSize: 16, flex: "1 1 200px", width: "auto" }} />
                 <button onClick={saveScript} disabled={!saving.title.trim() || savingScript} style={{ ...btnPrimary, minHeight: 44, opacity: saving.title.trim() ? 1 : 0.5 }}>{savingScript ? "Menyimpan…" : "Simpan script"}</button>
                 <button onClick={() => setSaving(null)} style={{ ...btnMuted, minHeight: 44 }}>Batal</button>

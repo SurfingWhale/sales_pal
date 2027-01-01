@@ -7,6 +7,8 @@ import { canEditCatalog, spaceCol, spaceDoc, useSpace } from "@/lib/space";
 import { WA_INK } from "@/components/ui";
 import { fillTemplate } from "@/lib/templates";
 import { useConfirm } from "@/components/ConfirmSheet";
+import { useBusinessLive } from "@/lib/billing";
+import { kindOf, starterPitchId } from "@/lib/businessKind";
 
 interface Template {
   id: string;
@@ -15,11 +17,8 @@ interface Template {
   stage?: string;   // Hunting's stage column (lib/templates.ts); kept when edited here
 }
 
-// Minimal starter examples so the panel isn't empty on first use — fully editable/deletable.
-const SEED: Omit<Template, "id">[] = [
-  { stage: "intro", title: "Cold DM — Tawarin Jasa", body: "Halo {nama}! Aku fotografer makanan freelance 📸 Foto menu yang aesthetic bisa naikin order online. Boleh aku kirim portfolio + paket harga?" },
-  { stage: "followup", title: "Follow-up", body: "Hai {nama}, mau follow up penawaran foto menu kemarin. Minggu ini ada slot promo kalau tertarik 😊" },
-];
+// Starter examples so the panel isn't empty on first use, from the workspace's
+// Jenis bisnis (lib/businessKind.ts) — fully editable/deletable.
 
 export default function QuickPitch({ hideButton = false }: { hideButton?: boolean }) {
   const [ask, askSheet] = useConfirm();
@@ -32,6 +31,7 @@ export default function QuickPitch({ hideButton = false }: { hideButton?: boolea
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [editing, setEditing] = useState<Template | null>(null);
   const [seeded, setSeeded] = useState(false);
+  const [business, businessReady] = useBusinessLive(space);
   const [copyFail, setCopyFail] = useState<string | null>(null);
   // On a phone the button steps aside while you scroll down through a page
   // and comes back when you scroll up or stop near the end.
@@ -51,17 +51,20 @@ export default function QuickPitch({ hideButton = false }: { hideButton?: boolea
   }, [hideButton]);
 
   useEffect(() => {
+    // The starters follow the Jenis bisnis, so they wait for Profil bisnis to load.
+    if (!businessReady) return;
+    const kind = kindOf(business);
     const unsub = onSnapshot(spaceCol(space, "pitchTemplates"), (snap) => {
       const docs = snap.docs.map(d => ({ id: d.id, ...d.data() } as Template));
       setTemplates(docs);
       // Starters only in the user's own space; a guild's set is its leaders' call.
       if (!seeded && docs.length === 0 && space.kind === "me") {
         setSeeded(true);
-        SEED.forEach((t, i) => setDoc(spaceDoc(space, "pitchTemplates", `seed_${Date.now()}_${i}`), t));
+        kind.pitches.forEach(t => setDoc(spaceDoc(space, "pitchTemplates", starterPitchId(kind.id, t.stage)), { ...t, starter: kind.id }));
       }
     }, () => setTemplates([]));
     return unsub;
-  }, [spaceKey, seeded]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [spaceKey, seeded, businessReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // No person behind a quick pitch: {nama} is who you typed, the rest says nothing.
   function render(body: string) {

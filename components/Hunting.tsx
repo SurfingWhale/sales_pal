@@ -27,6 +27,7 @@ import TemplateBoard from "@/components/TemplateBoard";
 import { dataFor, defaultsWith, fillTemplate, stageFor, workflowOf } from "@/lib/templates";
 import DefaultsSheet from "@/components/DefaultsSheet";
 import { TOPICS, Tone, defaultTopic, fromLibrary, repliesFor } from "@/lib/replies";
+import { kindOf } from "@/lib/businessKind";
 import { profileUrl } from "@/lib/threads";
 import {
   Campaign, Channel, HuntSession, Prospect, Strategy, audience, newProspect, patchFromHunt, postPatch, prospectId, queueGroup, sessionMinutes,
@@ -206,6 +207,7 @@ export default function Hunting({ hunts, goal, onOpenScripts, journey, leads, ou
   }, [curId, cur, space]);
   const isBlocked = blocked === curId && !!curId;
   const business = useBusiness(space);
+  const kind = kindOf(business);
   // A post that didn't say what, when or where: the message uses the
   // workspace's defaults (QA 15 Okt), and "Jasa apa" from the letterhead.
   const savedDefaults = useFillDefaults(space);
@@ -1053,7 +1055,7 @@ export default function Hunting({ hunts, goal, onOpenScripts, journey, leads, ou
                         style={{ ...chip, minHeight: 32, ...(replyFor.tone === tn ? { color: "var(--app-text)", border: "1px solid var(--app-text)" } : {}) }}>{tn === "santai" ? "Santai" : "Formal"}</button>
                     ))}
                   </div>
-                  {repliesFor(replyFor.topic, replyFor.tone).map(r => {
+                  {repliesFor(replyFor.topic, replyFor.tone, kind).map(r => {
                     const text = fill(r.text, h.target);
                     const key = `${h.id}_${r.key}`;
                     return (
@@ -1099,7 +1101,7 @@ export default function Hunting({ hunts, goal, onOpenScripts, journey, leads, ou
                   <label htmlFor={`why-${h.id}`} style={label}>Kenapa ditolak? (opsional)</label>
                   <input id={`why-${h.id}`} autoFocus value={noting.note} onChange={e => setNoting({ ...noting, note: e.target.value })}
                     onKeyDown={e => { if (e.key === "Enter") saveNote(); if (e.key === "Escape") setNoting(null); }}
-                    placeholder="mis. udah punya fotografer" aria-label="Alasan ditolak" style={{ ...inputStyle, fontSize: 16, minHeight: 44 }} />
+                    placeholder={kind.ph.rejectNote} aria-label="Alasan ditolak" style={{ ...inputStyle, fontSize: 16, minHeight: 44 }} />
                   <div style={editorButtons}>
                     <button onClick={() => setNoting(null)} style={{ ...btnMuted, minHeight: 44 }}>Lewati</button>
                     <button onClick={saveNote} style={{ ...btnPrimary, minHeight: 44 }}>Simpan</button>

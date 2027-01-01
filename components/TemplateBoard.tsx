@@ -11,6 +11,7 @@ import { suggestForPost } from "@/lib/scriptFit";
 import Icon from "@/components/Icon";
 import { btnMuted, btnPrimary, btnWA, chip, font, inputStyle, label, modalBox } from "@/components/ui";
 import { useConfirm } from "@/components/ConfirmSheet";
+import { useKind } from "@/lib/businessKind";
 
 // The message deck by stage of the conversation (docs/prd/PRD-009 §13): the
 // stage that fits this person picked, and every template filled in with what
@@ -28,6 +29,7 @@ export default function TemplateBoard({ templates, scores, data, stage, blocked,
 }) {
   const [ask, askSheet] = useConfirm();
   const space = useSpace();
+  const ph = useKind().ph;
   const [editing, setEditing] = useState<PitchTemplate | null>(null);
   // Long messages show four lines and "Lihat selengkapnya" (QA 15 Okt).
   const [full, setFull] = useState<Set<string>>(new Set());
@@ -210,7 +212,7 @@ export default function TemplateBoard({ templates, scores, data, stage, blocked,
             <div id="tpl-dialog-title" style={{ fontSize: 16, fontWeight: 700, fontFamily: font, marginBottom: 16 }}>{editing.id ? "Edit template" : "Template baru"}</div>
 
             <label htmlFor="tpl-title" style={label}>Judul</label>
-            <input id="tpl-title" value={editing.title} onChange={e => setEditing({ ...editing, title: e.target.value })} placeholder="mis. Intro — foto katalog" style={{ ...inputStyle, fontSize: 16, marginBottom: 12 }} />
+            <input id="tpl-title" value={editing.title} onChange={e => setEditing({ ...editing, title: e.target.value })} placeholder={ph.scriptTitle} style={{ ...inputStyle, fontSize: 16, marginBottom: 12 }} />
 
             <div style={label}>Tahap</div>
             <div role="radiogroup" aria-label="Tahap" style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 6 }}>

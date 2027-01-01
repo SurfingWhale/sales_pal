@@ -158,7 +158,7 @@ export default function LandingPage() {
             <div className="lp-card-body">
               <h1 id="lp-h1" data-rise="">Dari DM sampai lunas.</h1>
               <p className="lp-lead" data-rise="" style={{ ["--i" as string]: 1 }}>
-                SalesPal buat studio foto &amp; video: nyatet orang yang lagi nyari jasa kamu, nyiapin DM-nya, lalu ngubah closingan jadi penawaran dan invoice PDF yang langsung kekirim ke WhatsApp.
+                SalesPal buat jasa kreatif, dari foto &amp; video, desain, event, sampai kursus: nyatet orang yang lagi nyari jasa kamu, nyiapin DM-nya, lalu ngubah closingan jadi penawaran dan invoice PDF yang langsung kekirim ke WhatsApp.
               </p>
 
               <form className="lp-quote" onSubmit={e => e.preventDefault()} aria-label="Coba bikin penawaran" data-rise="" style={{ ["--i" as string]: 2 }}>

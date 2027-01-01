@@ -2,18 +2,12 @@
 
 import { useState } from "react";
 import { setDoc } from "firebase/firestore";
-import { spaceDoc, useSpace } from "@/lib/space";
+import { canEditCatalog, spaceDoc, useSpace } from "@/lib/space";
 import { BankAccount, Business, DocDefaults, EMPTY_BUSINESS, accountsOf } from "@/lib/billing";
 import { DEFAULT_NDA, DEFAULT_SPK, DEFAULT_SPK_TITLE } from "@/lib/agreements";
 import { logoImage } from "@/lib/image";
+import { KINDS, KIND_IDS, KindId, addStarter, isKind, isLegacy } from "@/lib/businessKind";
 import { btnMuted, btnPrimary, chip, font, inputStyle, label, modalBox } from "@/components/ui";
-
-// The owner's three studios, ready as dark-on-white PNGs (public/brand-logos).
-const BRANDS = [
-  { id: "beuntamed", name: "beUntamed", tagline: "Fotografi & video event", src: "/brand-logos/beuntamed.png" },
-  { id: "visufavor", name: "Visufavor", tagline: "Food & product photography", src: "/brand-logos/visufavor.png" },
-  { id: "untmd-sports", name: "UNTMD Sports", tagline: "Fotografi olahraga & padel", src: "/brand-logos/untmd-sports.png" },
-];
 
 // Profil bisnis: the letterhead on every quote and invoice (logo, name, what
 // you do, contacts), the accounts clients pay into, the rules new invoices
@@ -28,22 +22,18 @@ export default function BusinessEditor({ business, onClose }: { business: Busine
   const setAccount = (i: number, p: Partial<BankAccount>) => setAccounts(cur => cur.map((a, n) => (n === i ? { ...a, ...p } : a)));
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  // Jenis bisnis: what it was (a workspace from before reads as Foto & video,
+  // a new one has none yet) and what is picked now. A new pick brings its
+  // starter pack on save, added next to what is there (lib/businessKind.ts).
+  const [was] = useState<KindId | undefined>(() => (isKind(business.kind) ? business.kind : isLegacy(business) ? "foto-video" : undefined));
+  const [kind, setKind] = useState<KindId | undefined>(was);
+  const brings = !!kind && kind !== was && canEditCatalog(space);
+  const ph = KINDS[kind || "jasa-lain"].ph;
 
   async function pickLogo(file: File | undefined) {
     if (!file) return;
     setMsg("");
     try { setB({ ...b, logo: await logoImage(file) }); } catch (e) { setMsg((e as Error).message); }
-  }
-
-  async function pickBrand(br: (typeof BRANDS)[number]) {
-    setMsg("");
-    try {
-      const blob = await (await fetch(br.src)).blob();
-      const logo = await logoImage(new File([blob], `${br.id}.png`, { type: "image/png" }));
-      setB(cur => ({ ...cur, logo, name: cur.name || br.name, tagline: cur.tagline || br.tagline }));
-    } catch (e) {
-      setMsg((e as Error).message || "Logo gagal dimuat.");
-    }
   }
 
   async function save() {
@@ -54,7 +44,11 @@ export default function BusinessEditor({ business, onClose }: { business: Busine
       const list = accounts.map(a => ({ bank: a.bank.trim(), accountNo: a.accountNo.trim(), accountName: a.accountName.trim(), ...(a.label?.trim() ? { label: a.label.trim() } : {}) }))
         .filter(a => a.bank || a.accountNo);
       const main = list[0] || { bank: "", accountNo: "", accountName: "" };
-      const out: Business = { ...b, accounts: list, bank: main.bank, accountNo: main.accountNo, accountName: main.accountName };
+      const out: Business = { ...b, accounts: list, bank: main.bank, accountNo: main.accountNo, accountName: main.accountName, ...(kind ? { kind } : {}) };
+      if (brings && kind) {
+        const { spk } = await addStarter(space, kind, b.docs);
+        if (spk) out.docs = { ...(out.docs || {}), spkTemplate: spk };
+      }
       // Emptied defaults come out as undefined, which Firestore refuses.
       await setDoc(spaceDoc(space, "settings", "business"), JSON.parse(JSON.stringify(out)));
       onClose();
@@ -89,6 +83,25 @@ export default function BusinessEditor({ business, onClose }: { business: Busine
         <div style={{ fontSize: 16, fontWeight: 700, fontFamily: font, marginBottom: 6 }}>Profil bisnis</div>
         <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 20 }}>Kop, rekening, dan aturan yang dipakai tiap invoice & penawaran baru. Invoice lama bisa ikut diperbarui dari Edit invoice → Kop & rekening.</div>
 
+        <div role="radiogroup" aria-label="Jenis bisnis" style={{ marginBottom: 16 }}>
+          <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 2 }}>Jenis bisnis</div>
+          <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 8 }}>Nentuin paket contoh, script DM awal, dan balas cepat yang kamu liat.</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+            {KIND_IDS.map(id => {
+              const on = kind === id;
+              return (
+                <button key={id} type="button" role="radio" aria-checked={on} onClick={() => setKind(id)}
+                  style={{ ...chip, minHeight: 52, padding: "6px 12px", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "center", textAlign: "left", gap: 2,
+                    background: on ? "#005eb0" : "var(--app-card)", color: on ? "#fff" : "var(--app-text)", borderColor: on ? "#005eb0" : "var(--app-border)" }}>
+                  <span style={{ fontSize: 14, fontWeight: 700 }}>{KINDS[id].label}</span>
+                  <span style={{ fontSize: 12, color: on ? "#fff" : "var(--app-muted)" }}>{KINDS[id].note}</span>
+                </button>
+              );
+            })}
+          </div>
+          {brings && <div role="status" style={{ fontSize: 12, color: "var(--app-muted)", marginTop: 8 }}>Paket dan script contoh {KINDS[kind!].label} ditambahin waktu disimpan. Yang udah ada gak diubah.</div>}
+        </div>
+
         <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 16 }}>
           <div style={{ width: 72, height: 72, borderRadius: 12, background: "#fff", border: "1px solid var(--app-border)", display: "grid", placeItems: "center", overflow: "hidden", flexShrink: 0 }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -103,22 +116,9 @@ export default function BusinessEditor({ business, onClose }: { business: Busine
           </div>
         </div>
 
-        <div role="group" aria-label="Logo brand kamu" style={{ marginBottom: 16 }}>
-          <div style={{ fontSize: 12, color: "var(--app-muted)", marginBottom: 6 }}>Atau pilih logo brand kamu:</div>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {BRANDS.map(br => (
-              <button key={br.id} onClick={() => pickBrand(br)} aria-label={`Pakai logo ${br.name}`}
-                style={{ ...chip, minHeight: 52, padding: "6px 12px", background: "#fff", border: "1px solid var(--app-border)", display: "inline-flex", alignItems: "center" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={br.src} alt="" style={{ height: 28, maxWidth: 110, objectFit: "contain" }} />
-              </button>
-            ))}
-          </div>
-        </div>
-
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
           {field("name", "Nama brand / bisnis", "mis. Studio Contoh", "1/-1")}
-          {field("tagline", "Jasa apa", "mis. Fotografi & video event", "1/-1")}
+          {field("tagline", "Jasa apa", ph.tagline, "1/-1")}
           {field("phone", "WhatsApp", "0812…", "auto", "tel")}
           {field("email", "Email", "halo@contoh.id", "auto", "email")}
           {field("address", "Alamat di kop", "mis. Jl. Contoh No. 1, Jakarta Selatan", "1/-1")}
@@ -199,7 +199,7 @@ export default function BusinessEditor({ business, onClose }: { business: Busine
             <label htmlFor="biz-doc-spkTitle" style={label}>Judul SPK</label>
             <input id="biz-doc-spkTitle" value={docs.spkTitle ?? ""} placeholder={DEFAULT_SPK_TITLE} onChange={e => setDocs({ spkTitle: e.target.value })} style={{ ...inputStyle, marginBottom: 10 }} />
             <label htmlFor="biz-doc-spkTemplate" style={label}>Isi SPK</label>
-            <textarea id="biz-doc-spkTemplate" value={docs.spkTemplate ?? DEFAULT_SPK} onChange={e => setDocs({ spkTemplate: e.target.value })} style={{ ...inputStyle, resize: "vertical", height: 200, lineHeight: 1.5, marginBottom: 10 }} />
+            <textarea id="biz-doc-spkTemplate" value={docs.spkTemplate ?? ((brings && KINDS[kind!].spk) || DEFAULT_SPK)} onChange={e => setDocs({ spkTemplate: e.target.value })} style={{ ...inputStyle, resize: "vertical", height: 200, lineHeight: 1.5, marginBottom: 10 }} />
             <label htmlFor="biz-doc-ndaTemplate" style={label}>Isi NDA</label>
             <textarea id="biz-doc-ndaTemplate" value={docs.ndaTemplate ?? DEFAULT_NDA} onChange={e => setDocs({ ndaTemplate: e.target.value })} style={{ ...inputStyle, resize: "vertical", height: 160, lineHeight: 1.5 }} />
           </details>

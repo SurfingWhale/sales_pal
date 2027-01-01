@@ -10,13 +10,13 @@ import BusinessEditor from "@/components/BusinessEditor";
 import ComponentCatalog, { marginColor, marginPct } from "@/components/ComponentCatalog";
 import ConfirmSheet from "@/components/ConfirmSheet";
 import QuoteTemplateList from "@/components/QuoteTemplateList";
+import { categoriesFor, kindOf } from "@/lib/businessKind";
 import { btnGhost, btnMuted, btnPrimary, card, chip, font, heading, inputStyle, label, modalBox, subheading } from "@/components/ui";
 
-const CATEGORIES = ["F&B", "Photography", "Sports", "Video", "Design", "Other"];
 const UNITS = ["per project", "per sesi", "per foto", "per menu", "per bulan", "per jam"];
 
 type Draft = Omit<Service, "price" | "cost"> & { price: string; cost: string };
-const BLANK: Draft = { id: "", name: "", category: "F&B", price: "", cost: "", unit: "per project", description: "" };
+const BLANK: Draft = { id: "", name: "", category: "", price: "", cost: "", unit: "per project", description: "" };
 const num = (v: string) => parseInt(v.replace(/\D/g, ""), 10) || 0;
 
 export default function Services({ services, components, templates, history, business }: { services: Service[]; components: Component[]; templates: QuoteTemplate[]; history: PriceChange[]; business: Business }) {
@@ -29,6 +29,11 @@ export default function Services({ services, components, templates, history, bus
   const [deleting, setDeleting] = useState<Service | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  // Categories come from the Jenis bisnis, plus any the catalog already uses
+  // and any typed in (lib/businessKind.ts).
+  const kind = kindOf(business, services.length > 0);
+  const CATEGORIES = categoriesFor(kind, services.map(s => s.category));
+  const [newCat, setNewCat] = useState(false);
 
   const shown = (filter === "All" ? services : services.filter(s => s.category === filter))
     .slice().sort((a, b) => a.category.localeCompare(b.category) || a.price - b.price);
@@ -48,7 +53,7 @@ export default function Services({ services, components, templates, history, bus
       // Merged, so what the sites show of it (`sites`) stays as it is (PRD-017 §6).
       await setDoc(spaceDoc(space, "services", id), {
         name: editing.name.trim(),
-        category: editing.category,
+        category: editing.category.trim() || CATEGORIES[0],
         price,
         unit: editing.unit,
         description: editing.description.trim(),
@@ -70,7 +75,7 @@ export default function Services({ services, components, templates, history, bus
     } catch { setErr("Gagal nyimpen. Cek koneksi lalu coba lagi."); }
     finally { setBusy(false); }
   }
-  function edit(d: Draft) { setErr(""); setEditing(d); }
+  function edit(d: Draft) { setErr(""); setNewCat(false); setEditing(d.category ? d : { ...d, category: CATEGORIES[0] }); }
   // The package's parts (gear, crew, transport from Komponen), while editing.
   const parts = editing?.parts || [];
   const setParts = (next: PackagePart[]) => editing && setEditing({ ...editing, parts: next });
@@ -134,8 +139,9 @@ export default function Services({ services, components, templates, history, bus
               </div>
               <div style={{ fontSize: 15, fontWeight: 700, fontFamily: font }}>{s.name}</div>
               <div>
-                <span style={{ fontSize: 18, fontWeight: 700, color: "var(--ok)" }}>{rupiah(s.price)}</span>
-                <span style={{ fontSize: 12, color: "var(--app-muted)" }}> {s.unit}</span>
+                {s.price > 0
+                  ? <><span style={{ fontSize: 18, fontWeight: 700, color: "var(--ok)" }}>{rupiah(s.price)}</span><span style={{ fontSize: 12, color: "var(--app-muted)" }}> {s.unit}</span></>
+                  : <span style={{ fontSize: 13, color: "var(--app-muted)" }}>Harga belum diisi · {s.unit}</span>}
               </div>
               {(() => {
                 const c = serviceCost(s, components);
@@ -161,7 +167,7 @@ export default function Services({ services, components, templates, history, bus
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <div style={{ gridColumn: "1/-1" }}>
                 <label htmlFor="svc-name" style={label}>Nama paket</label>
-                <input id="svc-name" value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} style={inputStyle} placeholder="mis. Foto Menu — 10 menu" />
+                <input id="svc-name" value={editing.name} onChange={e => setEditing({ ...editing, name: e.target.value })} style={inputStyle} placeholder={kind.ph.packageName} />
               </div>
               <div>
                 <label htmlFor="svc-price" style={label}>Harga (Rp)</label>
@@ -219,17 +225,20 @@ export default function Services({ services, components, templates, history, bus
               </div>
               <div style={{ gridColumn: "1/-1" }}>
                 <label htmlFor="svc-cat" style={label}>Kategori</label>
-                <select id="svc-cat" value={editing.category} onChange={e => setEditing({ ...editing, category: e.target.value })} style={inputStyle}>
-                  {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
+                {newCat
+                  ? <input id="svc-cat" autoFocus value={editing.category} onChange={e => setEditing({ ...editing, category: e.target.value })} style={inputStyle} placeholder="Nama kategori baru" />
+                  : <select id="svc-cat" value={editing.category} onChange={e => { if (e.target.value === "__new") { setNewCat(true); setEditing({ ...editing, category: "" }); } else setEditing({ ...editing, category: e.target.value }); }} style={inputStyle}>
+                      {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                      <option value="__new">+ Kategori lain…</option>
+                    </select>}
               </div>
               <div style={{ gridColumn: "1/-1" }}>
                 <label htmlFor="svc-desc" style={label}>Yang didapat klien</label>
-                <textarea id="svc-desc" value={editing.description} onChange={e => setEditing({ ...editing, description: e.target.value })} style={{ ...inputStyle, resize: "vertical", height: 90 }} placeholder={"10 foto edit\n1x revisi\nFile resolusi tinggi"} />
+                <textarea id="svc-desc" value={editing.description} onChange={e => setEditing({ ...editing, description: e.target.value })} style={{ ...inputStyle, resize: "vertical", height: 90 }} placeholder={kind.ph.packageItems} />
               </div>
               <div style={{ gridColumn: "1/-1" }}>
                 <label htmlFor="svc-excl" style={label}>Di luar scope (opsional)</label>
-                <textarea id="svc-excl" value={editing.excludes || ""} onChange={e => setEditing({ ...editing, excludes: e.target.value })} style={{ ...inputStyle, resize: "vertical", height: 72 }} placeholder={"Props & styling\nTransport luar kota"} />
+                <textarea id="svc-excl" value={editing.excludes || ""} onChange={e => setEditing({ ...editing, excludes: e.target.value })} style={{ ...inputStyle, resize: "vertical", height: 72 }} placeholder={kind.ph.packageExcludes} />
               </div>
             </div>
             {(err || !editing.name.trim()) && <div role="status" style={{ fontSize: 12, marginTop: 12, color: err ? "color-mix(in srgb, #ff4444 55%, var(--app-text))" : "var(--app-muted)" }}>{err || "Isi nama paketnya dulu."}</div>}

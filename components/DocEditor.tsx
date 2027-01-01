@@ -4,8 +4,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { setDoc } from "firebase/firestore";
 import {
   BankAccount, Brief, Business, Issuer, COMPONENT_KINDS, accountsOf, issuerOf, sameAccount, COMPONENT_UNITS, Component, CostLine, LineItem, MARGIN_TARGET, QuoteTemplate, Service, Term,
-  addDays, costOf, daysBetween, jobCostOf, marginOf, priceFloor, productionOf, rupiah, scheduleSum, subtotal, taxAmount, termAmounts, total,
+  addDays, costOf, daysBetween, jobCostOf, marginOf, priceFloor, productionOf, rupiah, scheduleSum, subtotal, taxAmount, termAmounts, total, useBusiness,
 } from "@/lib/billing";
+import { kindOf } from "@/lib/businessKind";
 import { mapsUrl, validGeo } from "@/lib/geo";
 import Icon from "@/components/Icon";
 import Sheet from "@/components/Sheet";
@@ -93,6 +94,8 @@ export default function DocEditor({ kind, initial, leads, services, components =
 }) {
   const space = useSpace();
   const canKeep = canEditCatalog(space);
+  // Examples in empty fields follow the Jenis bisnis.
+  const ph = kindOf(useBusiness(space), services.length > 0).ph;
   const wide = useWide();
   const [d, setD] = useState<DocDraft>(initial);
   const [busy, setBusy] = useState(false);
@@ -269,7 +272,7 @@ export default function DocEditor({ kind, initial, leads, services, components =
       </div>
       <input value={it.name} onChange={e => setItem(i, { name: e.target.value })} style={{ ...inputStyle, gridColumn: "1 / -1" }} placeholder="Nama jasa, mis. Event photography" aria-label="Nama item" />
       <textarea value={it.description || ""} onChange={e => setItem(i, { description: e.target.value })} aria-label="Rincian item"
-        placeholder={"Rincian, mis. 20 menu, 2 angle per menu, edit warna"} style={{ ...inputStyle, gridColumn: "1 / -1", height: 72, resize: "vertical" }} />
+        placeholder={ph.itemDetail} style={{ ...inputStyle, gridColumn: "1 / -1", height: 72, resize: "vertical" }} />
       <div style={{ gridColumn: "1 / -1", fontSize: 12, color: "var(--app-muted)", marginBottom: -4 }}>Qty × harga satuan</div>
       <input inputMode="numeric" value={it.qty || ""} onChange={e => setItem(i, { qty: num(e.target.value) })} style={{ ...inputStyle, textAlign: "center" }} aria-label="Qty" />
       <input inputMode="numeric" value={it.price ? it.price.toLocaleString("id-ID") : ""} onChange={e => setItem(i, { price: num(e.target.value) })} style={{ ...inputStyle, textAlign: "right" }} placeholder="Harga" aria-label="Harga" />
@@ -438,7 +441,7 @@ export default function DocEditor({ kind, initial, leads, services, components =
                     <button onClick={() => set({ production: prod.filter((_, n) => n !== i) })} aria-label={`Hapus biaya ${i + 1}`} style={{ ...removeStyle, marginLeft: "auto", padding: "4px 0 4px 12px", minHeight: 32 }}>Hapus</button>
                   </div>
                 )}
-                <input value={l.name} onChange={e => setCost(i, { name: e.target.value })} style={{ ...inputStyle, gridColumn: wide ? "auto" : "1 / -1" }} placeholder="mis. Asisten fotografer" aria-label={`Nama biaya ${i + 1}`} />
+                <input value={l.name} onChange={e => setCost(i, { name: e.target.value })} style={{ ...inputStyle, gridColumn: wide ? "auto" : "1 / -1" }} placeholder={ph.costLine} aria-label={`Nama biaya ${i + 1}`} />
                 <select value={l.kind} onChange={e => setCost(i, { kind: e.target.value })} style={{ ...inputStyle, gridColumn: wide ? "auto" : "1 / -1" }} aria-label={`Jenis biaya ${i + 1}`}>
                   {COMPONENT_KINDS.map(k => <option key={k} value={k}>{k}</option>)}
                 </select>
@@ -464,12 +467,12 @@ export default function DocEditor({ kind, initial, leads, services, components =
 
       <Section t="Deliverables" hint="Yang klien terima. Satu baris satu poin.">
         <textarea id="doc-deliverables" aria-label="Deliverables" value={d.deliverables || ""} onChange={e => set({ deliverables: e.target.value })}
-          placeholder={"Foto event hasil edit\n1 reel recap vertikal\nFoto produk & brand hasil edit"} style={{ ...inputStyle, resize: "vertical", height: 96 }} />
+          placeholder={ph.deliverables} style={{ ...inputStyle, resize: "vertical", height: 96 }} />
       </Section>
 
       <Section t="Di luar scope" hint="Opsional. Yang ga termasuk, biar ga jadi salah paham. Satu baris satu poin.">
         <textarea id="doc-exclusions" aria-label="Di luar scope" value={d.exclusions || ""} onChange={e => set({ exclusions: e.target.value })}
-          placeholder={"Biaya transport luar kota\nCetak foto\nRevisi di luar jatah"} style={{ ...inputStyle, resize: "vertical", height: 84 }} />
+          placeholder={ph.docExcludes} style={{ ...inputStyle, resize: "vertical", height: 84 }} />
       </Section>
 
       <Section t="Harga & pembayaran">
