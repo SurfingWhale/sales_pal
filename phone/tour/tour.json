@@ -2,27 +2,27 @@
  "phone": [
   {
    "label": "Landing",
-   "ms": 1546,
+   "ms": 1566,
    "error": "",
-   "screens": 12.2,
+   "screens": 12.3,
    "sideways": false,
    "longLists": [],
    "dialogs": []
   },
   {
    "label": "Landing alur",
-   "ms": 851,
+   "ms": 859,
    "error": "",
-   "screens": 12.2,
+   "screens": 12.3,
    "sideways": false,
    "longLists": [],
    "dialogs": []
   },
   {
    "label": "Landing layar aslinya",
-   "ms": 833,
+   "ms": 846,
    "error": "",
-   "screens": 12.2,
+   "screens": 12.3,
    "sideways": false,
    "longLists": [],
    "dialogs": []
@@ -41,7 +41,7 @@
   },
   {
    "label": "Beranda",
-   "ms": 9181,
+   "ms": 9209,
    "error": "",
    "screens": 2,
    "sideways": false,
@@ -50,7 +50,7 @@
   },
   {
    "label": "Hunting",
-   "ms": 9179,
+   "ms": 9201,
    "error": "",
    "screens": 1.8,
    "sideways": false,
@@ -59,7 +59,7 @@
   },
   {
    "label": "Jualan › Leads",
-   "ms": 9192,
+   "ms": 9210,
    "error": "",
    "screens": 1.4,
    "sideways": false,
@@ -68,15 +68,6 @@
   },
   {
    "label": "Jualan › Penawaran",
-   "ms": 9184,
-   "error": "",
-   "screens": 1.3,
-   "sideways": false,
-   "longLists": [],
-   "dialogs": []
-  },
-  {
-   "label": "Jualan › Invoice",
    "ms": 9187,
    "error": "",
    "screens": 1.3,
@@ -85,8 +76,17 @@
    "dialogs": []
   },
   {
+   "label": "Jualan › Invoice",
+   "ms": 9200,
+   "error": "",
+   "screens": 1.3,
+   "sideways": false,
+   "longLists": [],
+   "dialogs": []
+  },
+  {
    "label": "Jualan › Paket",
-   "ms": 9171,
+   "ms": 9192,
    "error": "",
    "screens": 1.2,
    "sideways": false,
@@ -95,7 +95,7 @@
   },
   {
    "label": "Tim & Report › Dashboard tim",
-   "ms": 9294,
+   "ms": 9270,
    "error": "",
    "screens": 3.4,
    "sideways": false,
@@ -104,7 +104,7 @@
   },
   {
    "label": "Tim & Report › Guild",
-   "ms": 9174,
+   "ms": 9179,
    "error": "",
    "screens": 1,
    "sideways": false,
@@ -113,7 +113,7 @@
   },
   {
    "label": "Tim & Report › Report Klien",
-   "ms": 9180,
+   "ms": 9175,
    "error": "",
    "screens": 2.1,
    "sideways": false,
@@ -122,7 +122,7 @@
   },
   {
    "label": "Tim & Report › Log aktivitas",
-   "ms": 9200,
+   "ms": 9212,
    "error": "",
    "screens": 1.7,
    "sideways": false,
@@ -131,7 +131,7 @@
   },
   {
    "label": "Tim & Report › Outreach",
-   "ms": 9184,
+   "ms": 9177,
    "error": "",
    "screens": 1,
    "sideways": false,
@@ -140,7 +140,7 @@
   },
   {
    "label": "Tim & Report › Rejection Log",
-   "ms": 9164,
+   "ms": 9166,
    "error": "",
    "screens": 1,
    "sideways": false,
@@ -149,7 +149,7 @@
   },
   {
    "label": "Belajar › Script Library",
-   "ms": 9207,
+   "ms": 9186,
    "error": "",
    "screens": 3.3,
    "sideways": false,
@@ -158,7 +158,7 @@
   },
   {
    "label": "Belajar › Analisis Chat",
-   "ms": 9171,
+   "ms": 9173,
    "error": "",
    "screens": 1.3,
    "sideways": false,
@@ -167,7 +167,7 @@
   },
   {
    "label": "Belajar › Simulator",
-   "ms": 9175,
+   "ms": 9166,
    "error": "",
    "screens": 1.8,
    "sideways": false,
@@ -176,7 +176,7 @@
   },
   {
    "label": "Belajar › AI Playbook",
-   "ms": 9198,
+   "ms": 9201,
    "error": "",
    "screens": 4.2,
    "sideways": false,
@@ -185,7 +185,7 @@
   },
   {
    "label": "Leads › a lead's page",
-   "ms": 9238,
+   "ms": 9245,
    "error": "",
    "screens": 1.4,
    "sideways": false,
@@ -196,7 +196,7 @@
   },
   {
    "label": "Leads › Tambah lead (Tempel)",
-   "ms": 9464,
+   "ms": 9481,
    "error": "",
    "screens": 1.4,
    "sideways": false,
@@ -207,7 +207,7 @@
   },
   {
    "label": "Leads › Tambah lead (Cari di Maps)",
-   "ms": 8862,
+   "ms": 8851,
    "error": "",
    "screens": 1.4,
    "sideways": false,
@@ -218,7 +218,7 @@
   },
   {
    "label": "Beranda › Perlu ditindak, semua",
-   "ms": 9553,
+   "ms": 9588,
    "error": "",
    "screens": 2,
    "sideways": false,
@@ -229,7 +229,7 @@
   },
   {
    "label": "Penawaran › a quote",
-   "ms": 9473,
+   "ms": 9507,
    "error": "",
    "screens": 1.3,
    "sideways": false,
@@ -238,7 +238,7 @@
   },
   {
    "label": "Invoice › an invoice",
-   "ms": 9189,
+   "ms": 9205,
    "error": "",
    "screens": 1.3,
    "sideways": false,
@@ -247,7 +247,7 @@
   },
   {
    "label": "Hunting › a prospect",
-   "ms": 9192,
+   "ms": 9203,
    "error": "",
    "screens": 1.8,
    "sideways": false,
@@ -258,18 +258,18 @@
   },
   {
    "label": "Profil & Pengaturan",
-   "ms": 9109,
+   "ms": 9125,
    "error": "",
    "screens": 1.8,
    "sideways": false,
    "longLists": [],
    "dialogs": [
-    "Profil & PengaturanF✎flow17987677711658277flow17987677711658"
+    "Profil & PengaturanF✎flow17987882834289566flow17987882834289"
    ]
   },
   {
    "label": "Insights (/insights)",
-   "ms": 9290,
+   "ms": 9332,
    "error": "",
    "screens": 1.9,
    "sideways": false,
@@ -278,7 +278,7 @@
   },
   {
    "label": "Akses AI (/izin-ai)",
-   "ms": 1463,
+   "ms": 1477,
    "error": "",
    "screens": 1,
    "sideways": false,
