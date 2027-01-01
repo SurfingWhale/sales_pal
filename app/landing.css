@@ -51,7 +51,8 @@
 
 /* ---------- nav: a plain bar on the blue ---------- */
 .lp-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px var(--m); color: var(--paper); }
-.lp-nav .wm { font-weight: 800; letter-spacing: .14em; font-size: 18px; text-decoration: none; }
+.lp-nav .wm { font-weight: 800; letter-spacing: .14em; font-size: 18px; text-decoration: none; gap: 10px; }
+.lp-nav .wm .paw { width: 26px; height: 26px; flex: none; background: currentColor; -webkit-mask: url(/logo-mark.png) center / contain no-repeat; mask: url(/logo-mark.png) center / contain no-repeat; }
 .lp-nav nav { display: flex; align-items: center; gap: 28px; font-size: var(--t-body); font-weight: 600; }
 .lp-nav nav a:not(.lp-btn) { text-decoration: none; }
 .lp-nav nav a:not(.lp-btn):hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -94,7 +95,7 @@
 
 @media (max-width: 860px) {
   .lp-hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .lp-room { position: relative; top: 0; height: 64svh; min-height: 460px; order: -1; }
+  .lp-room { position: relative; top: 0; height: 64svh; min-height: 460px; }
   .lp-card { margin-top: -24px; position: relative; margin-inline: 12px; }
   .lp-stripe { height: 40px; }
   .lp-hero h1 { font-size: clamp(36px, 10vw, 48px); }
@@ -248,3 +249,25 @@
 .lp-pics figcaption { background: var(--paper); padding: 2px 6px; top: 6px; left: 6px; }
 /* Text links are still thumb targets: 44px tall without looking bigger. */
 .lp-link, .lp-nav .wm, .lp-nav nav a, .lp-foot ul a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* "Satu hari jualan" as a picture: six steps, an arrow line between them. */
+.lp-flow { list-style: none; margin: 40px 0 0; padding: 0; display: grid; gap: 0; max-width: 420px; }
+.lp-flow li { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 0; }
+.lp-flow li + li::before { content: ""; position: absolute; left: 21px; top: -10px; height: 20px; border-left: 2px dashed color-mix(in srgb, var(--paper) 45%, transparent); }
+.lp-flow .ic { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--paper); color: var(--ground); }
+.lp-flow li:last-child .ic { background: #00a862; color: #fff; }
+.lp-flow b { display: block; font-size: 17px; }
+.lp-flow small { display: block; font-size: 14px; opacity: .8; margin-top: 2px; }
+
+/* Layar aslinya: three real phone screens in a row; on a phone they slide sideways. */
+.lp-screens { padding: clamp(72px, 10vw, 140px) var(--m); background: var(--paper); color: var(--ink); }
+.lp-screens h2 { font-size: var(--t-h1); }
+.lp-screens > p { margin-top: 16px; color: var(--ink-soft); }
+.lp-screens ul { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 40px); }
+.lp-screens li { display: flex; flex-direction: column; gap: 14px; }
+.lp-screens img { width: 100%; height: auto; border-radius: 28px; border: 8px solid #0b1b33; box-shadow: 0 24px 60px rgba(0,0,0,.18); background: #fff; }
+.lp-screens li span { font-weight: 600; max-width: 34ch; }
+@media (max-width: 860px) {
+  .lp-screens ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; overscroll-behavior-x: contain; }
+  .lp-screens li { scroll-snap-align: start; }
+}

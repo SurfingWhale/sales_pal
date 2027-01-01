@@ -174,7 +174,7 @@ export default function ActivityLog({ hunts, sessions, quotes, invoices, outreac
         </div>
       </section>
 
-      <div ref={listRef} style={{ scrollMarginTop: 120 }}>
+      <div ref={listRef} className="sp-scrollbox" style={{ scrollMarginTop: 120 }}>
         {day && (
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
             <span style={{ fontSize: "var(--fs-meta)", color: "var(--app-muted)" }}>Cuma hari</span>

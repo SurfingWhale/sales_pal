@@ -101,7 +101,7 @@ function Table({ title, rows }: { title: string; rows: Row[] }) {
   const th: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: "var(--app-muted)", textAlign: "right", padding: "6px 8px", whiteSpace: "nowrap" };
   const td: React.CSSProperties = { fontSize: 12, textAlign: "right", padding: "8px", borderTop: "1px solid var(--app-inner)", whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" };
   return (
-    <div style={{ marginTop: 12, overflowX: "auto" }}>
+    <div className="sp-scrollbox" role="region" aria-label={title} tabIndex={0} style={{ marginTop: 12, overflowX: "auto" }}>
       <table className="sp-rtable sp-rtable-flat" style={{ width: "100%", borderCollapse: "collapse" }}>
         <caption style={{ textAlign: "left", fontSize: 13, fontWeight: 700, padding: "0 0 4px" }}>{title}</caption>
         <thead>

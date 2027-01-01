@@ -79,6 +79,45 @@ export const flows = [
     async run(t) {
       const { page, project, base } = t;
       let email = "";
+      await t.step("landing page, tab icon and link preview are SalesPal's own", async () => {
+        await visit(t, "Landing", async () => { await page.goto(base + "/"); });
+        await visit(t, "Landing alur", async () => { await page.locator("#alur").scrollIntoViewIfNeeded(); });
+        await visit(t, "Landing layar aslinya", async () => {
+          await page.locator(".lp-screens").scrollIntoViewIfNeeded();
+          await page.locator(".lp-screens img").first().evaluate(img => img.complete || new Promise(r => { img.onload = r; img.onerror = r; }));
+        });
+        await page.evaluate(() => window.scrollTo(0, 0));
+        const head = await page.evaluate(() => ({
+          icons: [...document.querySelectorAll("link[rel~=icon], link[rel=apple-touch-icon]")].map(l => l.getAttribute("href")),
+          og: document.querySelector("meta[property='og:image']")?.getAttribute("content") || "",
+          title: document.title,
+        }));
+        if (!head.icons.includes("/favicon.ico")) throw new Error(`no /favicon.ico link: ${head.icons.join(", ")}`);
+        if (!/\/og\.png$/.test(head.og)) throw new Error(`og:image is "${head.og}"`);
+        if (!/SalesPal/.test(head.title)) throw new Error(`title is "${head.title}"`);
+        for (const [path, type] of [["/favicon.ico", /icon/], ["/apple-touch-icon.png", /png/], ["/icon-192.png", /png/], ["/icon-512.png", /png/], ["/icon-maskable-512.png", /png/], ["/og.png", /png/]]) {
+          const r = await page.request.get(base + path);
+          if (r.status() !== 200 || !type.test(r.headers()["content-type"] || "")) throw new Error(`${path}: ${r.status()} ${r.headers()["content-type"]}`);
+        }
+        const m = await (await page.request.get(base + "/manifest.json")).json();
+        if (!m.icons.some(i => i.purpose === "maskable")) throw new Error("manifest has no maskable icon");
+        seen.push({ label: "Landing head", ...head });
+        save();
+        // The icons themselves, for a look by eye.
+        await page.goto(base + "/og.png");
+        await t.audit("tour og-image");
+        // Same origin, plain page: an image document never finishes setContent,
+        // and a blank page can't load from localhost.
+        await page.goto(base + "/login");
+        await page.evaluate(() => {
+          document.body.innerHTML = `<div style="position:fixed;inset:0;z-index:99999;padding:24px;display:flex;gap:24px;align-items:center;background:#eee">
+            <img src="/favicon.ico" width="16" alt="favicon 16"><img src="/favicon.ico" width="32" alt="favicon 32"><img src="/icon-192.png" width="96" alt="ikon app">
+            <img src="/apple-touch-icon.png" width="90" style="border-radius:20px" alt="ikon iPhone"><img src="/icon-maskable-512.png" width="96" style="border-radius:50%" alt="ikon Android"></div>`;
+          return Promise.all([...document.images].map(i => i.complete || new Promise(r => { i.onload = r; i.onerror = r; })));
+        });
+        await page.waitForTimeout(500);
+        await t.audit("tour icons");
+      });
       await t.step("sign up", async () => { email = await signup(t); });
       await t.step("seed a production-size account (200 leads, 40 quotes, 50 invoices, 60 prospects)", async () => {
         const uid = await uidOf(project, email);
@@ -139,7 +178,7 @@ export const flows = [
         await visit(t, "Hunting › a prospect", async () => {
           await closeAll(page);
           await go(page, "Hunting");
-          await page.getByText("@contoh_002").first().click();
+          await page.getByRole("list", { name: "Daftar journey prospek" }).getByRole("button", { name: /^Journey / }).first().click();
         });
         await visit(t, "Profil & Pengaturan", async () => {
           await closeAll(page);

@@ -35,6 +35,8 @@ jobs:
       NEXT_PUBLIC_FIREBASE_APP_ID: "1:1:web:1"
       NEXT_TELEMETRY_DISABLED: "1"
       PRICELIST_KEY_VISUFAVOR: flow-pricelist-key-not-a-secret
+      # Same test value as native.yml, for the "leads via AgenticWhale" flow; not a secret.
+      AGENTICWHALE_INBOUND_SECRET: flow-agenticwhale-key-not-a-secret
       DESKTOP: ${{ matrix.desktop }}
       PROD: "1"
       SHOTS: "1"

@@ -304,7 +304,7 @@ export function Pipeline({ path, deals, extra, showOwner, owners, onEvent }: {
             : "Ga ada deal di filter ini."}
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="sp-scrollbox" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {shown.map(d => {
             const src = d.firstTouch?.channel || UNKNOWN;
             const nx = NEXT[d.stage];
@@ -528,7 +528,7 @@ function Content({ clientId, posts }: { clientId: string; posts: Post[] }) {
       {fileErr && <div role="alert" style={{ fontSize: 13, marginBottom: 12, color: "color-mix(in srgb, #ff4444 55%, var(--app-text))" }}>{fileErr}</div>}
 
       {m.platforms.length > 0 && (
-        <div style={{ ...card, padding: 0, overflowX: "auto", marginBottom: 14 }}>
+        <div className="sp-scrollbox" role="region" aria-label="Angka per platform" tabIndex={0} style={{ ...card, padding: 0, overflowX: "auto", marginBottom: 14 }}>
           <table className="sp-rtable" style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, minWidth: 460 }}>
             <thead>
               <tr style={{ background: "var(--app-inner)", textAlign: "left" }}>
@@ -556,7 +556,7 @@ function Content({ clientId, posts }: { clientId: string; posts: Post[] }) {
           Belum ada angka konten buat {monthName(month)}. Import file export dari Meta Business Suite / TikTok Studio, atau tambah per post. Kalau cuma punya total bulanan, tambah satu baris dengan format &quot;total&quot;.
         </div>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div className="sp-scrollbox" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {list.map(p => (
             <div key={p.id} style={{ ...card, padding: "10px 12px", display: "flex", gap: 10, alignItems: "center" }}>
               <div style={{ minWidth: 0, flex: 1 }}>
@@ -787,7 +787,7 @@ function Report({ client, deals, posts, reports }: { client: Client; deals: Deal
           </div>
 
           {m.platforms.length > 0 && (
-            <div style={{ ...card, padding: 0, overflowX: "auto" }}>
+            <div className="sp-scrollbox" role="region" aria-label="Angka per platform bulan ini" tabIndex={0} style={{ ...card, padding: 0, overflowX: "auto" }}>
               <table className="sp-rtable" style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5, minWidth: 480 }}>
                 <thead>
                   <tr style={{ background: "var(--app-inner)", textAlign: "left" }}>

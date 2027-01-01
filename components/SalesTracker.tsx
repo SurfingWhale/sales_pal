@@ -546,8 +546,11 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
   }
 
   // They answered: the strongest sign a lead is alive (PRD-008 §2, Respons).
+  // A reply also lifts a Cold lead to Warm, so the lead never reads
+  // "Dibales" and "Cold" at once (robot-touch finding 7, 26 Des).
   async function markReplied(id: string) {
-    await updateDoc(spaceDoc(space, "leads", id), { lastReplyAt: today(), lastContact: today() });
+    const cold = leads.find(x => x.id === id)?.status === "Cold";
+    await updateDoc(spaceDoc(space, "leads", id), { lastReplyAt: today(), lastContact: today(), ...(cold ? { status: "Warm" } : {}) });
   }
 
   function startQuote(lead: Lead) {
@@ -1026,7 +1029,7 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
             ) : (
               <div style={{ marginTop: 24, display: "flex", flexWrap: "wrap", gap: 24, alignItems: "flex-start" }}>
                 <section aria-label="Daftar lead" style={{ flex: "999 1 560px", minWidth: 0 }}>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 12 }}>
+                  <div className="sp-scrollbox" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 12, alignContent: "start", padding: 2 }}>
                     {shownLeads.map(lead => {
                       return (
                         <LeadCard key={lead.id} lead={lead} now={now} showOwner={showOwner} onOpen={start => openLead(lead, start)} />
@@ -1244,7 +1247,9 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
       {/* Global Quick Pitch floating button */}
       {/* Always mounted: it seeds the starter templates Hunting shows too. On
           Hunting the templates are on the page, and the button would sit on Kirim WA. */}
-      <QuickPitch hideButton={activeTab === "Hunting"} />
+      {/* Not on Beranda either: on a phone it sat on "Nilai pipeline" (robot-touch finding 8);
+          Beranda has its own Chat and Mulai hunting. */}
+      <QuickPitch hideButton={activeTab === "Hunting" || activeTab === "Dashboard"} />
       <ModalA11y />
     </div>
   );

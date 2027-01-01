@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import "./landing.css";
+import Icon, { type IconName } from "@/components/Icon";
 
 // The landing page (TasteSkill v2, "The page is the object"): a studio's
 // quote slip — what SalesPal hands a client on WhatsApp — is the page. The
@@ -14,6 +15,22 @@ const PACKAGES = [
   { id: "event", name: "Liputan event sehari", price: 6_000_000 },
 ];
 const rp = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
+
+// Calon klien → uang masuk, in six steps, for the "Satu hari" picture.
+const FLOW: [IconName, string, string][] = [
+  ["map", "Cari di Maps / Threads", "bisnis yang lagi butuh"],
+  ["users", "Jadi lead", "nomor, kebutuhan, tanggal"],
+  ["chat", "Sapa lewat WhatsApp", "script sesuai tahap"],
+  ["doc", "Penawaran", "dari paket kamu"],
+  ["receipt", "Invoice + DP", "PDF, kirim WA"],
+  ["clipboard", "Report", "uang masuk kecatat"],
+];
+
+const SCREENS: [string, string][] = [
+  ["/landing/beranda.webp", "Beranda: yang perlu ditindak hari ini, peta lead, nilai pipeline"],
+  ["/landing/lead.webp", "Halaman lead: pesan berikutnya udah dipilihin sesuai tahap"],
+  ["/landing/penawaran.webp", "Penawaran: satu tombol utama, sisanya rapi di bawah"],
+];
 
 // The app, drawn as itself (data-ui): what each moment of the day looks like.
 function HuntingUI() {
@@ -123,7 +140,9 @@ export default function LandingPage() {
   return (
     <div className="lp">
       <header className="lp-nav">
-        <Link href="/" className="wm">SALESPAL</Link>
+        <Link href="/" className="wm">
+          <span className="paw" aria-hidden="true" />SALESPAL
+        </Link>
         <nav aria-label="Utama">
           <a href="#alur" className="hide-s">Alurnya</a>
           <a href="#isi" className="hide-s">Isinya</a>
@@ -202,6 +221,12 @@ export default function LandingPage() {
           <div className="lp-day-text">
             <h2 id="lp-day-h" data-rise="">Satu hari jualan.</h2>
             <p data-rise="" style={{ ["--i" as string]: 1 }}>Begini satu hari di SalesPal, dari notifikasi pagi sampai uang masuk dan kecatat di report.</p>
+            {/* The same day as a picture: where a client comes from and where the money lands. */}
+            <ol className="lp-flow" aria-label="Alur dari calon klien sampai lunas" data-rise="" style={{ ["--i" as string]: 2 }}>
+              {FLOW.map(([icon, word, sub]) => (
+                <li key={word}><span className="ic" aria-hidden="true"><Icon name={icon} size={22} /></span><span><b>{word}</b><small>{sub}</small></span></li>
+              ))}
+            </ol>
           </div>
           <div className="lp-slip tnum" data-rise="" style={{ ["--i" as string]: 2 }}>
             <h3>Pagi</h3>
@@ -218,6 +243,22 @@ export default function LandingPage() {
             <div className="r"><span>Catat DP, kirim lewat WhatsApp</span><span>1 tap</span></div>
             <div className="end"><span>Invoice lunas, report bulanan jadi sendiri</span><span>1 hari</span></div>
           </div>
+        </section>
+
+        {/* 2b. The real screens, so the story above has faces (owner, 26 Des:
+            a story with no picture leaves the reader guessing). Fake data from the robot tour. */}
+        <section className="lp-screens" aria-labelledby="lp-screens-h">
+          <h2 id="lp-screens-h" data-rise="">Layar aslinya.</h2>
+          <p data-rise="" style={{ ["--i" as string]: 1 }}>Diambil dari app-nya langsung, pakai data contoh.</p>
+          <ul aria-label="Foto layar app" tabIndex={0}>
+            {SCREENS.map(([src, cap]) => (
+              <li key={src}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt={cap} width={390} height={844} loading="lazy" />
+                <span>{cap}</span>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* 3. What's inside: stacking sheets */}

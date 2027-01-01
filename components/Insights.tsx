@@ -5,14 +5,20 @@ import Link from "next/link";
 import { onSnapshot } from "firebase/firestore";
 import { spaceQuery, useSpace } from "@/lib/space";
 import { ink } from "@/components/ui";
+import { StandId, StandLead, standId, withStand } from "@/lib/leadStand";
 
-interface Lead { id: string; source?: string; status?: string; value?: number; lastReplyAt?: string; }
+interface Lead { id: string; name?: string; source?: string; status?: string; value?: number; lastReplyAt?: string; lastContact?: string; contactedAt?: string; }
+interface Quote { leadId?: string; leadName?: string; number?: string; status?: string; }
 // A WhatsApp to a lead, confirmed sent; `script` says which message it was (Cari di Maps, a lead's page).
 interface Out { id: string; leadId?: string; date?: string; script?: string; }
-interface Hunt { id: string; templateTitle?: string; status?: string; }
+interface Hunt { id: string; templateTitle?: string; status?: string; leadId?: string; }
 
-const FUNNEL = ["Cold", "Warm", "Hot", "Closed"] as const;
-const STATUS_COLOR: Record<string, string> = { Cold: "#64748b", Warm: "#ff9900", Hot: "#ff4444", Closed: "#00a862" };
+// The same stages a lead shows everywhere else in the app (lib/leadStand),
+// not the old Cold/Warm/Hot temperature (robot-touch finding 6).
+const FUNNEL: [StandId, string, string][] = [
+  ["belum", "Belum dikontak", "#64748b"], ["dikontak", "Dikontak", "#b45309"], ["dibales", "Dibales", "#15803d"],
+  ["penawaran", "Penawaran terkirim", "#005eb0"], ["deal", "Deal", "#00a862"],
+];
 // A hunt counts as "responded" if the DM got any answer (even a no).
 const RESPONDED = new Set(["Dibales", "Tertarik", "Ditolak"]);
 // Rp 355 jt, Rp 1,6 M: written the way the rest of the app writes money.
@@ -27,6 +33,7 @@ export default function Insights() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [hunts, setHunts] = useState<Hunt[]>([]);
   const [outs, setOuts] = useState<Out[]>([]);
+  const [quotes, setQuotes] = useState<Quote[]>([]);
   const [ready, setReady] = useState(false);
   // A refused read used to leave "Memuat data..." up for good. Now it says so
   // and offers one tap to try again.
@@ -46,7 +53,10 @@ export default function Insights() {
     const u3 = onSnapshot(spaceQuery(space, "outreach"), (s) => {
       setOuts(s.docs.map(d => ({ id: d.id, ...d.data() } as Out)));
     }, () => setOuts([]));
-    return () => { u1(); u2(); u3(); };
+    const u4 = onSnapshot(spaceQuery(space, "quotes"), (s) => {
+      setQuotes(s.docs.map(d => d.data() as Quote));
+    }, () => setQuotes([]));
+    return () => { u1(); u2(); u3(); u4(); };
   }, [spaceKey, reloadKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const m = useMemo(() => {
@@ -56,10 +66,17 @@ export default function Insights() {
     const closed = leads.filter(l => l.status === "Closed");
     const closedValue = closed.reduce((a, l) => a + val(l), 0);
 
-    const funnel = FUNNEL.map(st => {
-      const rows = leads.filter(l => l.status === st);
-      return { status: st, count: rows.length, value: rows.reduce((a, l) => a + val(l), 0) };
+    const stood = withStand(leads.map(l => ({ name: "", status: "Cold", source: "", contact: "", phone: "", lastContact: "", ...l }) as StandLead & Lead), {
+      outreach: outs.map(o => ({ leadId: o.leadId, leadName: "" })),
+      hunts: hunts.map(h => ({ leadId: h.leadId })),
+      quotes: quotes.filter(q => q.leadId || q.leadName).map(q => ({ leadId: q.leadId || "", leadName: q.leadName || "", number: q.number || "", status: q.status || "" })),
+      invoices: [],
     });
+    const funnel = FUNNEL.map(([id, label, color]) => {
+      const rows = stood.filter(l => standId(l) === id);
+      return { status: id, label, color, count: rows.length, value: rows.reduce((a, l) => a + val(l), 0) };
+    });
+    const gugur = stood.filter(l => standId(l) === "gugur").length;
 
     // Source ROI — where leads (and money) come from.
     const bySource: Record<string, { count: number; closed: number; value: number; closedValue: number }> = {};
@@ -109,10 +126,10 @@ export default function Insights() {
     return {
       total, pipeline, scripts, closedValue, closedCount: closed.length,
       conv: pct(closed.length, total),
-      funnel, sources, pitches,
+      funnel, gugur, sources, pitches,
       huntsSent: hunts.length,
     };
-  }, [leads, hunts, outs]);
+  }, [leads, hunts, outs, quotes]);
 
   const card: React.CSSProperties = { background: "var(--app-card)", border: "1px solid var(--app-border)", borderRadius: 14, padding: 20 };
   const maxFunnel = Math.max(1, ...m.funnel.map(f => f.count));
@@ -169,14 +186,15 @@ export default function Insights() {
               {m.funnel.map(f => (
                 <div key={f.status} style={{ marginBottom: 12 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6, fontSize: 12 }}>
-                    <span style={{ color: ink(STATUS_COLOR[f.status]), fontWeight: 700 }}>{f.status}</span>
+                    <span style={{ color: ink(f.color), fontWeight: 700 }}>{f.label}</span>
                     <span style={{ color: "var(--app-muted)" }}>{f.count} lead · {rp(f.value)}</span>
                   </div>
                   <div style={{ background: "var(--app-inner)", borderRadius: 4, height: 8 }}>
-                    <div style={{ width: `${pct(f.count, maxFunnel)}%`, height: "100%", background: STATUS_COLOR[f.status], borderRadius: 4, transition: "width 0.5s" }} />
+                    <div style={{ width: `${pct(f.count, maxFunnel)}%`, height: "100%", background: f.color, borderRadius: 4, transition: "width 0.5s" }} />
                   </div>
                 </div>
               ))}
+              {m.gugur > 0 && <div style={{ fontSize: 12, color: "var(--app-muted)" }}>{m.gugur} lead gugur, gak dihitung di atas.</div>}
             </div>
 
             {/* Source ROI */}
