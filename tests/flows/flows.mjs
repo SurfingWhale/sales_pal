@@ -173,6 +173,25 @@ export async function signup(t) {
   return email;
 }
 
+// Before Jenis bisnis every new account started with a food photographer's
+// first DMs. Flows about fitting a script to a post or a chat still start from
+// those, so they put them back over the neutral starters a new account gets.
+async function foodStarters(t, email) {
+  const { page, project } = t;
+  await go(page, "Jualan", "Leads");
+  await page.getByRole("button", { name: /Quick Pitch/ }).click();
+  const qp = page.locator(".modal-overlay").last();
+  await qp.getByText(/Aku buka jasa yang bisa bantu/).waitFor();
+  await qp.getByRole("button", { name: "Tutup" }).click();
+  const uid = await uidOf(project, email);
+  await seedDocs(project, [
+    [`users/${uid}/pitchTemplates/starter_jasa-lain_intro`, { stage: "intro", title: "Cold DM — Tawarin Jasa", body: "Halo {nama}! Aku fotografer makanan freelance 📸 Foto menu yang aesthetic bisa naikin order online. Boleh aku kirim portfolio + paket harga?" }],
+    [`users/${uid}/pitchTemplates/starter_jasa-lain_followup`, { stage: "followup", title: "Follow-up", body: "Hai {nama}, mau follow up penawaran foto menu kemarin. Minggu ini ada slot promo kalau tertarik 😊" }],
+  ]);
+  await page.reload();
+  await page.waitForURL("**/dashboard");
+}
+
 export async function go(page, place, tab) {
   await page.locator(".sp-nav-btn", { hasText: place }).click();
   if (tab) await page.locator(".sp-sub-btn", { hasText: new RegExp(`^${tab}$`) }).click();
@@ -1527,6 +1546,7 @@ export const flows = [
       await t.step("a new account: no kind picked yet, no studio logos, neutral first DMs", async () => {
         const email = await signup(t);
         uid = await uidOf(project, email);
+        await go(page, "Jualan", "Leads");
         await page.getByRole("button", { name: /Quick Pitch/ }).click();
         await pitch().getByText(/^Halo kak! Aku buka jasa yang bisa bantu kebutuhan kamu/).waitFor();
         if (await pitch().getByText(/foto menu|fotografer/).count()) throw new Error("a new account's first DM talks photography");
@@ -1547,6 +1567,7 @@ export const flows = [
         await page.getByText("Konten sosmed 12 post", { exact: true }).waitFor();
         await page.getByText(/^Harga belum diisi/).first().waitFor();
         await t.audit("Paket: contoh Desain");
+        await go(page, "Jualan", "Leads");
         await page.getByRole("button", { name: /Quick Pitch/ }).click();
         await pitch().getByText(/Aku desainer grafis/).waitFor();
         // The neutral starters, untouched, gave way; nothing else went.
@@ -1554,6 +1575,7 @@ export const flows = [
         await pitch().getByRole("button", { name: "Tutup" }).click();
       });
       await t.step("a package: Desain's categories, and one of your own", async () => {
+        await go(page, "Jualan", "Paket");
         await page.getByRole("button", { name: "+ Paket" }).click();
         const opts = await page.locator("#svc-cat option").allTextContents();
         if (!opts.includes("Branding") || opts.includes("F&B")) throw new Error(`categories: ${opts.join(", ")}`);
@@ -2652,7 +2674,7 @@ export const flows = [
       // The list's view, picked from its title as in Notion.
       const pick = async (f) => { await pane(page, "Journey"); await page.getByLabel("Tampilan").selectOption(f); };
       let email = "";
-      await t.step("sign up and open Hunting", async () => { await mockUnfurl(page); email = await signup(t); await go(page, "Hunting"); await pane(page, "Journey"); await page.getByLabel("Tampilan").waitFor(); });
+      await t.step("sign up and open Hunting", async () => { await mockUnfurl(page); email = await signup(t); await foodStarters(t, email); await go(page, "Hunting"); await pane(page, "Journey"); await page.getByLabel("Tampilan").waitFor(); });
       await t.step("a post shared from Threads opens as a prospect with its words", async () => {
         // /share redirects to /dashboard, which then rewrites its own URL; waitForURL
         // reads that rewrite as an aborted navigation, so wait on the page instead.
@@ -3370,7 +3392,7 @@ export const flows = [
     name: "analisis chat: stage, script match and an adjusted reply, kept and deleted",
     async run(t) {
       const { page } = t;
-      await t.step("sign up and open Analisis Chat", async () => { await signup(t); await go(page, "Belajar", "Analisis Chat"); await page.locator("#ca-text").waitFor(); });
+      await t.step("sign up and open Analisis Chat", async () => { await foodStarters(t, await signup(t)); await go(page, "Belajar", "Analisis Chat"); await page.locator("#ca-text").waitFor(); });
       await t.step("two names and no seller: it asks who you are instead of guessing", async () => {
         await page.locator("#ca-text").fill("Raka: Halo kak, aku fotografer makanan. Boleh aku kirim portfolio?\nDita: Kami sudah punya fotografer langganan kak");
         await page.getByRole("button", { name: "Analisis", exact: true }).click();
