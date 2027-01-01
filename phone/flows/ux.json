@@ -6,7 +6,7 @@
    "name": "cari bisnis: maps results to leads, template to import",
    "failed": false,
    "taps": 17,
-   "p75": 15,
+   "p75": 16,
    "max": 16,
    "audits": [
     {
@@ -93,8 +93,8 @@
    "name": "navigation reaches every place and tab",
    "failed": false,
    "taps": 101,
-   "p75": 15,
-   "max": 19,
+   "p75": 16,
+   "max": 18,
    "audits": [
     {
      "label": "sign up",
@@ -183,7 +183,7 @@
    "failed": false,
    "taps": 59,
    "p75": 15,
-   "max": 24,
+   "max": 18,
    "audits": [
     {
      "label": "sign up",
@@ -240,7 +240,7 @@
    "failed": false,
    "taps": 21,
    "p75": 15,
-   "max": 24,
+   "max": 21,
    "audits": [
     {
      "label": "sign up, add two leads",
@@ -276,8 +276,8 @@
    "name": "script management: brand and use, default, archive, and marking a lead as contacted",
    "failed": false,
    "taps": 50,
-   "p75": 15,
-   "max": 21,
+   "p75": 16,
+   "max": 34,
    "audits": [
     {
      "label": "Script Management",
@@ -325,8 +325,8 @@
    "name": "lead data: edit status and value, a chat counts as contact, gugur to the rejection log",
    "failed": false,
    "taps": 50,
-   "p75": 15,
-   "max": 31,
+   "p75": 16,
+   "max": 23,
    "audits": [
     {
      "label": "sign up and add a Cold lead",
@@ -370,8 +370,8 @@
    "name": "whatsapp: a chat shared from Android becomes a new lead's profile",
    "failed": false,
    "taps": 4,
-   "p75": 15,
-   "max": 15,
+   "p75": 18,
+   "max": 18,
    "audits": [
     {
      "label": "sign up",
@@ -391,8 +391,8 @@
    "name": "lokasi lead: from an address, then fine-tuned on the map",
    "failed": false,
    "taps": 15,
-   "p75": 17,
-   "max": 19,
+   "p75": 16,
+   "max": 18,
    "audits": [
     {
      "label": "sign up and add a lead",
@@ -424,8 +424,8 @@
    "name": "tempel lead: a paste fills the form, a duplicate is offered",
    "failed": false,
    "taps": 21,
-   "p75": 15,
-   "max": 16,
+   "p75": 16,
+   "max": 22,
    "audits": [
     {
      "label": "sign up",
@@ -454,7 +454,7 @@
    "failed": false,
    "taps": 34,
    "p75": 16,
-   "max": 42,
+   "max": 23,
    "audits": [
     {
      "label": "sign up with 185 leads",
@@ -515,7 +515,7 @@
    "failed": false,
    "taps": 17,
    "p75": 16,
-   "max": 26,
+   "max": 21,
    "audits": [
     {
      "label": "sign up, with leads imported before 29 Okt and one offer out",
@@ -555,8 +555,8 @@
    "name": "sehari kerja: an owner's day, measured",
    "failed": false,
    "taps": 93,
-   "p75": 16,
-   "max": 32,
+   "p75": 17,
+   "max": 33,
    "audits": [
     {
      "label": "sign up with an account like the owner's: 130 Maps leads, 12 who replied, scripts, a package",
@@ -572,8 +572,8 @@
    "name": "rekap jujur: old rows count, Follow-up beruntun asks, Outreach in the log, Performa first",
    "failed": false,
    "taps": 18,
-   "p75": 16,
-   "max": 33,
+   "p75": 17,
+   "max": 27,
    "audits": [
     {
      "label": "rows from before Fase 5 still count: a DM logged on Copy, a chat since marked Dibalas",
@@ -609,8 +609,8 @@
    "name": "sell: package → quote → accepted → invoice → DP",
    "failed": false,
    "taps": 130,
-   "p75": 15,
-   "max": 33,
+   "p75": 16,
+   "max": 27,
    "audits": [
     {
      "label": "sign up",
@@ -739,7 +739,7 @@
    "failed": false,
    "taps": 51,
    "p75": 16,
-   "max": 41,
+   "max": 32,
    "audits": [
     {
      "label": "sign up",
@@ -856,8 +856,8 @@
    "name": "akun besar: every place with production-size data",
    "failed": false,
    "taps": 57,
-   "p75": 30,
-   "max": 112,
+   "p75": 22,
+   "max": 64,
    "audits": [
     {
      "label": "sign up",
@@ -981,8 +981,8 @@
    "name": "dialogs: × visible, last button reachable, back closes (small phone)",
    "failed": false,
    "taps": 78,
-   "p75": 15,
-   "max": 19,
+   "p75": 16,
+   "max": 32,
    "audits": [
     {
      "label": "sign up",
@@ -1134,8 +1134,8 @@
    "name": "hunting: paste a link, log DMs, statuses, lead, goal",
    "failed": false,
    "taps": 53,
-   "p75": 15,
-   "max": 21,
+   "p75": 16,
+   "max": 18,
    "audits": [
     {
      "label": "sign up and open Hunting: Kirim is a table with a search box",
@@ -1219,8 +1219,8 @@
    "name": "journey: shared post, intro, answer, data to ETB, DNC, session bar",
    "failed": false,
    "taps": 114,
-   "p75": 15,
-   "max": 31,
+   "p75": 16,
+   "max": 22,
    "audits": [
     {
      "label": "sign up and open Hunting",
@@ -1358,7 +1358,7 @@
    "failed": false,
    "taps": 19,
    "p75": 16,
-   "max": 20,
+   "max": 19,
    "audits": [
     {
      "label": "sign up: Beranda opens on Jualan",
@@ -1395,7 +1395,7 @@
    "failed": false,
    "taps": 37,
    "p75": 15,
-   "max": 15,
+   "max": 16,
    "audits": [
     {
      "label": "a lead and a client with a chat in Pribadi, then a new guild",
@@ -1423,8 +1423,8 @@
    "name": "website leads: member, then claim, become one lead",
    "failed": false,
    "taps": 5,
-   "p75": 16,
-   "max": 17,
+   "p75": 15,
+   "max": 16,
    "audits": [
     {
      "label": "a member signs up on the site",
@@ -1457,7 +1457,7 @@
    "failed": false,
    "taps": 6,
    "p75": 16,
-   "max": 16,
+   "max": 18,
    "audits": [
     {
      "label": "a lead signed by someone else is refused",
@@ -1489,8 +1489,8 @@
    "name": "access: invite-only, and who may spend the Google key",
    "failed": false,
    "taps": 21,
-   "p75": 15,
-   "max": 18,
+   "p75": 16,
+   "max": 17,
    "audits": [
     {
      "label": "someone who signs up on their own finds it closed",
@@ -1527,7 +1527,7 @@
    "failed": false,
    "taps": 11,
    "p75": 15,
-   "max": 34,
+   "max": 30,
    "audits": [
     {
      "label": "sign up",
@@ -1551,7 +1551,7 @@
    "name": "analisis chat: stage, script match and an adjusted reply, kept and deleted",
    "failed": false,
    "taps": 11,
-   "p75": 15,
+   "p75": 16,
    "max": 18,
    "audits": [
     {
@@ -1584,8 +1584,8 @@
    "name": "script library and quick pitch",
    "failed": false,
    "taps": 13,
-   "p75": 15,
-   "max": 19,
+   "p75": 16,
+   "max": 18,
    "audits": [
     {
      "label": "sign up",
@@ -1617,8 +1617,8 @@
    "name": "guild: found, invite, join by link, sell, team report with target",
    "failed": false,
    "taps": 52,
-   "p75": 15,
-   "max": 27,
+   "p75": 16,
+   "max": 22,
    "audits": [
     {
      "label": "leader signs up and founds a guild",
@@ -1698,8 +1698,8 @@
    "name": "server: API needs sign-in, a new account starts empty",
    "failed": false,
    "taps": 4,
-   "p75": 15,
-   "max": 15,
+   "p75": 16,
+   "max": 16,
    "audits": [
     {
      "label": "scan and Threads refuse a caller who isn't signed in",
@@ -1720,7 +1720,7 @@
    "failed": false,
    "taps": 48,
    "p75": 15,
-   "max": 20,
+   "max": 23,
    "audits": [
     {
      "label": "sign up",
@@ -1776,8 +1776,8 @@
    "name": "script pesan: lifecycle, rows, actions in a sheet, filter, keyboard, three screen sizes",
    "failed": false,
    "taps": 18,
-   "p75": 15,
-   "max": 23,
+   "p75": 16,
+   "max": 21,
    "audits": [
     {
      "label": "Script pesan 390×844",
@@ -1801,8 +1801,8 @@
    "name": "navigasi balik: closing lands where you came from",
    "failed": false,
    "taps": 26,
-   "p75": 33,
-   "max": 75,
+   "p75": 24,
+   "max": 48,
    "audits": [
     {
      "label": "a production-size account",
@@ -1839,7 +1839,7 @@
    "failed": false,
    "taps": 16,
    "p75": 16,
-   "max": 19,
+   "max": 17,
    "audits": [
     {
      "label": "a script to send",
@@ -1867,8 +1867,8 @@
    "name": "akses AI: connect a connector read-only, use it, revoke it",
    "failed": false,
    "taps": 4,
-   "p75": 15,
-   "max": 15,
+   "p75": 16,
+   "max": 16,
    "audits": [
     {
      "label": "Akses AI",
@@ -1901,7 +1901,7 @@
    "failed": false,
    "taps": 13,
    "p75": 15,
-   "max": 31,
+   "max": 16,
    "audits": [
     {
      "label": "sign up and seed: a lead who answered today, one sent with a script, a follow-up coming",
