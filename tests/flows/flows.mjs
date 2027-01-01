@@ -1604,7 +1604,10 @@ export const flows = [
         await seedDocs(project, [[`users/${uid}/settings/business`, { name: "Studio Lama", phone: "", email: "", bank: "", accountNo: "", accountName: "", footer: "", tagline: "Fotografi acara", logo: "", address: "" }]]);
         await page.reload();
         await page.waitForURL("**/dashboard");
-        await openProfile();
+        // Open the editor once the kop has loaded, as a person would see it.
+        await page.getByRole("button", { name: "Profil dan pengaturan" }).click();
+        await page.getByRole("dialog", { name: "Profil & Pengaturan" }).getByText(/Studio Lama/).waitFor();
+        await page.getByRole("button", { name: /^Profil bisnis/ }).click();
         await kinds().getByRole("radio", { name: /^Foto & video/, checked: true }).waitFor();
         if (await page.getByRole("status").filter({ hasText: "ditambahin waktu disimpan" }).count()) throw new Error("an old workspace is offered a pack it didn't ask for");
         if ((await page.locator("#biz-name").inputValue()) !== "Studio Lama") throw new Error("the kop changed");
