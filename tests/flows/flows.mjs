@@ -1522,7 +1522,8 @@ export const flows = [
         ]);
         // Lini bisnis: the studio's own business joins the one for food.
         await page.getByRole("button", { name: "Profil dan pengaturan" }).click();
-        await page.getByRole("button", { name: /^Profil bisnis/ }).click();
+        // The seed went in behind the app's back: open the form once the app has it.
+        await page.getByRole("button", { name: /^Profil bisnis.*BeUntamed/ }).click();
         const biz = page.getByRole("dialog", { name: "Profil bisnis" });
         await biz.getByLabel("Nama lini 1").waitFor();
         await biz.getByRole("button", { name: "+ Tambah lini bisnis" }).click();
