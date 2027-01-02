@@ -29,6 +29,8 @@ export interface ChatLead {
   category: string | null;           // their type of business, read from the lead (lib/scriptPick categoryOf)
   need?: string; pain?: string;
   kindText?: string;                 // that type in their own words ("Kedai Kopi"), for lib/playbook
+  notes?: string;                    // what they wrote (a pasted WhatsApp chat), when nothing else says their type
+  source?: string;                   // "WhatsApp": they wrote first, so the reply thanks them (lib/playbook openers)
 }
 
 // Where a lead is, as a stage of the conversation.
@@ -48,15 +50,18 @@ const BRAND_KEY = "sp-script-brand";
 const savedBrand = () => { try { return localStorage.getItem(BRAND_KEY) || ""; } catch { return ""; } };
 
 type Me = Pick<Business, "name" | "brands">;
-const typeOf = (l: ChatLead) => ({ name: l.name, category: l.kindText || l.category || "" });
+const typeOf = (l: ChatLead) => ({ name: l.name, category: l.kindText || l.category || "", notes: [l.need, l.notes].filter(Boolean).join("\n") });
+// The name to sign with: the business under the studio that sells to them
+// ("Untmd Sports" for a yoga studio), so the name and the link match.
+const signFor = (lead: { name: string; category: string; notes?: string }, business: Business) => brandFor(lead, business.brands, business.name)?.name || business.name;
 
 // The opener for a lead nobody has written to, for Antrean kirim.
 export function openerFor(lead: { name: string; category: string; pain?: string }, business: Business, scripts: PitchTemplate[]): string {
   if (kindOf(business).id !== "foto-video") return "";
-  return openers(lead, { business: business.name, portfolio: portfolioFor(lead, business, scripts.filter(t => !t.archived)), sample: sampleFor(lead, business.brands, business.name) }).find(j => j.stage === "intro")?.body || "";
+  return openers(lead, { business: signFor(lead, business), portfolio: portfolioFor(lead, business, scripts.filter(t => !t.archived)), sample: sampleFor(lead, business.brands, business.name) }).find(j => j.stage === "intro")?.body || "";
 }
 
-const portfolioFor = (lead: { name: string; category: string }, me: Me, scripts: PitchTemplate[]) =>
+const portfolioFor = (lead: { name: string; category: string; notes?: string }, me: Me, scripts: PitchTemplate[]) =>
   linkFor(lead, { brands: me.brands, studio: me.name, bodies: scripts.map(t => t.body) });
 
 function useScripts(lead: ChatLead, stage: Stage, brand: string) {
@@ -68,8 +73,8 @@ function useScripts(lead: ChatLead, stage: Stage, brand: string) {
   // a script you tagged for that type still come first.
   // The studio signs it; the link is the site that shows that kind of work.
   const jurus = kindOf(business).id !== "foto-video" ? [] : openers(
-    { ...typeOf(lead), pain: lead.pain },
-    { business: business.name, portfolio: portfolioFor(typeOf(lead), business, usable), sample: sampleFor(typeOf(lead), business.brands, business.name) },
+    { ...typeOf(lead), pain: lead.pain, source: lead.source, contact: lead.contact },
+    { business: signFor(typeOf(lead), business), portfolio: portfolioFor(typeOf(lead), business, usable), sample: sampleFor(typeOf(lead), business.brands, business.name) },
   ).filter(j => j.stage === stage).map(({ why, ...t }) => ({ t: t as PitchTemplate, score: 8, why, out: false }));
   const mine = brandFor(typeOf(lead), business.brands, business.name);
   const other = (t: PitchTemplate) => forOtherBrand(`${t.title} ${t.body}`, mine, business.brands);

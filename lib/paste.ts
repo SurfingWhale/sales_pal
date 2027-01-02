@@ -5,8 +5,9 @@
 // Pure; shared by the browser and tests.
 
 import { PlaceText, isShortMapsLink, readPlace } from "@/lib/geo";
+import { readWaText } from "@/lib/waText";
 
-export type PasteKind = "threads" | "instagram" | "maps" | "site" | "text";
+export type PasteKind = "threads" | "instagram" | "maps" | "site" | "whatsapp" | "text";
 
 export interface PasteRead {
   kind: PasteKind;
@@ -17,11 +18,14 @@ export interface PasteRead {
   email: string;
   handle: string;    // @name on Threads or Instagram, or written in the text
   place: PlaceText;
+  // A WhatsApp chat (lib/waText): who wrote, and what they asked for.
+  from: string;
+  said: string;
 }
 
 // The lead's source for each kind (lib/leadEdit SOURCES); text keeps the form's.
-export const PASTE_SOURCE: Partial<Record<PasteKind, string>> = { threads: "Threads", instagram: "DM IG", maps: "GMaps", site: "Lainnya" };
-export const PASTE_LABEL: Record<PasteKind, string> = { threads: "Threads", instagram: "Instagram", maps: "Maps", site: "website", text: "teks" };
+export const PASTE_SOURCE: Partial<Record<PasteKind, string>> = { threads: "Threads", instagram: "DM IG", maps: "GMaps", site: "Lainnya", whatsapp: "WhatsApp" };
+export const PASTE_LABEL: Record<PasteKind, string> = { threads: "Threads", instagram: "Instagram", maps: "Maps", site: "website", whatsapp: "chat WhatsApp", text: "teks" };
 
 const LINK = /(?:https?:\/\/|www\.)[^\s<>"']+/gi;
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/gi;
@@ -52,7 +56,7 @@ export function localPhone(raw: string): string {
 }
 
 export function readPaste(text: string): PasteRead {
-  const out: PasteRead = { kind: "text", url: "", name: "", address: "", phone: "", email: "", handle: "", place: readPlace(text) };
+  const out: PasteRead = { kind: "text", url: "", name: "", address: "", phone: "", email: "", handle: "", place: readPlace(text), from: "", said: "" };
   // A bare domain on its own ("kopisenja.id") is a website; inside a sentence it's too easily something else.
   const bare = text.trim().match(/^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:\/\S*)?$/i)?.[0];
   const links = (text.match(LINK) || (bare ? [bare] : [])).map(trimLink);
@@ -81,6 +85,14 @@ export function readPaste(text: string): PasteRead {
   if (out.place.point && !found.maps) found.maps = "";      // bare coordinates
   const kind = (["threads", "instagram", "maps", "site"] as const).find(k => k in found);
   if (kind) { out.kind = kind; out.url = found[kind] || ""; }
+  // A chat copied out of WhatsApp, or a wa.me link, is a WhatsApp lead (owner,
+  // 2 Jan: an order that comes in on WA Business). A link in their message
+  // (their Instagram, their site) is still read, but the source is the chat.
+  const wa = readWaText(text);
+  if (wa || (!kind && out.phone)) {
+    if (wa) { out.kind = "whatsapp"; out.from = wa.from; out.said = wa.said; out.name = wa.org; }
+    else if (links.some(l => /^(https?:\/\/)?(wa\.me|api\.whatsapp\.com|wa\.link)\//i.test(l))) out.kind = "whatsapp";
+  }
 
   out.email ||= (rest.match(EMAIL) || [])[0]?.toLowerCase() || "";
   rest = rest.replace(EMAIL, "\n");
@@ -106,7 +118,7 @@ export function readPaste(text: string): PasteRead {
 
 export const nothingIn = (r: PasteRead) => r.kind === "text" && !r.phone && !r.email && !r.handle;
 
-export interface LeadText { name: string; contact: string; source: string; email: string; phone: string; notes: string }
+export interface LeadText { name: string; contact: string; source: string; email: string; phone: string; notes: string; category?: string; status?: string }
 
 /** What a paste adds to the form: empty fields only; notes get a line; the source follows the link. */
 export function fillEmpty<T extends LeadText>(prev: T, patch: Partial<LeadText>): T {
@@ -115,6 +127,11 @@ export function fillEmpty<T extends LeadText>(prev: T, patch: Partial<LeadText>)
     if (patch[k] && !prev[k].trim()) next[k] = patch[k] as string;
   }
   if (patch.source) next.source = patch.source;
+  // The type of business their words point to (a chat: "foto kelas yoga"); the
+  // form starts at its default, so this is a guess that replaces the default.
+  if (patch.category) next.category = patch.category;
+  // They wrote to you first: warm already, and the reply is "gali kebutuhan".
+  if (patch.status) next.status = patch.status;
   if (patch.notes && !prev.notes.includes(patch.notes)) next.notes = prev.notes.trim() ? `${prev.notes.trim()}\n${patch.notes}` : patch.notes;
   return next;
 }

@@ -1089,11 +1089,11 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
         {(activeTab === "Penawaran" || activeTab === "Invoice") && <OccupancyCalendar quotes={quotes} invoices={invoices} />}
         {activeTab === "Penawaran" && (
           <Quotes quotes={quotes} invoices={invoices} services={services} components={components} templates={quoteTemplates} business={business}
-            leads={leads.map(l => ({ id: l.id, name: l.name, contact: l.contact, phone: l.phone }))}
+            leads={leads.map(l => ({ id: l.id, name: l.name, contact: l.contact, phone: l.phone, category: l.category, notes: l.notes }))}
             startFor={quoteFor} onStarted={clearQuoteFor} onInvoiceCreated={gotoInvoices} openId={openDoc} onOpened={() => setOpenDoc(null)} />
         )}
         {activeTab === "Invoice" && <Invoices invoices={invoices} business={business} services={services} components={components}
-          leads={leads.map(l => ({ id: l.id, name: l.name, contact: l.contact, phone: l.phone }))} openId={openDoc} onOpened={() => setOpenDoc(null)} />}
+          leads={leads.map(l => ({ id: l.id, name: l.name, contact: l.contact, phone: l.phone, category: l.category, notes: l.notes }))} openId={openDoc} onOpened={() => setOpenDoc(null)} />}
         {activeTab === "Paket" && <Services services={services} components={components} templates={quoteTemplates} history={priceHistory} business={business} />}
 
         {activeTab === "Dashboard tim" && <TeamDashboard hunts={hunts} quotes={quotes} invoices={invoices} outreach={outreach} rejections={rejections}

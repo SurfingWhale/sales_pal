@@ -9,6 +9,11 @@ on:
   push:
     branches: ["claude/robot-touch**"]
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Only flows whose name contains this (empty: the tour and every flow)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -59,10 +64,13 @@ jobs:
       - run: npm install -g firebase-tools@14
       - run: npx playwright install --with-deps chromium
       - name: Tour of every screen
+        if: ${{ !inputs.only }}
         run: FLOWS=tour node tests/flows/run.mjs || true
-      - run: mkdir -p look && cp -r tests/flows/out look/tour
+      - run: mkdir -p look/tour && (cp -r tests/flows/out/. look/tour/ || true)
       - name: Every flow, pictured
-        run: node tests/flows/run.mjs || true
+        env:
+          ONLY: ${{ inputs.only }}
+        run: node tests/flows/run.mjs "$ONLY" || true
       - run: cp -r tests/flows/out look/flows
       # Pictures go to an orphan branch too, so a session without access to the
       # artifact store can read them through git. Fake data only (emulators).

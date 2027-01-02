@@ -7,6 +7,8 @@ import {
   addDays, costOf, daysBetween, jobCostOf, marginOf, priceFloor, productionOf, rupiah, scheduleSum, subtotal, taxAmount, termAmounts, total, useBusiness,
 } from "@/lib/billing";
 import { kindOf } from "@/lib/businessKind";
+import { brandFor } from "@/lib/playbook.mjs";
+import { siteOfBrand } from "@/lib/sites";
 import { mapsUrl, validGeo } from "@/lib/geo";
 import Icon from "@/components/Icon";
 import Sheet from "@/components/Sheet";
@@ -22,7 +24,7 @@ import ConfirmSheet from "@/components/ConfirmSheet";
 // On a wide screen it is a full page (PRD-017 §5): the form on the left, the
 // money and the way to save always in view on the right, items as a table.
 
-export interface LeadRef { id: string; name: string; contact: string; phone: string }
+export interface LeadRef { id: string; name: string; contact: string; phone: string; category?: string; notes?: string }
 
 export interface DocDraft extends Brief {
   id: string;
@@ -95,9 +97,17 @@ export default function DocEditor({ kind, initial, leads, services, components =
   const space = useSpace();
   const canKeep = canEditCatalog(space);
   // Examples in empty fields follow the Jenis bisnis.
-  const ph = kindOf(useBusiness(space), services.length > 0).ph;
+  const live = useBusiness(space);
+  const ph = kindOf(live, services.length > 0).ph;
   const wide = useWide();
   const [d, setD] = useState<DocDraft>(initial);
+  // The packages of the business under the studio that sells to this lead come
+  // first (owner, 2 Jan: a yoga studio's order on WA must get a yoga package).
+  const forLead = leads.find(l => l.id === d.leadId);
+  const brand = forLead ? brandFor({ name: forLead.name, category: forLead.category || "", notes: forLead.notes || "" }, live.brands || [], live.name) : null;
+  const site = siteOfBrand(brand);
+  const theirs = site ? services.filter(s => s.sites?.[site]?.shown) : [];
+  const rest = site ? services.filter(s => !s.sites?.[site]?.shown) : services;
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [tried, setTried] = useState(false);
@@ -391,8 +401,14 @@ export default function DocEditor({ kind, initial, leads, services, components =
           {services.length > 0 && (
             <select value="" onChange={e => addService(e.target.value)} style={{ ...inputStyle, flex: "1 1 180px", width: "auto" }} aria-label="Tambah dari paket">
               <option value="">+ dari paket…</option>
-              {services.map(s => <option key={s.id} value={s.id}>{s.name} · {rupiah(s.price)}</option>)}
+              {theirs.length > 0 ? <>
+                <optgroup label={`Buat ${brand!.name}`}>{theirs.map(s => <option key={s.id} value={s.id}>{s.name} · {rupiah(s.price)}</option>)}</optgroup>
+                {rest.length > 0 && <optgroup label="Paket lain">{rest.map(s => <option key={s.id} value={s.id}>{s.name} · {rupiah(s.price)}</option>)}</optgroup>}
+              </> : services.map(s => <option key={s.id} value={s.id}>{s.name} · {rupiah(s.price)}</option>)}
             </select>
+          )}
+          {brand && site && services.length > 0 && !theirs.length && (
+            <p role="note" style={{ flexBasis: "100%", margin: 0, fontSize: 13, color: "var(--app-muted)" }}>Belum ada paket yang tampil di situs {brand.name}. Tambah di Paket, biar penawaran buat {forLead!.name} pas.</p>
           )}
           {components.length > 0 && (
             <select value="" onChange={e => addComponent(e.target.value)} style={{ ...inputStyle, flex: "1 1 180px", width: "auto" }} aria-label="Tambah dari komponen">

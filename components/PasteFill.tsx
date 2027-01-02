@@ -7,6 +7,7 @@ import type { LeadGeo } from "@/lib/geo";
 import { DupFields, dupIndex } from "@/lib/leadDupes";
 import { LeadText, PASTE_LABEL, PASTE_SOURCE, PasteKind, localPhone, nothingIn, readPaste } from "@/lib/paste";
 import { unfurl } from "@/lib/prospectStore";
+import { categoryOf } from "@/lib/scriptPick";
 
 const pill = (primary: boolean): React.CSSProperties => ({
   display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 44, padding: "0 16px", borderRadius: 999,
@@ -47,10 +48,15 @@ export default function PasteFill({ place, onFill, onPlace }: {
       setErr("Ga ada yang kebaca. Tempel link Google Maps, Threads, Instagram, website, atau teks yang ada no HP / email.");
       return;
     }
-    const f: Found = { name: !!r.name, contact: !!r.handle, phone: !!r.phone, email: !!r.email, place: !!(r.place.point || r.address) };
+    const f: Found = { name: !!r.name, contact: !!(r.handle || r.from), phone: !!r.phone, email: !!r.email, place: !!(r.place.point || r.address) };
+    // A chat keeps what they asked for, in their words, and guesses their type
+    // of business from it, so the right script and site come up for them.
+    const said = r.said.length > 600 ? `${r.said.slice(0, 600)}…` : r.said;
     onFill({
-      name: r.name, contact: r.handle, phone: r.phone, email: r.email, source: PASTE_SOURCE[r.kind],
-      notes: r.url ? `Dari tempelan ${PASTE_LABEL[r.kind]}: ${r.url}` : undefined,
+      name: r.name, contact: r.handle || r.from, phone: r.phone, email: r.email, source: PASTE_SOURCE[r.kind],
+      notes: said ? `Chat WhatsApp: “${said}”` : r.url ? `Dari tempelan ${PASTE_LABEL[r.kind]}: ${r.url}` : undefined,
+      category: r.kind === "whatsapp" ? categoryOf(r.said) || undefined : undefined,
+      status: r.said ? "Warm" : undefined,
     });
     if (r.place.point) onPlace({ geo: { ...r.place.point, by: "link" }, address: r.address || place.address });
     else if (r.address) onPlace({ ...place, address: r.address });
@@ -121,7 +127,7 @@ export default function PasteFill({ place, onFill, onPlace }: {
     <div style={{ display: "grid", gap: 8, marginBottom: 16, padding: 12, borderRadius: 14, background: "var(--app-inner)" }}>
       <label htmlFor="nl-paste" style={{ fontSize: 13, fontWeight: 600, color: "var(--app-sub)" }}>Tempel link atau teks, kolomnya keisi sendiri</label>
       <textarea id="nl-paste" ref={input} rows={2} value={text} onChange={e => setText(e.target.value)} onPaste={onPaste}
-        placeholder="Link Google Maps, Threads, Instagram, website, atau teks yang ada no HP / email" aria-describedby="nl-paste-found" style={{ ...field, minHeight: 64 }} />
+        placeholder="Chat WhatsApp, link Google Maps, Threads, Instagram, website, atau teks yang ada no HP / email" aria-describedby="nl-paste-found" style={{ ...field, minHeight: 64 }} />
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         <button type="button" onClick={pasteClipboard} disabled={!!busy} style={{ ...pill(false), flex: "1 1 180px" }}><Icon name="clipboard" size={16} />Tempel dari clipboard</button>
         {text.trim() && text !== read && <button type="button" onClick={() => readText(text)} disabled={!!busy} style={{ ...pill(true), flex: "1 1 120px" }}>Baca</button>}

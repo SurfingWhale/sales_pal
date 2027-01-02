@@ -14,6 +14,18 @@ export const SITES = [
 export type SiteId = (typeof SITES)[number]["id"];
 export const isSiteId = (v: unknown): v is SiteId => SITES.some(x => x.id === v);
 
+// The site of one of your businesses (Profil bisnis → Lini bisnis): by name
+// ("Untmd Sports" is UNTMD Sports), else by its link (untmd-sports.vercel.app).
+// So a quote for a yoga studio offers the packages that site shows first.
+const key = (s?: string) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+export function siteOfBrand(brand?: { name?: string; link?: string } | null): SiteId | null {
+  if (!brand) return null;
+  let host = "";
+  try { host = new URL(brand.link || "").hostname.toLowerCase(); } catch { /* no link */ }
+  const hit = SITES.find(x => key(x.name) === key(brand.name)) || (host ? SITES.find(x => host.includes(x.id)) : undefined);
+  return hit ? hit.id : null;
+}
+
 // A package's price on one site, shown as "mulai dari". Linked: always the
 // SalesPal price. Unlinked: its own number.
 export interface SitePrice {

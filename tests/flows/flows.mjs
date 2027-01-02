@@ -2062,6 +2062,159 @@ export const flows = [
     },
   },
   {
+    // Owner, 2 Jan: "kalo ada orderan wa bisnis, profile bisnis dll … pembantu
+    // gw setup dari sisi product leadsnya". An order that comes in on WhatsApp,
+    // in a guild with three businesses under one studio (Profil bisnis → Lini
+    // bisnis), from the chat to the last payment.
+    name: "orderan WA: a pasted chat to lead, the right business's reply and package, quote, invoice, lunas",
+    async run(t) {
+      const { page, project } = t;
+      const g = `g_flowwa${Date.now()}`;
+      const paste = (text) => modal(page).locator("#nl-paste").evaluate((el, value) => {
+        const data = new DataTransfer();
+        data.setData("text/plain", value);
+        el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+      }, text);
+      const picker = () => page.getByRole("dialog", { name: /^Pesan ke / });
+      await t.step("a guild with two businesses: a sports site and a food site, each with its own package", async () => {
+        const email = await signup(t);
+        const uid = await uidOf(project, email);
+        const now = Date.now();
+        const site = (id, from) => ({ [id]: { shown: true, linked: true, from } });
+        await seedDocs(project, [
+          [`guilds/${g}`, { name: "Studio Tiga Lini", leaderUid: uid, titles: {}, createdAt: now }],
+          [`guilds/${g}/members/${uid}`, { uid, name: "Pemilik", email, role: "leader", joinedAt: now }],
+          [`users/${uid}/guilds/${g}`, { name: "Studio Tiga Lini", joinedAt: now }],
+          [`guilds/${g}/settings/business`, {
+            name: "Studio Tiga Lini", tagline: "Foto & video", phone: "08123456789", email: "", address: "Jl. Contoh No. 1",
+            bank: "BCA", accountNo: "1234567", accountName: "Pemilik Studio", accounts: [{ bank: "BCA", accountNo: "1234567", accountName: "Pemilik Studio" }],
+            footer: "DP 50% mengunci jadwal.\nFile dikirim maksimal 7 hari setelah sesi.", logo: "",
+            docs: { dpPercent: 50, dpWhen: "saat booking", finalWhen: "H-1 sesi", revisions: "1x revisi minor", validDays: 14, dueDays: 7 },
+            brands: [
+              { name: "Untmd Sports", sells: "foto olahraga & kelas", markets: ["kelas", "lapangan"], link: "https://untmd-sports.example.test", area: "Bintaro" },
+              { name: "Visufavor", sells: "foto makanan & produk", markets: ["menu", "produk"], link: "https://visufavor.example.test", area: "Bintaro" },
+            ],
+          }],
+          [`guilds/${g}/services/svc_kelas`, { name: "Kelas Yoga Flow", category: "Foto", price: 800000, unit: "per sesi", description: "Liputan 1 kelas\n30 foto edit", sites: site("untmd-sports", 800000) }],
+          [`guilds/${g}/services/svc_menu`, { name: "Foto Menu Flow", category: "Foto", price: 1500000, unit: "per project", description: "15 foto menu", sites: site("visufavor", 1500000) }],
+        ]);
+        await page.reload();
+        await page.waitForURL("**/dashboard");
+        await page.locator("#space-pick").selectOption({ label: "🛡️ Studio Tiga Lini" });
+        await go(page, "Jualan", "Leads");
+      });
+      await t.step("the WhatsApp chat pasted into Tambah lead fills who, what they want, source WhatsApp, Warm", async () => {
+        await page.getByRole("button", { name: /tambah lead/i }).click();
+        await paste("[14.02, 2/1/2027] Sinta: Halo kak, tau dari Instagram. Aku dari Lentera Yoga Bintaro, mau tanya foto kelas yoga buat promo kelas baru\n[14.03, 2/1/2027] Sinta: kira2 minggu depan bisa?");
+        await modal(page).getByRole("status").filter({ hasText: "Dari chat WhatsApp" }).waitFor();
+        const want = { "#nl-name": "Lentera Yoga Bintaro", "#nl-contact": "Sinta", "#nl-source": "WhatsApp", "#nl-status": "Warm", "#nl-category": "Health" };
+        for (const [sel, v] of Object.entries(want)) {
+          const got = await modal(page).locator(sel).inputValue();
+          if (got !== v) throw new Error(`${sel} is "${got}", not "${v}"`);
+        }
+        if (!(await modal(page).locator("#nl-notes").inputValue()).includes("foto kelas yoga")) throw new Error("what they asked for is not kept in the notes");
+        await t.audit("Tambah lead dari chat WhatsApp");
+        await modal(page).locator("#nl-phone").fill("081234500001");
+        await modal(page).getByRole("button", { name: "Simpan lead" }).click();
+        await page.locator(".modal-overlay").waitFor({ state: "detached", timeout: 10000 });
+        await expectText(page, "Lentera Yoga Bintaro");
+      });
+      await t.step("the reply thanks them as Untmd Sports, asks what's needed, links the sports site, no price", async () => {
+        await openLeadRow(page, "Lentera Yoga Bintaro");
+        await page.getByRole("button", { name: "Tulis pesan" }).first().click();
+        await picker().waitFor();
+        await page.waitForFunction(() => (document.querySelector("#cp-text")?.value || "").includes("untmd-sports.example.test"), null, { timeout: 8000 })
+          .catch(async () => { throw new Error(`the reply: ${(await page.locator("#cp-text").inputValue()).slice(0, 240)}`); });
+        const text = await page.locator("#cp-text").inputValue();
+        for (const want of ["Sinta", "makasih udah chat Untmd Sports", "foto kelas"]) if (!text.includes(want)) throw new Error(`the reply is missing "${want}": ${text.slice(0, 240)}`);
+        if (/visufavor|Rp\s?\d/i.test(text)) throw new Error(`the reply names the food site or a price: ${text.slice(0, 240)}`);
+        await t.audit("Bales chat masuk");
+        await picker().getByRole("button", { name: "Tutup" }).click();
+        await picker().waitFor({ state: "detached" });
+        await closeAll(page);
+      });
+      await t.step("a food order on the same number of taps gets Visufavor instead", async () => {
+        await go(page, "Jualan", "Leads");
+        await page.getByRole("button", { name: /tambah lead/i }).click();
+        await paste("[15.10, 2/1/2027] Dimas: Halo kak, aku dari Kopi Senja, mau foto menu baru buat GoFood");
+        await modal(page).getByRole("status").filter({ hasText: "Dari chat WhatsApp" }).waitFor();
+        if (await modal(page).locator("#nl-category").inputValue() !== "F&B") throw new Error("a food chat is not F&B");
+        await modal(page).getByRole("button", { name: "Simpan lead" }).click();
+        await page.locator(".modal-overlay").waitFor({ state: "detached", timeout: 10000 });
+        await openLeadRow(page, "Kopi Senja");
+        await page.getByRole("button", { name: "Tulis pesan" }).first().click();
+        await page.waitForFunction(() => (document.querySelector("#cp-text")?.value || "").includes("visufavor.example.test"), null, { timeout: 8000 })
+          .catch(async () => { throw new Error(`the reply: ${(await page.locator("#cp-text").inputValue()).slice(0, 240)}`); });
+        await picker().getByRole("button", { name: "Tutup" }).click();
+        await closeAll(page);
+      });
+      await t.step("the quote offers the sports site's package first, then the rest", async () => {
+        await go(page, "Jualan", "Penawaran");
+        await page.getByRole("button", { name: "+ Penawaran" }).click();
+        const lead = modal(page).locator("#doc-lead");
+        await lead.selectOption(await lead.locator("option", { hasText: "Lentera Yoga Bintaro" }).getAttribute("value"));
+        const pkg = modal(page).getByRole("combobox", { name: "Tambah dari paket" });
+        const groups = await pkg.locator("optgroup").evaluateAll(gs => gs.map(g => `${g.label}: ${[...g.children].map(o => o.textContent).join(", ")}`));
+        if (groups.length !== 2 || !/^Buat Untmd Sports: Kelas Yoga Flow/.test(groups[0]) || !/^Paket lain: Foto Menu Flow/.test(groups[1])) throw new Error(`packages: ${groups.join(" | ")}`);
+        await t.audit("Penawaran: paket buat lini bisnisnya");
+        await pkg.selectOption("svc_kelas");
+        await modal(page).getByRole("button", { name: "Simpan", exact: true }).click();
+        await expectText(page, "Rp 800.000");
+      });
+      await t.step("sent through your WhatsApp as a PDF, then they say yes", async () => {
+        const downloads = [];
+        const grab = d => downloads.push(d);
+        page.on("download", grab);
+        await page.getByRole("button", { name: "Kirim penawaran" }).click();
+        const sheet = page.getByRole("dialog", { name: "Kirim penawaran" });
+        await sheet.getByRole("button", { name: "Bagikan PDF" }).click();
+        await sheet.getByText(/Penawaran Q-\S+ tercatat terkirim/).waitFor();
+        await sheet.getByRole("button", { name: "Selesai" }).click();
+        await sheet.waitFor({ state: "detached" });
+        page.off("download", grab);
+        if (!downloads.length) throw new Error("no quote PDF");
+        await page.getByRole("button", { name: "✓ Disetujui" }).click();
+        await page.getByRole("button", { name: "Buat invoice DP 50% →" }).waitFor();
+      });
+      await t.step("the DP invoice carries the guild's kop, account and terms", async () => {
+        await page.getByRole("button", { name: "Buat invoice DP 50% →" }).click();
+        await go(page, "Jualan", "Invoice");
+        await expectText(page, "DP 50%");
+        await page.getByRole("button", { name: "PDF", exact: true }).first().click();
+        const paper = page.locator(".print-root");
+        for (const want of ["Studio Tiga Lini", "SYARAT & KETENTUAN", "DP 50% mengunci jadwal.", "1234567", "Rp 400.000"]) await paper.getByText(want, { exact: false }).first().waitFor({ timeout: 8000 })
+          .catch(() => { throw new Error(`the invoice PDF is missing "${want}"`); });
+        await t.audit("Invoice DP: kop, rekening, syarat");
+        await modal(page).getByRole("button", { name: "Tutup", exact: true }).click();
+        await paper.waitFor({ state: "detached" });
+      });
+      await t.step("the DP comes in: lunas", async () => {
+        await page.getByRole("button", { name: "+ Catat pembayaran" }).first().click();
+        await modal(page).locator("#pay-amount").fill("400000");
+        await modal(page).getByRole("button", { name: "Simpan", exact: true }).click();
+        await page.locator("#pay-amount").waitFor({ state: "detached" });
+        await page.getByText("Lunas").first().waitFor();
+      });
+      await t.step("the final payment: raised from the quote, paid, and the quote shows all of it in", async () => {
+        await go(page, "Jualan", "Penawaran");
+        await page.getByRole("button", { name: "Buat invoice Pelunasan 50% →" }).click();
+        await go(page, "Jualan", "Invoice");
+        const card = page.locator("div").filter({ has: page.getByText(/Pelunasan 50%/) }).filter({ has: page.getByRole("button", { name: "+ Catat pembayaran" }) }).last();
+        await card.getByRole("button", { name: "+ Catat pembayaran" }).click();
+        await modal(page).locator("#pay-amount").fill("400000");
+        await modal(page).getByRole("button", { name: "Simpan", exact: true }).click();
+        await page.locator("#pay-amount").waitFor({ state: "detached" });
+        await go(page, "Jualan", "Penawaran");
+        await page.getByRole("group", { name: "Uang penawaran ini" }).getByText("Rp 800.000").first().waitFor();
+        await t.audit("Penawaran lunas");
+      });
+      await t.step("the lead reads as a deal", async () => {
+        await go(page, "Jualan", "Leads");
+        await page.locator(".lead-row", { hasText: "Lentera Yoga Bintaro" }).getByText("Deal", { exact: true }).first().waitFor();
+      });
+    },
+  },
+  {
     // PRD-017 phase 1: what a price is built from, and what is left of it.
     name: "komponen: cost, margin, and a manual item saved to the catalog",
     async run(t) {

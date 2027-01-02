@@ -74,7 +74,7 @@ jobs:
         env:
           PYTHONPATH: api
       # Akses AI (docs/AKSES-AI.md): OAuth + every tool against an in-memory Firestore.
-      - run: node --test tests/mcp/mcp.test.mjs tests/playbook.test.mjs
+      - run: node --test tests/mcp/mcp.test.mjs tests/playbook.test.mjs tests/watext.test.mjs
       # Leads routed by AgenticWhale (docs/LEAD-INTAKE.md): signature + shape.
       - run: node --test tests/intake/intake.test.mjs
       - run: npm ci

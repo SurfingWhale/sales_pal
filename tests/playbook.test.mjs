@@ -16,6 +16,22 @@ test("the angle comes from the category, then the name", () => {
   assert.equal(id("", "Spanduk Jaya"), undefined);   // "spa" is not in "spanduk"
 });
 
+test("an order under a person's name finds its type in what they wrote", () => {
+  const brands = [
+    { name: "Contoh Food", markets: ["menu"], link: "https://food.test" },
+    { name: "Contoh Sport", markets: ["kelas", "lapangan"], link: "https://sport.test" },
+    { name: "Studio Contoh", markets: ["acara"], link: "https://studio.test" },
+  ];
+  const chat = { name: "Sinta", category: "Health", notes: "Chat WhatsApp: “mau tanya foto kelas yoga”" };
+  assert.equal(angleOf(chat).id, "kelas");
+  assert.match(angleOf(chat).why, /chatnya/);
+  assert.equal(brandFor(chat, brands, "Studio Contoh").name, "Contoh Sport");
+  // The form's default category (F&B) loses to a clear word in the chat.
+  assert.equal(brandFor({ ...chat, category: "F&B", notes: "foto latihan padel" }, brands).name, "Contoh Sport");
+  // A clear category still comes first.
+  assert.equal(angleOf({ category: "Kedai Kopi", name: "", notes: "acara yoga" }).id, "menu");
+});
+
 test("the opening gets to know them: one question, a link, no offer, price or complaint", () => {
   const lead = { name: "Kopi Contoh", category: "Kedai Kopi", pain: "Belum punya website; Keluhan soal foto/tampilan beda" };
   const [intro, again] = openers(lead, { business: "Studio Contoh", portfolio: "https://contoh.test" });

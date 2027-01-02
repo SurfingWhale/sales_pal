@@ -297,7 +297,7 @@ function chatLead(l: DetailLead): ChatLead {
     lastReplyAt: l.lastReplyAt, contactedAt: l.contactedAt,
     // What WhatsApp says they are beats the list's category (often left at its default).
     category: categoryOf(l.profile?.wa?.category) || categoryOf(l.category),
-    need: l.profile?.need, pain: l.profile?.pain, kindText: l.profile?.wa?.category || l.category,
+    need: l.profile?.need, pain: l.profile?.pain, kindText: l.profile?.wa?.category || l.category, notes: l.notes, source: l.source,
   };
 }
 
