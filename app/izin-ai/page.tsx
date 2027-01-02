@@ -83,10 +83,10 @@ function Consent({ user, request }: { user: User; request: Record<string, string
       <p style={{ ...muted, margin: "0 0 18px" }}>Isi lead, prospek, script, penawaran, invoice, dan paket kamu dikirim ke {label} waktu kamu nanya. Rekening & logo gak bisa diubah AI, dan AI gak ngirim apa pun ke klien.</p>
       <label style={{ display: "flex", gap: 12, alignItems: "center", minHeight: 44, marginBottom: 14, fontSize: 15, cursor: "pointer" }}>
         <input type="checkbox" checked={guild} onChange={e => setGuild(e.target.checked)} disabled={busy} style={{ width: 22, height: 22, flexShrink: 0 }} />
-        <span>Ikutin guild<span style={{ ...muted, display: "block" }}>Cuma dibaca, sesuai peran kamu di tiap guild.</span></span>
+        <span>Ikutin guild<span style={{ ...muted, display: "block" }}>Dibaca sesuai peran kamu. Yang bisa ditulis cuma pesan di Antrean kirim buat lead kamu sendiri, kalau kamu pilih Boleh lihat & atur.</span></span>
       </label>
       <button type="button" onClick={() => answer("atur")} disabled={busy} style={big}>Boleh lihat & atur</button>
-      <p style={{ ...muted, margin: "-4px 0 12px" }}>Tambah & ubah lead, paket, draft penawaran & invoice, catat pembayaran. Semua bisa diurungkan.</p>
+      <p style={{ ...muted, margin: "-4px 0 12px" }}>Tambah & ubah lead, paket, draft penawaran & invoice, catat pembayaran, siapin pesan WhatsApp. Semua bisa diurungkan.</p>
       <button type="button" onClick={() => answer("lihat")} disabled={busy} style={{ ...big, background: "transparent", color: "var(--brand-text)", border: "1px solid var(--brand-text)" }}>Cuma boleh lihat</button>
       <button type="button" onClick={() => answer(null)} disabled={busy} style={{ ...big, ...btnMuted, width: "100%", minHeight: 48, fontSize: 15 }}>Batal</button>
       <div role="alert" style={{ fontSize: 13, color: "var(--hot)" }}>{error}</div>
@@ -125,7 +125,7 @@ function Manage() {
           <div role="listitem" key={g.id} style={row}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 15, fontWeight: 600 }}>{g.label}</div>
-              <div style={muted}>{g.scope === "atur" ? "Lihat & atur" : "Cuma lihat"}{g.guild ? " · guild dibaca" : ""} · terakhir dipakai {when(g.usedAt)}</div>
+              <div style={muted}>{g.scope === "atur" ? "Lihat & atur" : "Cuma lihat"}{g.guild ? (g.scope === "atur" ? " · guild dibaca, pesan disiapin" : " · guild dibaca") : ""} · terakhir dipakai {when(g.usedAt)}</div>
             </div>
             <button type="button" onClick={() => act(g.id, { action: "revoke", id: g.id }, "Izinnya dicabut.")} disabled={busy === g.id} aria-label={`Cabut izin ${g.label}`} style={small}>Cabut</button>
           </div>

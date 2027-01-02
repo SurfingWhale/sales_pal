@@ -357,7 +357,7 @@ test("a member reads only their own rows; a viewer and a non-member read nothing
   for (const n of ["cari_lead", "lihat_paket", "lihat_script"]) assert.ok((await tool(env, t.access_token, n, { ruang: "g_tim" })).error, n);
 });
 
-test("nothing writes to a guild", async () => {
+test("nothing but a prepared message writes to a guild", async () => {
   const env = setup(); seed(env.db); seedGuild(env.db, "leader");
   const t = await connect(env, "atur", true);
   const before = JSON.stringify([...env.db.store].filter(([k]) => k.startsWith("guilds/")));
@@ -365,4 +365,38 @@ test("nothing writes to a guild", async () => {
   assert.ok((await tool(env, t.access_token, "ubah_lead", { lead: [{ id: "mine", status: "Hot" }], alasan: "x" })).error);
   assert.ok((await tool(env, t.access_token, "tambah_lead", { ruang: "g_tim", lead: [{ nama: "X" }], alasan: "x" })).error);
   assert.equal(JSON.stringify([...env.db.store].filter(([k]) => k.startsWith("guilds/"))), before);
+});
+
+test("siapkan_pesan: only the message, only on your own guild leads, and it can be undone", async () => {
+  const env = setup(); seed(env.db); seedGuild(env.db, "leader");
+  const get = id => env.db.store.get(`guilds/g_tim/leads/${id}`);
+  env.db.store.set("guilds/g_tim/leads/mine", { ...get("mine"), phone: "081200000001" });
+  env.db.store.set("guilds/g_tim/leads/theirs", { ...get("theirs"), phone: "081200000002" });
+  const before = structuredClone(get("mine"));
+  const t = await connect(env, "atur", true);
+  const put = (id, isi, extra = {}) => tool(env, t.access_token, "siapkan_pesan", { ruang: "g_tim", pesan: [{ id, isi }], alasan: "x", ...extra });
+  assert.ok((await put("theirs", "Halo")).error);
+  assert.ok((await put("mine", "x".repeat(1501))).error);
+  assert.ok((await tool(env, t.access_token, "siapkan_pesan", { ruang: "g_tim", pesan: [{ id: "mine", isi: "Halo", status: "Hot" }], alasan: "x" })).error);
+  assert.equal((await put("mine", "Halo", { coba: true })).json.coba, true);
+  assert.deepEqual(get("mine"), before);
+  const r = (await put("mine", "Halo kak")).json;
+  assert.equal(r.disiapkan, 1);
+  const { draft, ...rest } = get("mine");
+  assert.equal(draft.text, "Halo kak");
+  assert.deepEqual(rest, before);
+  // Left the guild: the undo is refused. Back in: it restores the lead.
+  env.db.store.set("guilds/g_tim/members/fauzy", { uid: "fauzy", role: "viewer" });
+  assert.ok((await tool(env, t.access_token, "urungkan", { perubahan_id: r.perubahan_id })).error);
+  env.db.store.set("guilds/g_tim/members/fauzy", { uid: "fauzy", role: "member" });
+  assert.equal((await tool(env, t.access_token, "urungkan", { perubahan_id: r.perubahan_id })).json.diurungkan, 1);
+  assert.deepEqual(get("mine"), before);
+});
+
+test("siapkan_pesan needs the atur grant and the guild tick", async () => {
+  for (const [scope, guild] of [["lihat", true], ["atur", false]]) {
+    const env = setup(); seed(env.db); seedGuild(env.db, "leader");
+    const t = await connect(env, scope, guild);
+    assert.ok((await tool(env, t.access_token, "siapkan_pesan", { ruang: "g_tim", pesan: [{ id: "mine", isi: "Halo" }], alasan: "x" })).error, scope);
+  }
 });

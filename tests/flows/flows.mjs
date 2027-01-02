@@ -1462,6 +1462,49 @@ export const flows = [
     },
   },
   {
+    name: "antrean kirim: prepared messages, one by one, capped by today's target",
+    async run(t) {
+      const { page } = t;
+      await page.context().route(/wa\.me|api\.whatsapp\.com/, r => r.fulfill({ status: 200, contentType: "text/html", body: "ok" }));
+      const lead = (name, n, extra = {}) => ({ name, contact: "", phone: `08120000010${n}`, email: "", category: "F&B", source: "GMaps", status: "Cold", notes: "", value: 0, lastContact: "", draft: { text: `Halo ${name}, lagi butuh foto?`, at: n }, ...extra });
+      const sheet = page.getByRole("dialog", { name: "Antrean kirim" });
+      await t.step("only leads with a message, a number and an open deal are queued", async () => {
+        const u = `users/${await uidOf(t.project, await signup(t))}`;
+        await seedDocs(t.project, [
+          [`${u}/leads/q_1`, lead("Kopi Satu", 1)], [`${u}/leads/q_2`, lead("Kopi Dua", 2)], [`${u}/leads/q_3`, lead("Kopi Tiga", 3)],
+          [`${u}/leads/q_4`, lead("Kopi Gugur", 4, { status: "Lost" })], [`${u}/leads/q_5`, lead("Tanpa Nomor", 5, { phone: "" })],
+        ]);
+        await go(page, "Jualan", "Leads");
+        await page.getByRole("button", { name: /^Antrean kirim 3$/ }).click();
+        await sheet.getByText("1 dari 3").waitFor();
+        await t.audit("Antrean kirim: pesan");
+      });
+      await t.step("WhatsApp opens on their number with the edited text; Udah goes to the next lead", async () => {
+        await sheet.getByLabel("Isi pesan, bisa diedit").fill("Halo Kopi Satu, versi edit");
+        const link = sheet.getByRole("link", { name: "Buka di WhatsApp" });
+        const href = decodeURIComponent(await link.getAttribute("href"));
+        if (href !== "https://wa.me/6281200000101?text=Halo Kopi Satu, versi edit") throw new Error(`wrong link: ${href}`);
+        const [pop] = await Promise.all([page.waitForEvent("popup"), link.click()]); await pop.close();
+        await t.audit("Antrean kirim: udah kekirim?");
+        await sheet.getByRole("button", { name: "Udah, lanjut ke Kopi Dua" }).click();
+        await sheet.getByText("2 dari 3").waitFor();
+      });
+      await t.step("Belum records nothing; Hapus pesan and Lewati dulu move on", async () => {
+        const [pop] = await Promise.all([page.waitForEvent("popup"), sheet.getByRole("link", { name: "Buka di WhatsApp" }).click()]); await pop.close();
+        await sheet.getByRole("button", { name: "Belum, balik ke pesan" }).click();
+        await sheet.getByRole("button", { name: "Hapus pesan" }).click();
+        await sheet.getByText("3 dari 3").waitFor();
+        await sheet.getByRole("button", { name: "Lewati dulu" }).click();
+        await sheet.getByText("1 kekirim. Kalau ada yang bales, tandai di lead-nya.").waitFor();
+        await sheet.getByRole("button", { name: "Selesai" }).click();
+      });
+      await t.step("one is left, and exactly one send was recorded", async () => {
+        await page.getByRole("button", { name: /^Antrean kirim 1$/ }).waitFor();
+        await page.getByRole("group", { name: "Tampilan cepat" }).getByRole("button", { name: /^Dikontak\s*1$/ }).waitFor();
+      });
+    },
+  },
+  {
     name: "rekap jujur: old rows count, Follow-up beruntun asks, Outreach in the log, Performa first",
     async run(t) {
       const { page } = t;
