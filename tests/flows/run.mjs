@@ -198,7 +198,9 @@ async function main() {
   const appEnv = { ...process.env, NEXT_PUBLIC_FIREBASE_EMULATORS: "1", ACCESS_OPEN: "1", NEXT_PUBLIC_EMU_AUTH_PORT: String(AUTH_PORT), NEXT_PUBLIC_EMU_FS_PORT: String(FS_PORT), SCRIPT_INTEL_ORIGIN: `http://127.0.0.1:${INTEL_PORT}` };
   if (PROD) {
     console.log("… next build (PROD=1)");
-    execSync("npx next build", { cwd: ROOT, env: appEnv, stdio: "ignore" });
+    // A failed build says why (a type error, a bad import), not only that it failed.
+    try { execSync("npx next build", { cwd: ROOT, env: appEnv, stdio: "pipe", maxBuffer: 64 * 1024 * 1024 }); }
+    catch (e) { console.error(String(e.stdout || "").slice(-6000), String(e.stderr || "").slice(-4000)); throw e; }
   }
   procs.push(spawn("npx", ["next", PROD ? "start" : "dev", "-p", String(PORT)], { cwd: ROOT, detached: true, stdio: "ignore", env: appEnv }));
   const up = (await waitFor(`http://127.0.0.1:${FS_PORT}/`, 90000)) && (await waitFor(`http://127.0.0.1:${AUTH_PORT}/`, 30000)) && (await waitFor(`${BASE}/login`, 120000));

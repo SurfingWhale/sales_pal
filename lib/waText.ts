@@ -39,6 +39,6 @@ export function readWaText(text: string): WaText | null {
   if (!them) return null;
   const said = msgs.filter(m => m.from === them.from && m.body && !SYSTEM.test(m.body)).map(m => m.body).join("\n");
   // "tau dari Instagram" is where they found you, not who they are.
-  const org = [...said.matchAll(ORG)].map(m => m[1].replace(/[.,!?]+$/, "").trim()).find(o => o && !PLACES.test(o)) || "";
+  const org = Array.from(said.matchAll(ORG)).map(m => m[1].replace(/[.,!?]+$/, "").trim()).find(o => o && !PLACES.test(o)) || "";
   return { from: them.from, said, org };
 }
