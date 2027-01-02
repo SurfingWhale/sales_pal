@@ -14,7 +14,7 @@ import { CATEGORIES } from "@/lib/leadEdit";
 export const CATEGORY_WORDS: Record<string, string[]> = {
   "F&B": ["f&b", "makan", "makanan", "minuman", "menu", "resto", "restoran", "rumah makan", "warung", "kuliner", "kafe", "cafe", "kopi", "coffee", "bakery", "kue", "catering", "katering", "food", "dapur"],
   Retail: ["retail", "toko", "produk", "katalog", "fashion", "baju", "butik", "olshop", "online shop", "e-commerce", "brand", "marketplace"],
-  Health: ["health", "klinik", "dokter", "gigi", "kesehatan", "apotek", "salon", "beauty", "kecantikan", "spa", "skincare", "gym", "fitness"],
+  Health: ["health", "klinik", "dokter", "gigi", "kesehatan", "apotek", "salon", "beauty", "kecantikan", "spa", "skincare", "gym", "fitness", "yoga", "pilates", "zumba"],
   Property: ["property", "properti", "rumah", "villa", "apartemen", "kost", "perumahan", "interior", "real estate"],
   // Not "jasa" or "layanan": nearly every post asks for a "jasa".
   Service: ["service", "bengkel", "laundry", "travel", "event", "acara", "wedding", "nikahan", "pernikahan", "prewed", "prewedding", "lamaran", "ulang tahun", "ultah", "wisuda", "seminar", "konser", "gathering", "agency"],
@@ -48,9 +48,10 @@ export function rankScripts<T extends { title: string; body: string; categories?
   scripts: T[], lead: { category: string | null; need?: string; pain?: string },
 ): ScriptFit<T>[] {
   const want = lead.category;
+  // Complaints found in reviews don't pick a script: the keyword reading is too rough for that.
   // A word most of these scripts say ("foto", for a photographer) tells them apart from nothing.
   const common = (w: string) => scripts.length > 1 && scripts.filter(t => has(`${t.title} ${t.body}`, w)).length * 2 > scripts.length;
-  const asked = words(`${lead.need || ""} ${lead.pain || ""}`).filter(w => !common(w));
+  const asked = words(`${lead.need || ""} ${(lead.pain || "").replace(/Keluhan soal [^;]*/gi, "")}`).filter(w => !common(w));
   return scripts.map(t => {
     const why: string[] = [];
     let score = 0;

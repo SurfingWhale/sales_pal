@@ -8,6 +8,8 @@ import { STAGES, Stage, brandOf, fillTemplate, stageOf, workflowOf, leadData } f
 import { rankScripts } from "@/lib/scriptPick";
 import { addPending, release, removePending } from "@/lib/pendingSend";
 import { SITES } from "@/lib/sites";
+import { kindOf } from "@/lib/businessKind";
+import { angleOf, openers, portfolioIn } from "@/lib/playbook.mjs";
 import Icon from "@/components/Icon";
 import { ink } from "@/components/ui";
 
@@ -26,6 +28,7 @@ export interface ChatLead {
   contactedAt?: string;              // our last message that was confirmed sent
   category: string | null;           // their type of business, read from the lead (lib/scriptPick categoryOf)
   need?: string; pain?: string;
+  kindText?: string;                 // that type in their own words ("Kedai Kopi"), for lib/playbook
 }
 
 // Where a lead is, as a stage of the conversation.
@@ -44,14 +47,31 @@ export function leadStage(l: ChatLead): Stage {
 const BRAND_KEY = "sp-script-brand";
 const savedBrand = () => { try { return localStorage.getItem(BRAND_KEY) || ""; } catch { return ""; } };
 
+// One studio, several sites: the one that shows this kind of work, then the
+// studio's own, then any. Links come from your scripts, so none is made up.
+function portfolioFor(category: string, name: string, studio: string, scripts: PitchTemplate[]): string {
+  const angle = angleOf({ category, name })?.id || "";
+  const link = (id?: string) => id ? portfolioIn(scripts.filter(t => brandOf(t) === id).map(t => t.body)) : "";
+  return link(SITES.find(s => (s.shows as readonly string[]).includes(angle))?.id)
+    || link(SITES.find(s => s.name.toLowerCase() === studio.trim().toLowerCase())?.id)
+    || portfolioIn(scripts.map(t => t.body));
+}
+
 function useScripts(lead: ChatLead, stage: Stage, brand: string) {
   const space = useSpace();
   const all = useSpaceCollection<PitchTemplate>(space, "pitchTemplates");
   const business = useBusiness(space);
   const usable = all.filter(t => !t.archived && workflowOf(t) !== "hunting" && (!brand || !brandOf(t) || brandOf(t) === brand));
-  const ranked = rankScripts(usable.filter(t => stageOf(t) === stage), lead).filter(r => !r.out)
-    .sort((a, b) => Number(!!b.t.isDefault) - Number(!!a.t.isDefault));
-  const fill = (t: PitchTemplate) => fillTemplate(t.body, leadData(lead, business));
+  // Jurus (lib/playbook): an opener for their type of business. Your default and
+  // a script you tagged for that type still come first.
+  // The studio signs it; the link is the site that shows that kind of work.
+  const jurus = kindOf(business).id !== "foto-video" ? [] : openers(
+    { name: lead.name, category: lead.kindText || lead.category || "", pain: lead.pain },
+    { business: business.name, portfolio: portfolioFor(lead.kindText || lead.category || "", lead.name, business.name, usable) },
+  ).filter(j => j.stage === stage).map(({ why, ...t }) => ({ t: t as PitchTemplate, score: 8, why, out: false }));
+  const ranked = [...rankScripts(usable.filter(t => stageOf(t) === stage), lead).filter(r => !r.out), ...jurus]
+    .sort((a, b) => Number(!!b.t.isDefault) - Number(!!a.t.isDefault) || b.score - a.score);
+  const fill = (t: PitchTemplate) => t.id.startsWith("jurus_") ? t.body : fillTemplate(t.body, leadData(lead, business));
   return { all, usable, ranked, fill, businessName: business.name };
 }
 

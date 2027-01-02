@@ -1505,6 +1505,38 @@ export const flows = [
     },
   },
   {
+    name: "jurus: an opener for their type of business, and a reply to their pushback",
+    async run(t) {
+      const { page } = t;
+      let u;
+      await t.step("the studio signs it, and a yoga studio is sent to the sports site", async () => {
+        u = `users/${await uidOf(t.project, await signup(t))}`;
+        await seedDocs(t.project, [
+          [`${u}/settings/business`, { name: "BeUntamed", kind: "foto-video" }],
+          [`${u}/pitchTemplates/tpl_other`, { stage: "intro", title: "Intro olahraga", brand: "untmd-sports", body: "Halo {nama}, cek https://olahraga.test ya" }],
+          [`${u}/pitchTemplates/tpl_own`, { stage: "intro", title: "Intro menu", brand: "visufavor", body: "Halo {nama}, cek https://menu.test ya" }],
+          [`${u}/leads/j_1`, { name: "Contoh Yoga", contact: "", phone: "081200000201", email: "", category: "Studio Yoga", source: "GMaps", status: "Cold", notes: "", value: 0, lastContact: "", profile: { pain: "Keluhan soal foto/tampilan beda" } }],
+        ]);
+        await go(page, "Jualan", "Leads");
+        await page.getByRole("button", { name: "Buka lead Contoh Yoga" }).click();
+        const next = page.getByRole("region", { name: /^Pesan berikutnya: Intro/ });
+        await next.getByText("Jurus foto kelas").waitFor();
+        await next.getByRole("button", { name: "Tulis pesan" }).click();
+        const text = await page.getByLabel("Isi pesan, bisa diedit").inputValue();
+        if (!/dari BeUntamed.*foto kelas di Contoh Yoga/.test(text) || !text.includes("https://olahraga.test") || /menu\.test|keluh/i.test(text)) throw new Error(`wrong opener: ${text}`);
+        await page.getByRole("dialog", { name: "Pesan ke Contoh Yoga" }).getByRole("button", { name: /^(Tutup|Selesai|Batal|×)/ }).first().click();
+      });
+      await t.step("they push back on price: the reply is written and the objection is kept", async () => {
+        await page.getByRole("button", { name: "Mereka bales hari ini" }).click();
+        await page.getByRole("group", { name: "Jawaban mereka" }).waitFor();
+        await t.audit("Mereka jawab apa?");
+        await page.getByRole("button", { name: "Kemahalan" }).click();
+        const text = await page.getByLabel("Isi pesan, bisa diedit").inputValue();
+        if (!/mulai dari foto kelas/.test(text)) throw new Error(`wrong reply: ${text}`);
+      });
+    },
+  },
+  {
     name: "rekap jujur: old rows count, Follow-up beruntun asks, Outreach in the log, Performa first",
     async run(t) {
       const { page } = t;

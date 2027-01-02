@@ -18,6 +18,8 @@ import ChatPicker, { ChatLead, NextMessage } from "@/components/ChatPicker";
 import ScriptManager from "@/components/ScriptManager";
 import LeadHistory from "@/components/LeadHistory";
 import { categoryOf } from "@/lib/scriptPick";
+import { ANSWERS, answerText } from "@/lib/playbook.mjs";
+import { useKind } from "@/lib/businessKind";
 import type { HistoryItem } from "@/lib/leadHistory";
 import { missingOf, standOf } from "@/lib/leadStand";
 
@@ -294,7 +296,7 @@ function chatLead(l: DetailLead): ChatLead {
     lastReplyAt: l.lastReplyAt, contactedAt: l.contactedAt,
     // What WhatsApp says they are beats the list's category (often left at its default).
     category: categoryOf(l.profile?.wa?.category) || categoryOf(l.category),
-    need: l.profile?.need, pain: l.profile?.pain,
+    need: l.profile?.need, pain: l.profile?.pain, kindText: l.profile?.wa?.category || l.category,
   };
 }
 
@@ -478,6 +480,14 @@ export function LeadPage({ lead, score, actions, onClose, shareFile, wide, start
     if (start === "edit") setEditing(true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [noted, setNoted] = useState(false);
+  // After "Mereka bales": what they said, and the reply that fits (lib/playbook).
+  const [answering, setAnswering] = useState(false);
+  const photo = useKind().id === "foto-video";
+  async function answer(a: (typeof ANSWERS)[number]) {
+    setAnswering(false);
+    write({ text: answerText(a.id, { name: lead.name, category: p.wa?.category || lead.category }), what: `Balas: ${a.label}` });
+    if (a.objection) await actions.onSaveProfile({ ...p, objection: p.objection || a.label, objectionType: a.objection });
+  }
   // The chat note floats over the bottom of the page; the page makes room for
   // it, so the last rows (Kontak) can still be scrolled into view.
   const noteRef = useRef<HTMLDivElement>(null);
@@ -537,12 +547,23 @@ export function LeadPage({ lead, score, actions, onClose, shareFile, wide, start
           <NextMessage onOpen={() => write()} lead={chatLead(lead)} />
 
           <nav aria-label="Aksi cepat" className="sp-quick" style={{ marginTop: 12, display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 8 }}>
-            <button aria-label="Mereka bales hari ini" onClick={() => { actions.onReplied(); setNoted(true); setTimeout(() => setNoted(false), 2500); }} style={quick(false)}><Icon name="chat" size={22} />Mereka bales</button>
+            <button aria-label="Mereka bales hari ini" onClick={() => { actions.onReplied(); setAnswering(photo); setNoted(true); setTimeout(() => setNoted(false), 2500); }} style={quick(false)}><Icon name="chat" size={22} />Mereka bales</button>
             {lead.phone ? <a href={`tel:${lead.phone.replace(/[^\d+]/g, "")}`} style={quick(false)}><Icon name="phone" size={22} />Telepon</a> : <button onClick={() => setEditing(true)} aria-label="Telepon: belum ada nomor, tambah nomor" style={quick(false)}><Icon name="phone" size={22} />Tambah no.</button>}
             <button onClick={actions.onQuote} style={quick(false)}><Icon name="doc" size={22} />Penawaran</button>
             <button onClick={() => setScheduling(true)} style={quick(false)}><Icon name="calendar" size={22} />Jadwal</button>
           </nav>
           <p role="status" style={{ margin: "6px 4px 0", minHeight: 18, fontSize: 13, color: "var(--ok)" }}>{noted ? "✓ Dicatat" : ""}</p>
+          {answering && (
+            <section aria-labelledby="ans-h" style={{ ...section, padding: 16, marginBottom: 12 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                <h2 id="ans-h" style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Mereka jawab apa?</h2>
+                <button type="button" onClick={() => setAnswering(false)} style={{ ...pill(false), border: 0, padding: "0 8px", color: "var(--brand-text)" }}>Nanti aja</button>
+              </div>
+              <div role="group" aria-label="Jawaban mereka" style={{ marginTop: 8, display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {ANSWERS.map(a => <button key={a.id} type="button" onClick={() => answer(a)} style={{ ...pill(false), padding: "0 14px" }}>{a.label}</button>)}
+              </div>
+            </section>
+          )}
           <LeadHistory items={history} onOpen={onOpenDoc} />
 
           <section aria-labelledby="brief-h" style={{ marginTop: 20, position: "relative", isolation: "isolate", borderRadius: 26, overflow: "hidden" }}>
