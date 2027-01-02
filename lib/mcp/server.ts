@@ -6,7 +6,7 @@
 //   MCP_DAILY_LIMIT           panggilan alat per user per hari (bawaan 2000).
 import { NextResponse } from "next/server";
 import { adminAuth, adminDb, canStore, takeQuota } from "@/lib/serverAuth";
-import { mayEnter } from "@/lib/access";
+import { isOwner, mayEnter } from "@/lib/access";
 import { handle } from "@/lib/mcp/http.mjs";
 
 const host = () => process.env.APP_HOST || "salespal-alpha.vercel.app";
@@ -28,6 +28,10 @@ export async function serve(route: string, req: Request): Promise<Response> {
       return { uid: d.uid, email: d.email, emailVerified: d.email_verified === true };
     },
     mayEnter,
+    isOwner: async (uid: string) => {
+      const u = await adminAuth().getUser(uid);
+      return isOwner({ uid, email: u.email, emailVerified: u.emailVerified });
+    },
     // /izin-ai calls /api/ai/manage from wherever the app itself is served (production, a preview, the flow tests).
     allowOrigin: (o: string) => o === new URL(req.url).origin,
     quota: async (uid: string) => (await takeQuota(uid, "mcp", limit())).ok,

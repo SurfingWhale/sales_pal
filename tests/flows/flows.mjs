@@ -1462,6 +1462,123 @@ export const flows = [
     },
   },
   {
+    name: "antrean kirim: prepared messages, one by one, capped by today's target",
+    async run(t) {
+      const { page } = t;
+      await page.context().route(/wa\.me|api\.whatsapp\.com/, r => r.fulfill({ status: 200, contentType: "text/html", body: "ok" }));
+      const lead = (name, n, extra = {}) => ({ name, contact: "", phone: `08120000010${n}`, email: "", category: "F&B", source: "GMaps", status: "Cold", notes: "", value: 0, lastContact: "", draft: { text: `Halo ${name}, lagi butuh foto?`, at: n }, ...extra });
+      const sheet = page.getByRole("dialog", { name: "Antrean kirim" });
+      await t.step("only leads with a message, a number and an open deal are queued", async () => {
+        const u = `users/${await uidOf(t.project, await signup(t))}`;
+        await seedDocs(t.project, [
+          [`${u}/leads/q_1`, lead("Kopi Satu", 1)], [`${u}/leads/q_2`, lead("Kopi Dua", 2)], [`${u}/leads/q_3`, lead("Kopi Tiga", 3)],
+          [`${u}/leads/q_4`, lead("Kopi Gugur", 4, { status: "Lost" })], [`${u}/leads/q_5`, lead("Tanpa Nomor", 5, { phone: "" })],
+        ]);
+        await go(page, "Jualan", "Leads");
+        await page.getByRole("button", { name: /^Antrean kirim 3$/ }).click();
+        await sheet.getByText("1 dari 3").waitFor();
+        await t.audit("Antrean kirim: pesan");
+      });
+      await t.step("WhatsApp opens on their number with the edited text; Udah goes to the next lead", async () => {
+        await sheet.getByLabel("Isi pesan, bisa diedit").fill("Halo Kopi Satu, versi edit");
+        const link = sheet.getByRole("link", { name: "Buka di WhatsApp" });
+        const href = decodeURIComponent(await link.getAttribute("href"));
+        if (href !== "https://wa.me/6281200000101?text=Halo Kopi Satu, versi edit") throw new Error(`wrong link: ${href}`);
+        const [pop] = await Promise.all([page.waitForEvent("popup"), link.click()]); await pop.close();
+        await t.audit("Antrean kirim: udah kekirim?");
+        await sheet.getByRole("button", { name: "Udah, lanjut ke Kopi Dua" }).click();
+        await sheet.getByText("2 dari 3").waitFor();
+      });
+      await t.step("Belum records nothing; Hapus pesan and Lewati dulu move on", async () => {
+        const [pop] = await Promise.all([page.waitForEvent("popup"), sheet.getByRole("link", { name: "Buka di WhatsApp" }).click()]); await pop.close();
+        await sheet.getByRole("button", { name: "Belum, balik ke pesan" }).click();
+        await sheet.getByRole("button", { name: "Hapus pesan" }).click();
+        await sheet.getByText("3 dari 3").waitFor();
+        await sheet.getByRole("button", { name: "Lewati dulu" }).click();
+        await sheet.getByText("1 kekirim. Kalau ada yang bales, tandai di lead-nya.").waitFor();
+        await sheet.getByRole("button", { name: "Selesai" }).click();
+      });
+      await t.step("one is left, and exactly one send was recorded", async () => {
+        await page.getByRole("button", { name: /^Antrean kirim 1$/ }).waitFor();
+        await page.getByRole("group", { name: "Tampilan cepat" }).getByRole("button", { name: /^Dikontak\s*1$/ }).waitFor();
+      });
+    },
+  },
+  {
+    name: "jurus: an opener for their type of business, and a reply to their pushback",
+    async run(t) {
+      const { page } = t;
+      let u;
+      await t.step("the day fills its own queue: the studio says hello and asks about their kind of photos", async () => {
+        u = `users/${await uidOf(t.project, await signup(t))}`;
+        await seedDocs(t.project, [
+          [`${u}/settings/business`, { name: "BeUntamed", kind: "foto-video", brands: [{ name: "Contoh Food", sells: "foto menu", markets: ["menu"], link: "https://menu.test" }] }],
+          [`${u}/services/svc_j`, { name: "Paket Contoh", category: "Foto", unit: "per project", price: 700000, description: "" }],
+          [`${u}/pitchTemplates/tpl_other`, { stage: "intro", title: "Intro olahraga", brand: "untmd-sports", body: "Halo {nama}, cek https://olahraga.test ya" }],
+          [`${u}/pitchTemplates/tpl_own`, { stage: "intro", title: "Intro menu", brand: "visufavor", isDefault: true, body: "Halo {nama}, cek https://menu.test ya" }],
+          [`${u}/leads/j_1`, { name: "Contoh Yoga", contact: "", phone: "081200000201", email: "", category: "Studio Yoga", source: "GMaps", status: "Cold", notes: "", value: 0, lastContact: "", profile: { pain: "Keluhan soal foto/tampilan beda" } }],
+          ...[["j_2", "Kue Contoh", "081200000202", "Toko Kue"], ["j_3", "Kue Kembar", "0812-0000-0202", "Toko Kue"], ["j_4", "Kopi Kantor", "0217000001", "Kedai Kopi"], ["j_5", "PT Contoh", "081200000205", "Lainnya"]]
+            .map(([id, name, phone, category]) => [`${u}/leads/${id}`, { name, contact: "", phone, email: "", category, source: "GMaps", status: "Cold", notes: "", value: 0, lastContact: "" }]),
+        ]);
+        // Lini bisnis: the studio's own business joins the one for food.
+        await page.getByRole("button", { name: "Profil dan pengaturan" }).click();
+        // The seed went in behind the app's back: open the form once the app has it.
+        await page.getByRole("button", { name: /^Profil bisnis.*BeUntamed/ }).click();
+        const biz = page.getByRole("dialog", { name: "Profil bisnis" });
+        await biz.getByLabel("Nama lini 1").waitFor();
+        await biz.getByRole("button", { name: "+ Tambah lini bisnis" }).click();
+        await biz.getByLabel("Nama lini 2").fill("BeUntamed");
+        await biz.getByLabel("Jualan jasa apa").nth(1).fill("foto kelas & event");
+        await biz.getByLabel("Link situs").nth(1).fill("studio.test");
+        await biz.getByRole("group", { name: "Pasar lini 2" }).getByRole("button", { name: "Yoga & kelas" }).click();
+        await biz.getByRole("button", { name: "+ Contoh kerjaan" }).nth(1).click();
+        const work = biz.getByRole("group", { name: "Contoh kerjaan 1, lini 2" });
+        await work.getByLabel("Contoh kerjaan 1").fill("acara yoga Contoh");
+        await work.getByLabel("Link contohnya").fill("studio.test/yoga");
+        await t.audit("Profil bisnis: Lini bisnis");
+        await biz.getByRole("button", { name: "Simpan profil bisnis" }).click();
+        await biz.waitFor({ state: "detached" });
+        await page.getByRole("dialog", { name: "Profil & Pengaturan" }).getByRole("button", { name: "Tutup" }).click();
+        await go(page, "Jualan", "Leads");
+        // The day's queue fills itself: mobile numbers once each, types it has an opener for.
+        await page.getByRole("button", { name: /^Antrean kirim 2$/ }).click();
+        const queue = page.getByRole("dialog", { name: "Antrean kirim" });
+        const first = await queue.getByLabel("Isi pesan, bisa diedit").inputValue();
+        if (!/dari BeUntamed[\s\S]*Contoh Yoga/.test(first) || !first.includes("acara yoga Contoh: https://studio.test/yoga") || /Rp|harga/i.test(first)) throw new Error(`wrong message: ${first}`);
+        await queue.getByRole("button", { name: "Lewati dulu" }).click();
+        const second = await queue.getByLabel("Isi pesan, bisa diedit").inputValue();
+        if (!/foto menu di Kue Contoh/.test(second) || !second.includes("https://menu.test") || /Rp|harga/i.test(second)) throw new Error(`wrong message: ${second}`);
+        await queue.getByRole("button", { name: "Hapus pesan" }).click();
+        await queue.getByRole("button", { name: "Selesai" }).click();
+        // Taken off: that lead stays out; its twin number takes the place.
+        await page.getByRole("button", { name: /^Antrean kirim 2$/ }).waitFor();
+        await page.getByRole("button", { name: "Buka lead Contoh Yoga" }).click();
+        const next = page.getByRole("region", { name: /^Pesan berikutnya: Intro/ });
+        await next.getByText("Kenalan: foto kelas").waitFor();
+        await next.getByRole("button", { name: "Tulis pesan" }).click();
+        // The script goes in once the scripts and business have loaded.
+        await page.waitForFunction(() => document.querySelector("#cp-text")?.value.length > 40);
+        const text = await page.getByLabel("Isi pesan, bisa diedit").inputValue();
+        if (!/dari BeUntamed[\s\S]*foto kelas di Contoh Yoga/.test(text) || !text.includes("acara yoga Contoh: https://studio.test/yoga") || /Rp|harga|keluh/i.test(text)) throw new Error(`wrong opener: ${text}`);
+        await page.getByRole("dialog", { name: "Pesan ke Contoh Yoga" }).getByRole("button", { name: /^(Tutup|Selesai|Batal|×)/ }).first().click();
+      });
+      await t.step("they do it themselves: the reply asks when they need it; a price comes only when asked", async () => {
+        await page.getByRole("button", { name: "Mereka bales hari ini" }).click();
+        await page.getByRole("group", { name: "Jawaban mereka" }).waitFor();
+        await t.audit("Mereka jawab apa?");
+        await page.getByRole("button", { name: "Foto sendiri" }).click();
+        const reply = () => page.getByLabel("Isi pesan, bisa diedit").inputValue();
+        let text = await reply();
+        if (!/kelas baru/.test(text) || /Rp|harga/i.test(text)) throw new Error(`wrong reply: ${text}`);
+        await page.getByRole("dialog", { name: "Pesan ke Contoh Yoga" }).getByRole("button", { name: /^(Tutup|Selesai|Batal|×)/ }).first().click();
+        await page.getByRole("button", { name: "Mereka bales hari ini" }).click();
+        await page.getByRole("button", { name: "Nanya harga" }).click();
+        text = await reply();
+        if (!/Mulai dari Rp\s700\.000/.test(text)) throw new Error(`wrong reply: ${text}`);
+      });
+    },
+  },
+  {
     name: "rekap jujur: old rows count, Follow-up beruntun asks, Outreach in the log, Performa first",
     async run(t) {
       const { page } = t;
@@ -4088,6 +4205,8 @@ export const flows = [
         await page.goto(`${base}/izin-ai?${q}`);
         await page.getByRole("heading", { name: "Claude di komputer kamu minta akses ke SalesPal kamu" }).waitFor();
         await page.getByRole("button", { name: "Boleh lihat & atur" }).waitFor();
+        if (await page.getByRole("checkbox", { name: /Ikutin guild/ }).isChecked()) throw new Error("the guild tick must start off");
+        await page.getByRole("checkbox", { name: /Ikutin guild/ }).check();
         await t.audit("Izin AI");
         await page.getByRole("button", { name: "Cuma boleh lihat" }).click();
         await page.waitForURL(`${CB}**`);
@@ -4108,6 +4227,7 @@ export const flows = [
       });
       await t.step("Cabut on Akses AI ends the token at once", async () => {
         await page.goto(`${base}/izin-ai`);
+        await page.getByText("Cuma lihat · guild dibaca").waitFor();
         await page.getByRole("button", { name: "Cabut izin Claude di komputer kamu" }).click();
         await page.getByText("Izinnya dicabut.").waitFor();
         await page.getByText("Belum ada AI yang disambungin.").waitFor();

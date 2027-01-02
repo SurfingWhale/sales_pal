@@ -263,8 +263,22 @@ export interface Business {
   // the main one (the first here), which new invoices print by default.
   accounts?: BankAccount[];
   docs?: DocDefaults;      // copied into each new quote, then the quote's own
+  brands?: Brand[];        // Lini bisnis: what each of your businesses sells, to whom, and its link
   kind?: string;           // Jenis bisnis (lib/businessKind.ts); unset before it existed
 }
+
+// One of your businesses under this workspace. markets: lib/playbook ANGLES ids.
+// Picks the link and script for a lead; internal, never printed.
+export interface Brand {
+  name: string;
+  sells: string;
+  markets: string[];
+  link: string;
+  area?: string;           // where you work: "Bintaro & Tangsel"
+  edge?: string;           // why they'd pick you, from how you really work
+  samples?: BrandSample[]; // work to show, the one for the lead's market first
+}
+export interface BrandSample { title: string; link: string; markets: string[] }
 
 // One place to transfer to: "BCA 123… a.n. Nama". label tells two apart
 // ("Bisnis", "Pribadi") and is never printed.
@@ -297,7 +311,7 @@ export type Issuer = Omit<Business, "docs" | "accounts" | "kind">;
 export const EMPTY_BUSINESS: Business = { name: "", phone: "", email: "", bank: "", accountNo: "", accountName: "", footer: "", tagline: "", logo: "", address: "" };
 
 export function issuerOf(b: Business, account?: BankAccount): Issuer {
-  const { docs: _docs, accounts: _accounts, kind: _kind, ...rest } = b; // eslint-disable-line @typescript-eslint/no-unused-vars
+  const { docs: _docs, accounts: _accounts, kind: _kind, brands: _brands, ...rest } = b; // eslint-disable-line @typescript-eslint/no-unused-vars
   const main = account || accountsOf(b)[0];
   return { ...EMPTY_BUSINESS, ...rest, ...(main ? { bank: main.bank, accountNo: main.accountNo, accountName: main.accountName } : {}) };
 }

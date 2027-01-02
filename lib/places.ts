@@ -31,7 +31,9 @@ const THEMES: { label: string; words: RegExp }[] = [
   { label: "harga", words: /mahal|harga|kemahalan|pricey|expensive|overpriced/i },
   { label: "kebersihan", words: /kotor|jorok|bau|kebersihan|dirty|smell/i },
   { label: "kualitas", words: /rasa|hambar|keasinan|kualitas|basi|quality|taste|bland/i },
-  { label: "foto/tampilan beda", words: /foto|gambar|tidak sesuai|ga sesuai|nggak sesuai|beda dengan|picture|photo|menu.*(jelas|update)/i },
+  { label: "foto/tampilan beda", words: /foto|gambar|picture|photo/i },
+  // A wrong order isn't a photo problem (2 Jan: "ga sesuai pesanan" was read as one).
+  { label: "pesanan ga sesuai", words: /(tidak|ga|gak|nggak|ngga) sesuai|salah pesan|beda dengan/i },
   { label: "info/kontak", words: /tutup|jam buka|ga bisa dihubungi|tidak bisa dihubungi|nomor|alamat salah|closed/i },
 ];
 

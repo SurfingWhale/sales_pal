@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PitchTemplate } from "@/lib/hunting";
-import { useBusiness, useSpaceCollection, waLink } from "@/lib/billing";
+import { type Business, useBusiness, useSpaceCollection, waLink } from "@/lib/billing";
 import { useSpace } from "@/lib/space";
 import { STAGES, Stage, brandOf, fillTemplate, stageOf, workflowOf, leadData } from "@/lib/templates";
 import { rankScripts } from "@/lib/scriptPick";
 import { addPending, release, removePending } from "@/lib/pendingSend";
 import { SITES } from "@/lib/sites";
+import { kindOf } from "@/lib/businessKind";
+import { brandFor, forOtherBrand, linkFor, openers, sampleFor } from "@/lib/playbook.mjs";
 import Icon from "@/components/Icon";
 import { ink } from "@/components/ui";
 
@@ -26,6 +28,7 @@ export interface ChatLead {
   contactedAt?: string;              // our last message that was confirmed sent
   category: string | null;           // their type of business, read from the lead (lib/scriptPick categoryOf)
   need?: string; pain?: string;
+  kindText?: string;                 // that type in their own words ("Kedai Kopi"), for lib/playbook
 }
 
 // Where a lead is, as a stage of the conversation.
@@ -44,14 +47,36 @@ export function leadStage(l: ChatLead): Stage {
 const BRAND_KEY = "sp-script-brand";
 const savedBrand = () => { try { return localStorage.getItem(BRAND_KEY) || ""; } catch { return ""; } };
 
+type Me = Pick<Business, "name" | "brands">;
+const typeOf = (l: ChatLead) => ({ name: l.name, category: l.kindText || l.category || "" });
+
+// The opener for a lead nobody has written to, for Antrean kirim.
+export function openerFor(lead: { name: string; category: string; pain?: string }, business: Business, scripts: PitchTemplate[]): string {
+  if (kindOf(business).id !== "foto-video") return "";
+  return openers(lead, { business: business.name, portfolio: portfolioFor(lead, business, scripts.filter(t => !t.archived)), sample: sampleFor(lead, business.brands, business.name) }).find(j => j.stage === "intro")?.body || "";
+}
+
+const portfolioFor = (lead: { name: string; category: string }, me: Me, scripts: PitchTemplate[]) =>
+  linkFor(lead, { brands: me.brands, studio: me.name, bodies: scripts.map(t => t.body) });
+
 function useScripts(lead: ChatLead, stage: Stage, brand: string) {
   const space = useSpace();
   const all = useSpaceCollection<PitchTemplate>(space, "pitchTemplates");
   const business = useBusiness(space);
   const usable = all.filter(t => !t.archived && workflowOf(t) !== "hunting" && (!brand || !brandOf(t) || brandOf(t) === brand));
-  const ranked = rankScripts(usable.filter(t => stageOf(t) === stage), lead).filter(r => !r.out)
-    .sort((a, b) => Number(!!b.t.isDefault) - Number(!!a.t.isDefault));
-  const fill = (t: PitchTemplate) => fillTemplate(t.body, leadData(lead, business));
+  // Jurus (lib/playbook): an opener for their type of business. Your default and
+  // a script you tagged for that type still come first.
+  // The studio signs it; the link is the site that shows that kind of work.
+  const jurus = kindOf(business).id !== "foto-video" ? [] : openers(
+    { ...typeOf(lead), pain: lead.pain },
+    { business: business.name, portfolio: portfolioFor(typeOf(lead), business, usable), sample: sampleFor(typeOf(lead), business.brands, business.name) },
+  ).filter(j => j.stage === stage).map(({ why, ...t }) => ({ t: t as PitchTemplate, score: 8, why, out: false }));
+  const mine = brandFor(typeOf(lead), business.brands, business.name);
+  const other = (t: PitchTemplate) => forOtherBrand(`${t.title} ${t.body}`, mine, business.brands);
+  const ranked = [...rankScripts(usable.filter(t => stageOf(t) === stage), lead).filter(r => !r.out), ...jurus]
+    // A script for another of your businesses stays in the list, but is never put in for you.
+    .sort((a, b) => Number(other(a.t)) - Number(other(b.t)) || Number(!!b.t.isDefault) - Number(!!a.t.isDefault) || b.score - a.score);
+  const fill = (t: PitchTemplate) => t.id.startsWith("jurus_") ? t.body : fillTemplate(t.body, leadData(lead, business));
   return { all, usable, ranked, fill, businessName: business.name };
 }
 
