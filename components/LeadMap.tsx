@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { waLinkTarget } from "@/lib/waVia";
 import dynamic from "next/dynamic";
 import type { LeadGeo } from "@/lib/geo";
 import { QUADRANTS, Quadrant, SCORE_LINE, levelOf, quadrantOf, valueLineOf } from "@/lib/score";
@@ -207,7 +208,7 @@ export default function LeadMap({ leads, onOpen, onAll, onAdd, onImport }: { lea
               <div style={{ marginTop: 14, display: "flex", gap: 8 }}>
                 <button onClick={() => onOpen(sel.id)} style={{ flex: 1, height: 42, border: 0, borderRadius: 999, background: "#005eb0", color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Buka lead</button>
                 {sel.phone
-                  ? <a href={waLink(sel.phone, "")} target="_blank" rel="noreferrer" style={{ flex: 1, height: 42, borderRadius: 999, background: "var(--glass-btn)", color: "var(--app-text)", fontSize: 14, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}>Chat</a>
+                  ? <a href={waLink(sel.phone, "")} target={waLinkTarget()} rel="noreferrer" style={{ flex: 1, height: 42, borderRadius: 999, background: "var(--glass-btn)", color: "var(--app-text)", fontSize: 14, fontWeight: 600, display: "flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }}>Chat</a>
                   : <button disabled title="Belum ada nomor HP di lead ini" aria-label="Chat, belum ada nomor HP" style={{ flex: 1, height: 42, border: 0, borderRadius: 999, background: "var(--glass-btn)", color: "var(--app-muted)", fontSize: 14, fontWeight: 600, fontFamily: "inherit" }}>Chat</button>}
               </div>
             </div>

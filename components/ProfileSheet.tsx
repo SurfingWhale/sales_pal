@@ -10,6 +10,8 @@ import { btnMuted, btnPrimary, font } from "@/components/ui";
 import { authFetch } from "@/lib/authFetch";
 import AccessAdmin from "@/components/AccessAdmin";
 import BusinessEditor from "@/components/BusinessEditor";
+import WaViaPicker from "@/components/WaViaPicker";
+import { WA_LABEL, useWaVia } from "@/lib/waVia";
 import { Business, accountsOf } from "@/lib/billing";
 import { canEditCatalog, useSpace } from "@/lib/space";
 
@@ -94,6 +96,8 @@ export default function ProfileSheet({ uid, name, email, version, isDark, onThem
   const space = useSpace();
   const canBiz = canEditCatalog(space);
   const [biz, setBiz] = useState(false);
+  const waVia = useWaVia();
+  const [waPick, setWaPick] = useState(false);
   const nAcc = accountsOf(business).length;
   // Wider than a phone, it opens as a popover under the button that opened it,
   // like the bell's (globals.css .sp-popover); a phone keeps the full-screen sheet.
@@ -182,6 +186,7 @@ export default function ProfileSheet({ uid, name, email, version, isDark, onThem
         <div style={caption}>Aplikasi</div>
         <div style={group}>
           <Row icon="bolt" tint="#0f172a" label="Akses AI" hint="Sambungin Claude buat ngatur SalesPal kamu" trailing={<Chevron />} onClick={() => { window.location.href = "/izin-ai"; }} />
+          <Row icon="chat" tint="#087347" label="Kirim WhatsApp lewat" hint={WA_LABEL[waVia]} trailing={<Chevron />} onClick={() => setWaPick(true)} />
           <Row icon={isDark ? "moon" : "sun"} tint="#5b5bd6" label="Tampilan" hint={isDark ? "Gelap" : "Terang"} trailing={<Switch on={isDark} />} onClick={onTheme} pressed={isDark} />
           <Row icon="bell" tint="#c2410c" label="Notifikasi pagi" hint={push ? pushHint[push] : "Cek…"}
             trailing={push === "on" || push === "off" ? <Switch on={push === "on"} /> : undefined}
@@ -209,6 +214,7 @@ export default function ProfileSheet({ uid, name, email, version, isDark, onThem
         {picking && <AvatarPicker uid={uid} current={avatar} name={name || email} onClose={() => setPicking(false)} />}
         {admining && <AccessAdmin onClose={() => setAdmining(false)} />}
         {biz && <BusinessEditor onClose={() => setBiz(false)} />}
+        {waPick && <WaViaPicker onClose={() => setWaPick(false)} />}
       </div>
     </div>
   );

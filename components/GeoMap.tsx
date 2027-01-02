@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { waLinkTarget } from "@/lib/waVia";
 import type { Map as MlMap, Marker as MlMarker } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import Icon from "@/components/Icon";
@@ -358,7 +359,7 @@ export default function GeoMap({ leads, onOpen, tilt = true }: { leads: GeoLead[
           <div className="sp-geo-acts">
             <button onClick={() => onOpen(s.id)} style={{ background: "#005eb0", color: "#fff" }}>Buka lead</button>
             <a href={routeUrl(s.geo)} target="_blank" rel="noreferrer" style={{ background: "var(--glass-btn)", color: "var(--app-text)" }}><Icon name="map" size={15} />Rute</a>
-            {s.phone && <a href={waLink(s.phone, "")} target="_blank" rel="noreferrer" style={{ background: "var(--glass-btn)", color: "var(--app-text)" }}><Icon name="chat" size={15} />Chat</a>}
+            {s.phone && <a href={waLink(s.phone, "")} target={waLinkTarget()} rel="noreferrer" style={{ background: "var(--glass-btn)", color: "var(--app-text)" }}><Icon name="chat" size={15} />Chat</a>}
           </div>
         </div>
       )}

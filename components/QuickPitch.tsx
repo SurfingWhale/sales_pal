@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { openWa, waUrl } from "@/lib/waVia";
 import { onSnapshot, setDoc, deleteDoc } from "firebase/firestore";
 import Icon from "@/components/Icon";
 import { canEditCatalog, spaceCol, spaceDoc, useSpace } from "@/lib/space";
@@ -78,7 +79,7 @@ export default function QuickPitch({ hideButton = false }: { hideButton?: boolea
     }, () => setCopyFail(t.id));
   }
   function sendWA(t: Template) {
-    window.open("https://wa.me/?text=" + encodeURIComponent(render(t.body)), "_blank");
+    openWa(waUrl("", render(t.body)));
   }
   async function save() {
     if (!editing || !editing.title.trim() || !editing.body.trim() || !canEdit) return;

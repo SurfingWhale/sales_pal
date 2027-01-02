@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { waLinkTarget } from "@/lib/waVia";
 import LeadMap, { MapLead } from "@/components/LeadMap";
 import Icon, { IconName } from "@/components/Icon";
 import { longDate, waLink } from "@/lib/billing";
@@ -484,7 +485,7 @@ export default function Beranda({ now, todo, numbers, mapLeads, onOpenLead, onIm
                   })()}
                   <div className="sp-task-acts">
                     {t.wa && t.phone
-                      ? <a href={waLink(t.phone, t.text)} target="_blank" rel="noreferrer" onClick={() => { if (t.onSent) setAsking([...withoutTodo(asking, t.key), t]); }} className="sp-btn line">{t.action}</a>
+                      ? <a href={waLink(t.phone, t.text)} target={waLinkTarget()} rel="noreferrer" onClick={() => { if (t.onSent) setAsking([...withoutTodo(asking, t.key), t]); }} className="sp-btn line">{t.action}</a>
                       : <button onClick={t.open} className="sp-btn line">{t.action}</button>}
                     {t.snooze && <button onClick={t.snooze} className="sp-btn ghost">Tunda</button>}
                     {t.wa && t.phone && <button onClick={t.open} className="sp-btn ghost">Buka</button>}

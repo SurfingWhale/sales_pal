@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { onSnapshot } from "firebase/firestore";
 import { Space, spaceDoc } from "@/lib/space";
 import { daysBetween, today } from "@/lib/billing";
+import { waUrl } from "@/lib/waVia";
 
 export const PLATFORMS = ["Threads", "IG", "WA", "Lainnya"] as const;
 export type Platform = (typeof PLATFORMS)[number];
@@ -148,7 +149,7 @@ export function fill(body: string, target: string): string {
 // WhatsApp straight to the target when the target is a number.
 export function waLinkFor(target: string, text: string): string {
   const digits = /^\+?[0-9][0-9 -]{6,}$/.test(target.trim()) ? target.replace(/\D/g, "").replace(/^0/, "62") : "";
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
+  return waUrl(digits, text);
 }
 
 // Where a hunt lands in Leads.

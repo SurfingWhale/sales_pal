@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { waLinkTarget } from "@/lib/waVia";
 import { authFetch } from "@/lib/authFetch";
 import { useSpace } from "@/lib/space";
 import { waLink } from "@/lib/billing";
@@ -82,7 +83,7 @@ function FoundCard({ row, on, copied, tpl, me, asking, sent, busy, onToggle, onC
           {worst && <p style={{ fontSize: 13, color: "var(--app-sub)", margin: "8px 0 0" }}>“{snippet(worst.text)}” · {worst.rating}★</p>}
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
             <button onClick={() => onCopy(p)} style={{ ...chip, minHeight: 44, fontWeight: 700, color: copied ? "var(--ok)" : "var(--app-text)" }}>{copied ? "✓ Tersalin" : "Salin pesan"}</button>
-            {p.phone && <a href={waLink(p.phone, opener(tpl, p, p.weak, me))} target="_blank" rel="noreferrer" onClick={() => onWa(p.id)} style={{ ...chip, minHeight: 44, display: "inline-flex", alignItems: "center", textDecoration: "none", fontWeight: 700, background: "#25D366", color: WA_INK, border: 0 }}>Kirim WA</a>}
+            {p.phone && <a href={waLink(p.phone, opener(tpl, p, p.weak, me))} target={waLinkTarget()} rel="noreferrer" onClick={() => onWa(p.id)} style={{ ...chip, minHeight: 44, display: "inline-flex", alignItems: "center", textDecoration: "none", fontWeight: 700, background: "#25D366", color: WA_INK, border: 0 }}>Kirim WA</a>}
           </div>
           {sent && <div role="status" style={{ fontSize: 13, fontWeight: 600, color: "var(--ok)", marginTop: 8 }}>✓ Chat dicatat. Diingetin follow-up {sent}.</div>}
           {asking && !sent && (

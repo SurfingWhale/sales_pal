@@ -1,6 +1,7 @@
 "use client";
 
 import Icon from "@/components/Icon";
+import { openWa, waLinkTarget } from "@/lib/waVia";
 import { type CSSProperties, type Dispatch, type SetStateAction, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { deleteDoc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { Invoice, Quote, addDays, daysBetween, longDate, today, useBusiness, useSpaceCollection } from "@/lib/billing";
@@ -379,7 +380,7 @@ export default function Hunting({ hunts, goal, onOpenScripts, journey, leads, ou
       copy(text, key, setCopiedId);
       window.open(sendOut.url, "_blank", "noopener");
     } else {
-      window.open(waLinkFor(target, text), "_blank");
+      openWa(waLinkFor(target, text));
     }
     if (!target.trim()) {
       setPasteMsg("Isi target dulu biar kecatat.");
@@ -439,7 +440,7 @@ export default function Hunting({ hunts, goal, onOpenScripts, journey, leads, ou
     const out = sendFor(p);
     if (how === "copy") copy(text, `th_${p.id}`, setCopiedId);
     else if (how === "open" && out.url) { copy(text, `th_${p.id}`, setCopiedId); window.open(out.url, "_blank", "noopener"); }
-    else window.open(waLinkFor(p.handle, text), "_blank");
+    else openWa(waLinkFor(p.handle, text));
   }
 
   const threadSend = (p: Prospect, t: PitchTemplate | null, text: string) => ({
@@ -1068,7 +1069,7 @@ export default function Hunting({ hunts, goal, onOpenScripts, journey, leads, ou
                             {copiedReply === key ? "✓ Tersalin" : "Copy"}
                           </button>
                           {h.platform === "WA"
-                            ? <a href={waLinkFor(h.target, text)} target="_blank" rel="noreferrer" className="sp-tap" style={{ ...chip, minHeight: 36, display: "inline-flex", alignItems: "center", textDecoration: "none", fontWeight: 700, background: btnWA.background, color: btnWA.color, border: "none" }}>Kirim WA</a>
+                            ? <a href={waLinkFor(h.target, text)} target={waLinkTarget()} rel="noreferrer" className="sp-tap" style={{ ...chip, minHeight: 36, display: "inline-flex", alignItems: "center", textDecoration: "none", fontWeight: 700, background: btnWA.background, color: btnWA.color, border: "none" }}>Kirim WA</a>
                             : h.url && <a href={h.url} target="_blank" rel="noreferrer" className="sp-tap" style={{ ...chip, minHeight: 36, display: "inline-flex", alignItems: "center", textDecoration: "none", color: "var(--app-text)" }}>Buka profil ↗</a>}
                         </div>
                         {copyFail === key && <div role="status" style={{ fontSize: 12, color: "color-mix(in srgb, #ff9900 55%, var(--app-text))", marginTop: 6 }}>Gagal menyalin. Pilih teks di atas, lalu salin manual.</div>}

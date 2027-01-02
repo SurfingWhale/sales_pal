@@ -1262,8 +1262,11 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
       )}
 
       {sendRun && (
-        <SendQueue queue={sendRun} space={`${space.kind}:${space.id}`}
-          onSent={async id => { const l = leads.find(x => x.id === id); if (l) await logContact(l, QUEUE_SEND); }}
+        <SendQueue space={`${space.kind}:${space.id}`}
+          // The run is fixed when it starts; each lead is read live, so one recorded
+          // on another device shows as sent. A message made here (not saved) stays.
+          queue={sendRun.map(r => { const x = leads.find(l => l.id === r.id); return x ? { ...r, ...x, draft: x.draft?.text ? x.draft : r.draft } : r; })}
+          onSent={async id => { const l = leads.find(x => x.id === id); return l ? logContact(l, QUEUE_SEND) : undefined; }}
           onDrop={id => updateDoc(spaceDoc(space, "leads", id), { draft: { text: "", at: Date.now() } })}
           onClose={() => setSendRun(null)} />
       )}

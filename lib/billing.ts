@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { collection, doc, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { waUrl } from "@/lib/waVia";
 import { Space, SpaceCollection, spaceDoc, spaceQuery } from "@/lib/space";
 import type { SiteId, SitePrice } from "@/lib/sites";
 import { mapsUrl, validGeo, type LeadGeo } from "@/lib/geo";
@@ -474,9 +475,9 @@ export function waNumber(phone: string): string {
   return d;
 }
 
+// Opens in the WhatsApp picked under Kirim WhatsApp lewat (lib/waVia.ts).
 export function waLink(phone: string, text: string): string {
-  const n = waNumber(phone);
-  return `https://wa.me/${n}?text=${encodeURIComponent(text)}`;
+  return waUrl(waNumber(phone), text);
 }
 
 function itemLines(items: LineItem[]): string[] {

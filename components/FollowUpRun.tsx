@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { waLinkTarget } from "@/lib/waVia";
 import { addDays, daysBetween, longDate, today, waLink, waNumber } from "@/lib/billing";
 import type { QueryLead } from "@/lib/leadQuery";
 import { btnMuted, btnPrimary, chip, font } from "@/components/ui";
@@ -118,7 +119,7 @@ export default function FollowUpRun<T extends QueryLead>({ queue, live, onSent, 
               {counted && <p role="status" style={{ margin: "16px 0 0", fontSize: 14, fontWeight: 600, color: "var(--ok)" }}>✓ Kecatat kekirim hari ini</p>}
               <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
                 {hasPhone
-                  ? <a href={waLink(l.phone, greet)} target="_blank" rel="noreferrer" onClick={() => setWaOpen(true)} style={{ ...btnPrimary, flex: 1, minHeight: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", background: "#25D366", color: "#0b141a" }}>Chat WhatsApp</a>
+                  ? <a href={waLink(l.phone, greet)} target={waLinkTarget()} rel="noreferrer" onClick={() => setWaOpen(true)} style={{ ...btnPrimary, flex: 1, minHeight: 48, display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", background: "#25D366", color: "#0b141a" }}>Chat WhatsApp</a>
                   : <button onClick={() => onOpen(l.id)} style={{ ...btnMuted, flex: 1, minHeight: 48 }}>Belum ada nomor · buka lead</button>}
                 {hasPhone && <a href={`tel:${l.phone.replace(/[^\d+]/g, "")}`} style={{ ...btnMuted, minHeight: 48, display: "inline-flex", alignItems: "center", textDecoration: "none" }}>Telepon</a>}
               </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { waLinkTarget } from "@/lib/waVia";
 import type { PitchTemplate } from "@/lib/hunting";
 import { type Business, useBusiness, useSpaceCollection, waLink } from "@/lib/billing";
 import { useSpace } from "@/lib/space";
@@ -211,7 +212,7 @@ export default function ChatPicker({ lead, wide, draft, next, onSend, onManage }
             </button>
             {lead.phone ? (
               ready
-                ? <a href={waLink(lead.phone, text)} target="_blank" rel="noreferrer" onClick={() => setStep("sent")} style={big}><Icon name="chat" size={18} stroke={1.8} />Kirim di WhatsApp</a>
+                ? <a href={waLink(lead.phone, text)} target={waLinkTarget()} rel="noreferrer" onClick={() => setStep("sent")} style={big}><Icon name="chat" size={18} stroke={1.8} />Kirim di WhatsApp</a>
                 : <button type="button" disabled style={{ ...big, opacity: 0.5 }}>Kirim di WhatsApp</button>
             ) : lead.email ? (
               <a href={`mailto:${lead.email}?body=${encodeURIComponent(text)}`} onClick={() => setStep("sent")} style={big}>Kirim lewat email</a>

@@ -8,6 +8,7 @@
 // step is the send: it's logged at once, with Batal to take it back.
 
 import { useEffect, useState, type ReactNode } from "react";
+import { openWa } from "@/lib/waVia";
 import { waLink, waNumber } from "@/lib/billing";
 import { sharePdfs } from "@/lib/pdfDoc";
 import { btnMuted, btnPrimary, chip, font, inputStyle, modalBox, WA_INK } from "@/components/ui";
@@ -50,9 +51,9 @@ export default function WaSendSheet({ title, who, phone, text: first, makeFiles,
     catch { setIsLogged(false); setMsg("Gagal dicatat. Cek koneksi lalu coba lagi."); }
   }
 
-  async function openWa() {
+  async function openWaChat() {
     try { await navigator.clipboard?.writeText(text); } catch { /* the link carries the words anyway */ }
-    window.open(waLink(phone, text), "_blank");
+    openWa(waLink(phone, text));
     setDone(d => ({ ...d, wa: true }));
     await log();
   }
@@ -110,7 +111,7 @@ export default function WaSendSheet({ title, who, phone, text: first, makeFiles,
         <div style={{ background: "var(--app-inner)", borderRadius: 14, overflow: "hidden", marginBottom: 12 }}>
           {step(1, "Buka chat di WhatsApp", hasPhone ? "Pesannya udah keisi (dan disalin). Kirim di sana, lalu balik ke sini." : "Nomor WA-nya belum ada. Salin pesannya, kirim manual.", done.wa,
             hasPhone
-              ? <button onClick={openWa} style={{ ...btnPrimary, minHeight: 44, background: "#25D366", color: WA_INK, flexShrink: 0 }}>Buka WA</button>
+              ? <button onClick={openWaChat} style={{ ...btnPrimary, minHeight: 44, background: "#25D366", color: WA_INK, flexShrink: 0 }}>Buka WA</button>
               : <button onClick={copyText} style={{ ...chip, minHeight: 44, fontWeight: 700, flexShrink: 0, color: "var(--app-text)" }}>Salin</button>)}
           {makeFiles && step(2, files ? `Lampirkan PDF (${files.length})` : "Lampirkan PDF", fileErr || (files ? "Pilih WhatsApp di share sheet, lalu chat yang sama." : "Menyiapkan PDF…"), done.pdf,
             <button onClick={attach} disabled={!files} aria-busy={!files} style={{ ...chip, minHeight: 44, fontWeight: 700, flexShrink: 0, color: "var(--app-text)", opacity: files ? 1 : 0.6 }}>Bagikan PDF</button>)}

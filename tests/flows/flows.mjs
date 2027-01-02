@@ -1462,45 +1462,126 @@ export const flows = [
     },
   },
   {
-    name: "antrean kirim: prepared messages, one by one, capped by today's target",
+    name: "antrean kirim: Buka di WhatsApp records it right away, Belum kekirim takes it back, Daftar shows what went out",
     async run(t) {
       const { page } = t;
       await page.context().route(/wa\.me|api\.whatsapp\.com/, r => r.fulfill({ status: 200, contentType: "text/html", body: "ok" }));
       const lead = (name, n, extra = {}) => ({ name, contact: "", phone: `08120000010${n}`, email: "", category: "F&B", source: "GMaps", status: "Cold", notes: "", value: 0, lastContact: "", draft: { text: `Halo ${name}, lagi butuh foto?`, at: n }, ...extra });
       const sheet = page.getByRole("dialog", { name: "Antrean kirim" });
+      const count = (txt) => sheet.getByText(txt, { exact: true }).waitFor();
+      const note = sheet.getByRole("status", { name: "Kiriman terakhir" });
+      const row = (name) => sheet.getByRole("list", { name: "Daftar antrean" }).getByRole("listitem").filter({ hasText: name });
       await t.step("only leads with a message, a number and an open deal are queued", async () => {
         const u = `users/${await uidOf(t.project, await signup(t))}`;
         await seedDocs(t.project, [
-          [`${u}/leads/q_1`, lead("Kopi Satu", 1)], [`${u}/leads/q_2`, lead("Kopi Dua", 2)], [`${u}/leads/q_3`, lead("Kopi Tiga", 3)],
+          [`${u}/leads/q_1`, lead("Kopi Satu", 1)], [`${u}/leads/q_2`, lead("Kopi Dua", 2)], [`${u}/leads/q_3`, lead("Kopi Tiga", 3)], [`${u}/leads/q_6`, lead("Kopi Empat", 6)],
           [`${u}/leads/q_4`, lead("Kopi Gugur", 4, { status: "Lost" })], [`${u}/leads/q_5`, lead("Tanpa Nomor", 5, { phone: "" })],
         ]);
         await go(page, "Jualan", "Leads");
-        await page.getByRole("button", { name: /^Antrean kirim 3$/ }).click();
-        await sheet.getByText("1 dari 3").waitFor();
+        await page.getByRole("button", { name: /^Antrean kirim 4$/ }).click();
+        await count("1 dari 4 · 0 terkirim");
         await t.audit("Antrean kirim: pesan");
       });
-      await t.step("WhatsApp opens on their number with the edited text; Udah goes to the next lead", async () => {
+      await t.step("Buka di WhatsApp opens their chat with the edited text, records it, and the next lead is up", async () => {
         await sheet.getByLabel("Isi pesan, bisa diedit").fill("Halo Kopi Satu, versi edit");
         const link = sheet.getByRole("link", { name: "Buka di WhatsApp" });
         const href = decodeURIComponent(await link.getAttribute("href"));
         if (href !== "https://wa.me/6281200000101?text=Halo Kopi Satu, versi edit") throw new Error(`wrong link: ${href}`);
-        const [pop] = await Promise.all([page.waitForEvent("popup"), link.click()]); await pop.close();
-        await t.audit("Antrean kirim: udah kekirim?");
-        await sheet.getByRole("button", { name: "Udah, lanjut ke Kopi Dua" }).click();
-        await sheet.getByText("2 dari 3").waitFor();
+        const [pop] = await Promise.all([page.waitForEvent("popup"), link.click()]);
+        // The chat of the lead that was clicked, not the next one on screen.
+        if (!decodeURIComponent(pop.url()).startsWith("https://wa.me/6281200000101?text=Halo Kopi Satu, versi edit")) throw new Error(`opened ${pop.url()}`);
+        await pop.close();
+        await count("2 dari 4 · 1 terkirim");
+        await note.getByText(/^✓ Kopi Satu dicatat terkirim \d\d\.\d\d$/).waitFor();
+        await sheet.getByText("Kopi Dua", { exact: true }).waitFor();
+        await t.audit("Antrean kirim: dicatat, lanjut");
       });
-      await t.step("Belum records nothing; Hapus pesan and Lewati dulu move on", async () => {
+      await t.step("Belum kekirim takes it back and shows it again; a second open records it once", async () => {
+        await note.getByRole("button", { name: "Belum kekirim" }).click();
+        await count("1 dari 4 · 0 terkirim");
+        await sheet.getByText("Kopi Satu", { exact: true }).waitFor();
         const [pop] = await Promise.all([page.waitForEvent("popup"), sheet.getByRole("link", { name: "Buka di WhatsApp" }).click()]); await pop.close();
-        await sheet.getByRole("button", { name: "Belum, balik ke pesan" }).click();
-        await sheet.getByRole("button", { name: "Hapus pesan" }).click();
-        await sheet.getByText("3 dari 3").waitFor();
+        await count("2 dari 4 · 1 terkirim");
+      });
+      await t.step("Lewati dulu, Catat aja (sent without opening) and Hapus pesan", async () => {
         await sheet.getByRole("button", { name: "Lewati dulu" }).click();
-        await sheet.getByText("1 kekirim. Kalau ada yang bales, tandai di lead-nya.").waitFor();
+        await count("3 dari 4 · 1 terkirim");
+        await sheet.getByRole("button", { name: "Udah kekirim dari WhatsApp? Catat aja" }).click();
+        await count("4 dari 4 · 2 terkirim");
+        await sheet.getByRole("button", { name: "Hapus pesan" }).click();
+        await sheet.getByText("2 kekirim. Kalau ada yang bales, tandai di lead-nya.").waitFor();
+      });
+      await t.step("Daftar: what went out and what didn't, and one taken back from there", async () => {
+        await row("Kopi Satu").getByText(/^Terkirim \d\d\.\d\d$/).waitFor();
+        await row("Kopi Dua").getByText("Dilewati", { exact: true }).waitFor();
+        await row("Kopi Tiga").getByText(/^Terkirim \d\d\.\d\d$/).waitFor();
+        await row("Kopi Empat").getByText("Dihapus", { exact: true }).waitFor();
+        await t.audit("Antrean kirim: daftar");
+        await row("Kopi Tiga").getByRole("button", { name: "Belum kekirim ke Kopi Tiga" }).click();
+        await count("3 dari 4 · 1 terkirim");
+        await sheet.getByRole("button", { name: "Udah kekirim dari WhatsApp? Catat aja" }).click();
+        await sheet.getByText("2 kekirim. Kalau ada yang bales, tandai di lead-nya.").waitFor();
         await sheet.getByRole("button", { name: "Selesai" }).click();
       });
-      await t.step("one is left, and exactly one send was recorded", async () => {
-        await page.getByRole("button", { name: /^Antrean kirim 1$/ }).waitFor();
-        await page.getByRole("group", { name: "Tampilan cepat" }).getByRole("button", { name: /^Dikontak\s*1$/ }).waitFor();
+      await t.step("the skipped one is left, exactly two sends were recorded, and a sent lead isn't offered again", async () => {
+        await page.getByRole("button", { name: /^Antrean kirim 1$/ }).click();
+        await count("1 dari 1 · 0 terkirim");
+        await sheet.getByText("Kopi Dua", { exact: true }).waitFor();
+        await sheet.getByRole("button", { name: "Tutup" }).click();
+        await page.getByRole("group", { name: "Tampilan cepat" }).getByRole("button", { name: /^Dikontak\s*2$/ }).waitFor();
+      });
+    },
+  },
+  {
+    name: "kirim lewat: WhatsApp Web on a laptop, WhatsApp Business on Android, iPhone says why it can't",
+    async run(t) {
+      const { page } = t;
+      const sheet = page.getByRole("dialog", { name: "Antrean kirim" });
+      const picker = page.getByRole("dialog", { name: "Kirim WhatsApp lewat" });
+      const link = () => sheet.getByRole("link", { name: "Buka di WhatsApp" });
+      await t.step("a lead with a message waiting", async () => {
+        const u = `users/${await uidOf(t.project, await signup(t))}`;
+        await seedDocs(t.project, [[`${u}/leads/w_1`, { name: "Kopi Web", contact: "", phone: "081200000301", email: "", category: "F&B", source: "GMaps", status: "Cold", notes: "", value: 0, lastContact: "", draft: { text: "Halo Kopi Web", at: 1 } }]]);
+        await go(page, "Jualan", "Leads");
+        await page.getByRole("button", { name: /^Antrean kirim 1$/ }).click();
+        await sheet.getByText("Kebuka di Bawaan perangkat, langsung dicatat terkirim").waitFor();
+        if (!(await link().getAttribute("href")).startsWith("https://wa.me/6281200000301?text=")) throw new Error("default should stay wa.me");
+      });
+      await t.step("Ganti: the choices for this device", async () => {
+        await sheet.getByRole("button", { name: /^Ganti, kirim lewat/ }).click();
+        await picker.waitFor();
+        await t.audit("Kirim WhatsApp lewat");
+        if (await picker.getByRole("radio", { name: /^WhatsApp Web/ }).count()) {
+          await picker.getByRole("radio", { name: /^WhatsApp Web/ }).click();
+          await picker.getByRole("radio", { name: /^WhatsApp Web/, checked: true }).waitFor();
+          await picker.getByRole("button", { name: "Selesai" }).click();
+          const href = await link().getAttribute("href");
+          if (href !== "https://web.whatsapp.com/send?phone=6281200000301&text=Halo%20Kopi%20Web") throw new Error(`web link: ${href}`);
+          if ((await link().getAttribute("target")) !== "salespal-wa") throw new Error("WhatsApp Web should reuse one tab");
+          await sheet.getByText("Kebuka di WhatsApp Web, langsung dicatat terkirim").waitFor();
+        } else {
+          // iPhone: iOS picks the app; the sheet says so and what to do.
+          await picker.getByText(/^Di iPhone, app-nya dipilih iOS/).waitFor();
+          await picker.getByRole("button", { name: "Selesai" }).click();
+        }
+      });
+      await t.step("Android: WhatsApp Business opens by name, and the pick is in Profil too", async () => {
+        await page.addInitScript(() => Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36" }));
+        await page.reload();
+        await page.getByRole("button", { name: "Profil dan pengaturan" }).click();
+        const prof = page.getByRole("dialog", { name: "Profil & Pengaturan" });
+        // A pick made on another kind of device isn't offered here: back to the phone's own.
+        await prof.getByRole("button", { name: /^Kirim WhatsApp lewat\s*Bawaan perangkat/ }).click();
+        await picker.getByRole("radio", { name: /^WhatsApp Business/ }).click();
+        await picker.getByRole("button", { name: "Selesai" }).click();
+        await prof.getByRole("button", { name: /^Kirim WhatsApp lewat\s*WhatsApp Business/ }).waitFor();
+        await prof.getByRole("button", { name: "Tutup" }).click();
+        await go(page, "Jualan", "Leads");
+        await page.getByRole("button", { name: /^Antrean kirim 1$/ }).click();
+        const href = await link().getAttribute("href");
+        if (!href.startsWith("intent://send/?phone=6281200000301&text=Halo%20Kopi%20Web#Intent;scheme=whatsapp;package=com.whatsapp.w4b;S.browser_fallback_url=https%3A%2F%2Fwa.me%2F6281200000301")) throw new Error(`android link: ${href}`);
+        if ((await link().getAttribute("target")) !== "_self") throw new Error("an app link should stay on this page");
+        await sheet.getByRole("button", { name: "Tutup" }).click();
       });
     },
   },
