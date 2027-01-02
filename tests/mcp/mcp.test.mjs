@@ -12,10 +12,10 @@ const CB = "https://claude.ai/api/mcp/auth_callback";
 const NOW = Date.UTC(2026, 11, 26, 3, 0, 0);   // 26 Des 2026, 10.00 WIB
 let clock = NOW;
 
-function setup({ mayEnter = true } = {}) {
+function setup({ mayEnter = true, owner = "" } = {}) {
   const db = fakeDb();
   const users = { "tok-fauzy": { uid: "fauzy", email: "f@example.com", emailVerified: true }, "tok-other": { uid: "other", email: "o@example.com", emailVerified: true } };
-  const deps = { db, host: "salespal-alpha.vercel.app", verifyIdToken: async t => { if (!users[t]) throw new Error("bad"); return users[t]; }, mayEnter: async () => mayEnter, quota: async () => true, now: () => (clock += 1000) };
+  const deps = { db, host: "salespal-alpha.vercel.app", verifyIdToken: async t => { if (!users[t]) throw new Error("bad"); return users[t]; }, mayEnter: async () => mayEnter, quota: async () => true, isOwner: async uid => uid === owner, now: () => (clock += 1000) };
   const call = (route, { method = "POST", headers = {}, body } = {}) => handle(deps, route, { method, headers, body: body === undefined ? "" : JSON.stringify(body) });
   return { db, deps, call };
 }
@@ -200,6 +200,31 @@ test("packages: add, edit bumps version, a site-shown one needs boleh_ubah_situs
   assert.equal(env.db.store.get("users/fauzy/services/svc_2").sites.beuntamed.shown, true);
 });
 
+test("which site shows a package, and at what price, is the owner's to set", async () => {
+  const show = (x, more = {}) => ({ id: "svc_1", situs: [x], boleh_ubah_situs: true, alasan: "x", ...more });
+  const no = setup(); seed(no.db);
+  const n = await connect(no, "atur");
+  assert.ok(/owner/.test((await tool(no, n.access_token, "simpan_paket", show({ situs: "Visufavor", tampil: true }))).text));
+  const env = setup({ owner: "fauzy" }); seed(env.db);
+  const t = await connect(env, "atur"), call = a => tool(env, t.access_token, "simpan_paket", a), svc = () => env.db.store.get("users/fauzy/services/svc_1");
+  const was = svc(), logs = () => [...env.db.store].filter(([k]) => k.startsWith("users/fauzy/pricelistHistory/")).map(([, v]) => [v.field, v.old, v.new]);
+  assert.ok((await call(show({ situs: "Visufavor", tampil: true }, { boleh_ubah_situs: false }))).error);
+  assert.ok((await call(show({ situs: "Ngasal", tampil: true }))).error);
+  assert.equal(svc().sites, was.sites);
+  await call(show({ situs: "Visufavor", tampil: true }));
+  assert.deepEqual(svc().sites.visufavor, { shown: true, linked: true, from: was.price });
+  await call(show({ situs: "Visufavor", tampil: true, harga: 900000 }));
+  assert.deepEqual(svc().sites.visufavor, { shown: true, linked: false, from: 900000 });
+  const row = (await tool(env, t.access_token, "lihat_paket", {})).json.paket.find(p => p.id === "svc_1");
+  assert.deepEqual(row.situs, [{ situs: "Visufavor", harga: 900000, ikut_harga_salespal: false }]);
+  const off = (await call(show({ situs: "Visufavor", tampil: false }))).json;
+  assert.equal(svc().sites.visufavor.shown, false);
+  assert.equal(svc().price, was.price);
+  assert.deepEqual(logs(), [["site:visufavor", null, was.price], ["site:visufavor", was.price, 900000], ["site:visufavor", 900000, null]]);
+  assert.ok(!(await tool(env, t.access_token, "urungkan", { perubahan_id: off.perubahan_id })).error);
+  assert.equal(svc().sites.visufavor.shown, true);
+});
+
 test("quotes and invoices: drafts with numbers, kop frozen, payments, status, undo keeps the logo", async () => {
   const env = setup(); seed(env.db);
   const t = await connect(env, "atur");
@@ -357,7 +382,7 @@ test("a member reads only their own rows; a viewer and a non-member read nothing
   for (const n of ["cari_lead", "lihat_paket", "lihat_script"]) assert.ok((await tool(env, t.access_token, n, { ruang: "g_tim" })).error, n);
 });
 
-test("nothing but a prepared message writes to a guild", async () => {
+test("leads in a guild can't be added or edited", async () => {
   const env = setup(); seed(env.db); seedGuild(env.db, "leader");
   const t = await connect(env, "atur", true);
   const before = JSON.stringify([...env.db.store].filter(([k]) => k.startsWith("guilds/")));
@@ -398,5 +423,54 @@ test("siapkan_pesan needs the atur grant and the guild tick", async () => {
     const env = setup(); seed(env.db); seedGuild(env.db, "leader");
     const t = await connect(env, scope, guild);
     assert.ok((await tool(env, t.access_token, "siapkan_pesan", { ruang: "g_tim", pesan: [{ id: "mine", isi: "Halo" }], alasan: "x" })).error, scope);
+  }
+});
+
+test("a guild's Leader sets prices, costs and the business profile; bank details stay out of reach", async () => {
+  const env = setup(); seed(env.db); seedGuild(env.db, "officer");
+  const get = p => env.db.store.get(`guilds/g_tim/${p}`);
+  env.db.store.set("guilds/g_tim/services/s1", { name: "Paket A", price: 300000, unit: "per project", category: "Foto", description: "", sites: { contoh: { shown: true, linked: true, from: 0 } }, parts: [{ componentId: "k1", qty: 1 }] });
+  env.db.store.set("guilds/g_tim/components/k1", { name: "Kamera", kind: "Alat", unit: "sesi", cost: 15000000, price: 300000 });
+  env.db.store.set("guilds/g_tim/settings/business", { name: "Tim", accountNo: "1234567890", bank: "BCA" });
+  const t = await connect(env, "atur", true), call = (n, a) => tool(env, t.access_token, n, { ruang: "g_tim", alasan: "x", ...a });
+  // Shown on a site: asks first.
+  assert.ok(/situs/.test((await call("simpan_paket", { id: "s1", harga: 500000 })).text));
+  assert.ok((await call("simpan_paket", { id: "s1", hpp: 1 })).error);   // its cost comes from its parts
+  const price = (await call("simpan_paket", { id: "s1", harga: 500000, boleh_ubah_situs: true })).json;
+  assert.equal(get("services/s1").price, 500000);
+  assert.ok(get("services/s1").sites.contoh.shown);
+  // Gear: cost per job, not its whole price.
+  assert.ok((await call("simpan_komponen", { id: "k1", alat: { harga_beli: 15000000, jumlah_job: 0 } })).error);
+  assert.equal((await call("simpan_komponen", { id: "k1", alat: { harga_beli: 15000000, harga_jual_lagi: 5000000, jumlah_job: 100 } })).json.modal, 100000);
+  const list = (await call("lihat_paket", {})).json ?? (await tool(env, t.access_token, "lihat_paket", { ruang: "g_tim" })).json;
+  assert.deepEqual([list.paket[0].hpp, list.paket[0].margin_persen, list.komponen[0].modal], [100000, 80, 100000]);
+  await call("ubah_profil_bisnis", { nama: "Tim Baru" });
+  const line = { nama: "Contoh Food", jualan: "foto menu", pasar: ["Makanan & minuman"], link: "https://food.test", area: "Jakarta", pembeda: "edit manual", contoh: [{ judul: "menu Kopi Contoh", link: "https://food.test/kopi", pasar: ["Makanan & minuman"] }] };
+  assert.ok((await call("ubah_profil_bisnis", { lini_bisnis: [{ ...line, contoh: [{ judul: "x", link: "ngasal" }] }] })).error);
+  assert.ok((await call("ubah_profil_bisnis", { lini_bisnis: [{ ...line, link: "javascript:x" }] })).error);
+  assert.ok((await call("ubah_profil_bisnis", { lini_bisnis: [{ ...line, pasar: ["Ngasal"] }] })).error);
+  await call("ubah_profil_bisnis", { lini_bisnis: [line] });
+  assert.deepEqual(get("settings/business").brands, [{ name: "Contoh Food", sells: "foto menu", markets: ["menu"], link: "https://food.test", area: "Jakarta", edge: "edit manual", samples: [{ title: "menu Kopi Contoh", link: "https://food.test/kopi", markets: ["menu"] }] }]);
+  assert.deepEqual((await tool(env, t.access_token, "lihat_profil_bisnis", { ruang: "g_tim" })).json.lini_bisnis, [line]);
+  assert.deepEqual([get("settings/business").name, get("settings/business").accountNo], ["Tim Baru", "1234567890"]);
+  // Undo restores the price and adds to the price history, never removes from it.
+  const history = () => [...env.db.store].filter(([k]) => k.startsWith("guilds/g_tim/pricelistHistory/"));
+  assert.equal(history().length, 1);
+  assert.ok(!(await tool(env, t.access_token, "urungkan", { perubahan_id: price.perubahan_id })).error);
+  assert.equal(get("services/s1").price, 300000);
+  assert.equal(history().length, 2);
+  assert.equal([...env.db.store].filter(([k]) => /^users\/fauzy\/(components|pricelistHistory)\//.test(k)).length, 0);
+});
+
+test("a member or viewer can't change a guild's prices, costs or profile, nor undo them", async () => {
+  for (const role of ["member", "viewer"]) {
+    const env = setup(); seed(env.db); seedGuild(env.db, "leader");
+    const t = await connect(env, "atur", true), call = (n, a) => tool(env, t.access_token, n, { ruang: "g_tim", alasan: "x", ...a });
+    const made = (await call("simpan_komponen", { nama: "Transport", modal: 50000 })).json;
+    env.db.store.set("guilds/g_tim/members/fauzy", { uid: "fauzy", role });
+    const before = JSON.stringify([...env.db.store].filter(([k]) => k.startsWith("guilds/")));
+    for (const [n, a] of [["simpan_paket", { nama: "X", harga: 1 }], ["simpan_komponen", { nama: "X", modal: 1 }], ["ubah_profil_bisnis", { nama: "X" }]]) assert.ok((await call(n, a)).error, `${role} ${n}`);
+    assert.ok((await tool(env, t.access_token, "urungkan", { perubahan_id: made.perubahan_id })).error, role);
+    assert.equal(JSON.stringify([...env.db.store].filter(([k]) => k.startsWith("guilds/"))), before, role);
   }
 });

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Business, Invoice, Quote, balance, useBusiness, dpAmount, longDate, paid, rupiah, subtotal, total } from "@/lib/billing";
+import { Business, Invoice, Quote, balance, dpAmount, longDate, paid, rupiah, subtotal, total } from "@/lib/billing";
 import { canEditCatalog, useSpace } from "@/lib/space";
 import { fullDay } from "@/lib/when";
 import { mapsUrl, validGeo } from "@/lib/geo";
@@ -30,10 +30,9 @@ export default function PrintSheet(props: Props) {
   const q = isQuote ? (props.data as Quote) : null;
   const spot = validGeo(data.venueGeo) ? data.venueGeo : undefined;
   const space = useSpace();
-  const [kop, setKop] = useState(false);
   // Kop & logo edits the live letterhead (for new documents), never this
   // document's frozen copy.
-  const live = useBusiness(space);
+  const [kop, setKop] = useState(false);
   const canEdit = canEditCatalog(space);
   const doc = (isQuote ? { kind: "quote", data: q! } : { kind: "invoice", data: inv! }) as Doc;
   const [pdf, setPdf] = useState<Blob | null>(null);
@@ -209,7 +208,7 @@ export default function PrintSheet(props: Props) {
           )}
         </div>
       </div>
-      {kop && <div onClick={e => e.stopPropagation()}><BusinessEditor business={live} onClose={() => setKop(false)} /></div>}
+      {kop && <div onClick={e => e.stopPropagation()}><BusinessEditor onClose={() => setKop(false)} /></div>}
     </div>,
     document.body
   );

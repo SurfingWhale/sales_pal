@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PitchTemplate } from "@/lib/hunting";
-import { useBusiness, useSpaceCollection, waLink } from "@/lib/billing";
+import { type Business, useBusiness, useSpaceCollection, waLink } from "@/lib/billing";
 import { useSpace } from "@/lib/space";
 import { STAGES, Stage, brandOf, fillTemplate, stageOf, workflowOf, leadData } from "@/lib/templates";
 import { rankScripts } from "@/lib/scriptPick";
 import { addPending, release, removePending } from "@/lib/pendingSend";
 import { SITES } from "@/lib/sites";
 import { kindOf } from "@/lib/businessKind";
-import { angleOf, openers, portfolioIn } from "@/lib/playbook.mjs";
+import { brandFor, forOtherBrand, linkFor, openers, sampleFor } from "@/lib/playbook.mjs";
 import Icon from "@/components/Icon";
 import { ink } from "@/components/ui";
 
@@ -47,15 +47,17 @@ export function leadStage(l: ChatLead): Stage {
 const BRAND_KEY = "sp-script-brand";
 const savedBrand = () => { try { return localStorage.getItem(BRAND_KEY) || ""; } catch { return ""; } };
 
-// One studio, several sites: the one that shows this kind of work, then the
-// studio's own, then any. Links come from your scripts, so none is made up.
-function portfolioFor(category: string, name: string, studio: string, scripts: PitchTemplate[]): string {
-  const angle = angleOf({ category, name })?.id || "";
-  const link = (id?: string) => id ? portfolioIn(scripts.filter(t => brandOf(t) === id).map(t => t.body)) : "";
-  return link(SITES.find(s => (s.shows as readonly string[]).includes(angle))?.id)
-    || link(SITES.find(s => s.name.toLowerCase() === studio.trim().toLowerCase())?.id)
-    || portfolioIn(scripts.map(t => t.body));
+type Me = Pick<Business, "name" | "brands">;
+const typeOf = (l: ChatLead) => ({ name: l.name, category: l.kindText || l.category || "" });
+
+// The opener for a lead nobody has written to, for Antrean kirim.
+export function openerFor(lead: { name: string; category: string; pain?: string }, business: Business, scripts: PitchTemplate[]): string {
+  if (kindOf(business).id !== "foto-video") return "";
+  return openers(lead, { business: business.name, portfolio: portfolioFor(lead, business, scripts.filter(t => !t.archived)), sample: sampleFor(lead, business.brands, business.name) }).find(j => j.stage === "intro")?.body || "";
 }
+
+const portfolioFor = (lead: { name: string; category: string }, me: Me, scripts: PitchTemplate[]) =>
+  linkFor(lead, { brands: me.brands, studio: me.name, bodies: scripts.map(t => t.body) });
 
 function useScripts(lead: ChatLead, stage: Stage, brand: string) {
   const space = useSpace();
@@ -66,11 +68,14 @@ function useScripts(lead: ChatLead, stage: Stage, brand: string) {
   // a script you tagged for that type still come first.
   // The studio signs it; the link is the site that shows that kind of work.
   const jurus = kindOf(business).id !== "foto-video" ? [] : openers(
-    { name: lead.name, category: lead.kindText || lead.category || "", pain: lead.pain },
-    { business: business.name, portfolio: portfolioFor(lead.kindText || lead.category || "", lead.name, business.name, usable) },
+    { ...typeOf(lead), pain: lead.pain },
+    { business: business.name, portfolio: portfolioFor(typeOf(lead), business, usable), sample: sampleFor(typeOf(lead), business.brands, business.name) },
   ).filter(j => j.stage === stage).map(({ why, ...t }) => ({ t: t as PitchTemplate, score: 8, why, out: false }));
+  const mine = brandFor(typeOf(lead), business.brands, business.name);
+  const other = (t: PitchTemplate) => forOtherBrand(`${t.title} ${t.body}`, mine, business.brands);
   const ranked = [...rankScripts(usable.filter(t => stageOf(t) === stage), lead).filter(r => !r.out), ...jurus]
-    .sort((a, b) => Number(!!b.t.isDefault) - Number(!!a.t.isDefault) || b.score - a.score);
+    // A script for another of your businesses stays in the list, but is never put in for you.
+    .sort((a, b) => Number(other(a.t)) - Number(other(b.t)) || Number(!!b.t.isDefault) - Number(!!a.t.isDefault) || b.score - a.score);
   const fill = (t: PitchTemplate) => t.id.startsWith("jurus_") ? t.body : fillTemplate(t.body, leadData(lead, business));
   return { all, usable, ranked, fill, businessName: business.name };
 }

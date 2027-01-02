@@ -9,7 +9,7 @@ import WaImport, { WaPatch } from "@/components/WaImport";
 import { Score } from "@/lib/score";
 import { LeadProfile, guessArchetype, hasProfile, objectionTypeOf, scriptsFor } from "@/lib/profile";
 import { archetypes, objections } from "@/lib/salespal-data";
-import { addDays, longDate, rupiah, today, useSpaceCollection, type Service } from "@/lib/billing";
+import { addDays, longDate, rupiah, today, useBusiness, useSpaceCollection, type Service } from "@/lib/billing";
 import { useSpace } from "@/lib/space";
 import { CATEGORIES, SOURCES, STATUSES, STATUS_COLOR, parseRupiah, statusWord } from "@/lib/leadEdit";
 import { LeadGeo, routeUrl, validGeo } from "@/lib/geo";
@@ -20,7 +20,7 @@ import ScriptManager from "@/components/ScriptManager";
 import LeadHistory from "@/components/LeadHistory";
 import { categoryOf } from "@/lib/scriptPick";
 import { ANSWERS, answerText, lowestPrice } from "@/lib/playbook.mjs";
-import { useKind } from "@/lib/businessKind";
+import { kindOf } from "@/lib/businessKind";
 import type { HistoryItem } from "@/lib/leadHistory";
 import { missingOf, standOf } from "@/lib/leadStand";
 
@@ -483,8 +483,10 @@ export function LeadPage({ lead, score, actions, onClose, shareFile, wide, start
   const [noted, setNoted] = useState(false);
   // After "Mereka bales": what they said, and the reply that fits (lib/playbook).
   const [answering, setAnswering] = useState(false);
-  const photo = useKind().id === "foto-video";
-  const lowest = lowestPrice(useSpaceCollection<Service>(useSpace(), "services"));
+  const space = useSpace();
+  const business = useBusiness(space);
+  const photo = kindOf(business).id === "foto-video";
+  const lowest = lowestPrice(useSpaceCollection<Service>(space, "services"));
   async function answer(a: (typeof ANSWERS)[number]) {
     setAnswering(false);
     write({ text: answerText(a.id, { name: lead.name, category: p.wa?.category || lead.category }, lowest ? rupiah(lowest) : ""), what: `Balas: ${a.label}` });

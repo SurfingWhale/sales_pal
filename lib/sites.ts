@@ -6,11 +6,10 @@
 export const MARGIN_TARGET = 30;
 
 // The sites that read the pricelist (creative-hub standards/pricelist.md).
-// shows: the kinds of business whose photos it shows (lib/playbook ANGLES ids).
 export const SITES = [
-  { id: "visufavor", name: "Visufavor", shows: ["menu", "produk"] },
-  { id: "untmd-sports", name: "UNTMD Sports", shows: ["kelas"] },
-  { id: "beuntamed", name: "BeUntamed", shows: [] },
+  { id: "visufavor", name: "Visufavor" },
+  { id: "untmd-sports", name: "UNTMD Sports" },
+  { id: "beuntamed", name: "BeUntamed" },
 ] as const;
 export type SiteId = (typeof SITES)[number]["id"];
 export const isSiteId = (v: unknown): v is SiteId => SITES.some(x => x.id === v);

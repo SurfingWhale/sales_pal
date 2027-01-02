@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { setDoc } from "firebase/firestore";
+import { useEffect, useState } from "react";
+import { onSnapshot, setDoc } from "firebase/firestore";
 import { canEditCatalog, spaceDoc, useSpace } from "@/lib/space";
-import { BankAccount, Business, DocDefaults, EMPTY_BUSINESS, accountsOf } from "@/lib/billing";
+import { BankAccount, Brand, BrandSample, Business, DocDefaults, EMPTY_BUSINESS, accountsOf } from "@/lib/billing";
 import { DEFAULT_NDA, DEFAULT_SPK, DEFAULT_SPK_TITLE } from "@/lib/agreements";
 import { logoImage } from "@/lib/image";
+import { ANGLES } from "@/lib/playbook.mjs";
 import { KINDS, KIND_IDS, KindId, addStarter, isKind, isLegacy } from "@/lib/businessKind";
 import { btnMuted, btnPrimary, chip, font, inputStyle, label, modalBox } from "@/components/ui";
 
@@ -15,11 +16,37 @@ import { btnMuted, btnPrimary, chip, font, inputStyle, label, modalBox } from "@
 // kirim TNC"; QA 17 Des: "setting profile bisa masuk mode bisnis").
 const NO_ACCOUNT: BankAccount = { bank: "", accountNo: "", accountName: "", label: "" };
 
-export default function BusinessEditor({ business, onClose }: { business: Business; onClose: () => void }) {
+// Saving writes the whole profile, so the form opens only on the saved one: a
+// form opened before it loaded would put blanks over the logo and accounts.
+export default function BusinessEditor({ onClose }: { onClose: () => void }) {
+  const space = useSpace();
+  const [saved, setSaved] = useState<Business | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => onSnapshot(spaceDoc(space, "settings", "business"), { includeMetadataChanges: true }, snap => {
+    // Offline with nothing kept here: not the same as an empty profile.
+    if (!snap.exists() && snap.metadata.fromCache) return;
+    setSaved(cur => cur || { ...EMPTY_BUSINESS, ...(snap.data() as Partial<Business> | undefined) });
+  }, () => setFailed(true)),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [space.kind, space.id]);
+  if (saved) return <Form business={saved} onClose={onClose} />;
+  return (
+    <div className="modal-overlay" onClick={onClose} style={{ zIndex: 160 }}>
+      <div role="dialog" aria-modal="true" aria-label="Memuat profil bisnis" onClick={e => e.stopPropagation()} style={{ ...modalBox, display: "grid", gap: 16 }}>
+        <p role={failed ? "alert" : "status"} style={{ margin: 0, fontSize: 14 }}>{failed ? "Profil bisnis gagal dibuka. Cek koneksi lalu coba lagi." : "Memuat profil bisnis…"}</p>
+        <button type="button" onClick={onClose} style={btnMuted}>Tutup</button>
+      </div>
+    </div>
+  );
+}
+
+function Form({ business, onClose }: { business: Business; onClose: () => void }) {
   const space = useSpace();
   const [b, setB] = useState<Business>({ ...EMPTY_BUSINESS, ...business });
   const [accounts, setAccounts] = useState<BankAccount[]>(() => { const a = accountsOf(business); return a.length ? a.map(x => ({ ...NO_ACCOUNT, ...x })) : [{ ...NO_ACCOUNT }]; });
   const setAccount = (i: number, p: Partial<BankAccount>) => setAccounts(cur => cur.map((a, n) => (n === i ? { ...a, ...p } : a)));
+  const brands = b.brands || [];
+  const setBrand = (i: number, p: Partial<Brand>) => setB({ ...b, brands: brands.map((x, n) => (n === i ? { ...x, ...p } : x)) });
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   // Jenis bisnis: what it was (a workspace from before reads as Foto & video,
@@ -37,6 +64,11 @@ export default function BusinessEditor({ business, onClose }: { business: Busine
   }
 
   async function save() {
+    const url = (v: string) => (v.trim() && !/^https?:\/\//i.test(v.trim()) ? `https://${v.trim()}` : v.trim());
+    const lines = brands.map(x => ({ name: x.name.trim(), sells: x.sells.trim(), markets: x.markets, link: url(x.link), area: x.area?.trim() || "", edge: x.edge?.trim() || "",
+      samples: (x.samples || []).map(s => ({ title: s.title.trim(), link: url(s.link), markets: s.markets })).filter(s => s.title && s.link) }))
+      .filter(x => x.name || x.sells || x.link);
+    if (lines.some(x => !x.name)) { setMsg("Isi nama tiap lini bisnis dulu."); return; }
     setBusy(true);
     try {
       // The first account is the main one, kept in the old single fields too
@@ -44,7 +76,7 @@ export default function BusinessEditor({ business, onClose }: { business: Busine
       const list = accounts.map(a => ({ bank: a.bank.trim(), accountNo: a.accountNo.trim(), accountName: a.accountName.trim(), ...(a.label?.trim() ? { label: a.label.trim() } : {}) }))
         .filter(a => a.bank || a.accountNo);
       const main = list[0] || { bank: "", accountNo: "", accountName: "" };
-      const out: Business = { ...b, accounts: list, bank: main.bank, accountNo: main.accountNo, accountName: main.accountName, ...(kind ? { kind } : {}) };
+      const out: Business = { ...b, accounts: list, bank: main.bank, accountNo: main.accountNo, accountName: main.accountName, brands: lines, ...(kind ? { kind } : {}) };
       if (brings && kind) {
         const { spk } = await addStarter(space, kind, b.docs);
         if (spk) out.docs = { ...(out.docs || {}), spkTemplate: spk };
@@ -122,6 +154,73 @@ export default function BusinessEditor({ business, onClose }: { business: Busine
           {field("phone", "WhatsApp", "0812…", "auto", "tel")}
           {field("email", "Email", "halo@contoh.id", "auto", "email")}
           {field("address", "Alamat di kop", "mis. Jl. Contoh No. 1, Jakarta Selatan", "1/-1")}
+
+          <div style={{ gridColumn: "1/-1", marginTop: 12 }}>
+            <div style={{ fontSize: 15, fontWeight: 700 }}>Lini bisnis</div>
+            <div style={{ fontSize: 12, color: "var(--app-muted)", marginTop: 2 }}>Bisnis di bawah nama ini: jualan apa, ke siapa, link-nya. Dipakai buat milih script dan link yang pas per lead. Ga dicetak.</div>
+          </div>
+          {brands.length > 0 && <div role="list" aria-label="Lini bisnis" style={{ gridColumn: "1/-1", display: "flex", flexDirection: "column", gap: 10 }}>
+            {brands.map((x, i) => (
+              <div key={i} role="listitem" style={{ display: "grid", gap: 8, padding: 12, borderRadius: 12, background: "var(--app-inner)" }}>
+                <div>
+                  <label htmlFor={`biz-line-name-${i}`} style={label}>Nama lini {i + 1}</label>
+                  <input id={`biz-line-name-${i}`} value={x.name} onChange={e => setBrand(i, { name: e.target.value })} style={inputStyle} placeholder="mis. Studio Contoh Food" />
+                </div>
+                <div>
+                  <label htmlFor={`biz-line-sells-${i}`} style={label}>Jualan jasa apa</label>
+                  <input id={`biz-line-sells-${i}`} value={x.sells} onChange={e => setBrand(i, { sells: e.target.value })} style={inputStyle} placeholder="mis. foto menu & produk" />
+                </div>
+                <div>
+                  <label htmlFor={`biz-line-link-${i}`} style={label}>Link situs</label>
+                  <input id={`biz-line-link-${i}`} type="url" inputMode="url" autoCapitalize="none" value={x.link} onChange={e => setBrand(i, { link: e.target.value })} style={inputStyle} placeholder="https://contoh.id" />
+                </div>
+                <div role="group" aria-label={`Pasar lini ${i + 1}`}>
+                  <div style={label}>Pasarnya siapa</div>
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    {ANGLES.map(a => {
+                      const on = x.markets.includes(a.id);
+                      return <button key={a.id} type="button" aria-pressed={on} onClick={() => setBrand(i, { markets: on ? x.markets.filter(m => m !== a.id) : [...x.markets, a.id] })}
+                        style={{ ...chip, minHeight: 44, background: on ? "#005eb0" : "var(--app-card)", color: on ? "#fff" : "var(--app-text)", borderColor: on ? "#005eb0" : "var(--app-border)" }}>{a.label}</button>;
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor={`biz-line-area-${i}`} style={label}>Area kerja</label>
+                  <input id={`biz-line-area-${i}`} value={x.area || ""} onChange={e => setBrand(i, { area: e.target.value })} style={inputStyle} placeholder="mis. Bintaro & Jakarta Selatan" />
+                </div>
+                <div>
+                  <label htmlFor={`biz-line-edge-${i}`} style={label}>Kenapa milih kamu</label>
+                  <input id={`biz-line-edge-${i}`} value={x.edge || ""} onChange={e => setBrand(i, { edge: e.target.value })} style={inputStyle} placeholder="mis. standby sepanjang sesi, edit manual" />
+                </div>
+                {(x.samples || []).map((s, k) => {
+                  const setSample = (p: Partial<BrandSample>) => setBrand(i, { samples: x.samples!.map((y, n) => (n === k ? { ...y, ...p } : y)) });
+                  return (
+                    <div key={k} role="group" aria-label={`Contoh kerjaan ${k + 1}, lini ${i + 1}`} style={{ display: "grid", gap: 8, paddingTop: 10, borderTop: "1px solid var(--app-border)" }}>
+                      <div>
+                        <label htmlFor={`biz-line-${i}-sample-${k}`} style={label}>Contoh kerjaan {k + 1}</label>
+                        <input id={`biz-line-${i}-sample-${k}`} value={s.title} onChange={e => setSample({ title: e.target.value })} style={inputStyle} placeholder="mis. acara yoga Studio Contoh" />
+                      </div>
+                      <div>
+                        <label htmlFor={`biz-line-${i}-sample-link-${k}`} style={label}>Link contohnya</label>
+                        <input id={`biz-line-${i}-sample-link-${k}`} type="url" inputMode="url" autoCapitalize="none" value={s.link} onChange={e => setSample({ link: e.target.value })} style={inputStyle} placeholder="https://contoh.id/kerjaan" />
+                      </div>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                        {ANGLES.filter(a => x.markets.includes(a.id)).map(a => {
+                          const on = s.markets.includes(a.id);
+                          return <button key={a.id} type="button" aria-pressed={on} onClick={() => setSample({ markets: on ? s.markets.filter(m => m !== a.id) : [...s.markets, a.id] })}
+                            style={{ ...chip, minHeight: 44, background: on ? "#005eb0" : "var(--app-card)", color: on ? "#fff" : "var(--app-text)", borderColor: on ? "#005eb0" : "var(--app-border)" }}>{a.label}</button>;
+                        })}
+                        <button type="button" onClick={() => setBrand(i, { samples: x.samples!.filter((_, n) => n !== k) })} aria-label={`Hapus contoh ${k + 1}, lini ${i + 1}`} style={{ ...chip, minHeight: 44, color: "var(--app-text)" }}>Hapus contoh</button>
+                      </div>
+                    </div>
+                  );
+                })}
+                <button type="button" onClick={() => setBrand(i, { samples: [...(x.samples || []), { title: "", link: "", markets: x.markets.slice(0, 1) }] })} style={{ ...chip, justifySelf: "start", minHeight: 44, fontWeight: 700, color: "var(--brand-text)" }}>+ Contoh kerjaan</button>
+                <button type="button" onClick={() => setB({ ...b, brands: brands.filter((_, n) => n !== i) })} aria-label={`Hapus lini ${i + 1}`} style={{ ...chip, justifySelf: "start", minHeight: 44, color: "var(--app-text)" }}>Hapus</button>
+              </div>
+            ))}
+          </div>}
+          <button type="button" onClick={() => setB({ ...b, brands: [...brands, { name: "", sells: "", markets: [], link: "" }] })} style={{ ...chip, gridColumn: "1/-1", justifySelf: "start", minHeight: 44, fontWeight: 700, color: "var(--brand-text)" }}>+ Tambah lini bisnis</button>
 
           <div style={{ gridColumn: "1/-1", marginTop: 12 }}>
             <div style={{ fontSize: 15, fontWeight: 700 }}>Rekening</div>

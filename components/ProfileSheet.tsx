@@ -208,7 +208,7 @@ export default function ProfileSheet({ uid, name, email, version, isDark, onThem
       <div style={{ display: "contents" }} onClick={e => e.stopPropagation()}>
         {picking && <AvatarPicker uid={uid} current={avatar} name={name || email} onClose={() => setPicking(false)} />}
         {admining && <AccessAdmin onClose={() => setAdmining(false)} />}
-        {biz && <BusinessEditor business={business} onClose={() => setBiz(false)} />}
+        {biz && <BusinessEditor onClose={() => setBiz(false)} />}
       </div>
     </div>
   );

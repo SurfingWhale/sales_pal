@@ -24,7 +24,7 @@ export default function Services({ services, components, templates, history, bus
   // In a guild the catalog is the team's: Leader and Officer keep it.
   const canEdit = canEditCatalog(space);
   const [editing, setEditing] = useState<Draft | null>(null);
-  const [profile, setProfile] = useState<Business | null>(null);
+  const [profile, setProfile] = useState(false);
   const [filter, setFilter] = useState("All");
   const [deleting, setDeleting] = useState<Service | null>(null);
   const [busy, setBusy] = useState(false);
@@ -96,7 +96,7 @@ export default function Services({ services, components, templates, history, bus
           <div style={subheading}>Daftar jasa yang kamu jual. Dipakai buat nyusun penawaran.</div>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {canEdit && <button onClick={() => setProfile(business)} style={btnGhost}>Kop & logo</button>}
+          {canEdit && <button onClick={() => setProfile(true)} style={btnGhost}>Kop & logo</button>}
           {canEdit && <button onClick={() => edit(BLANK)} style={btnPrimary}>+ Paket</button>}
         </div>
       </div>
@@ -104,7 +104,7 @@ export default function Services({ services, components, templates, history, bus
       {!profileReady && (
         <div style={{ background: "#ff99000d", border: "1px solid #ff990040", borderRadius: 10, padding: 14, marginBottom: 20, fontSize: 12, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
           <span><b>Lengkapi info bisnis</b> — nama, WA, dan rekening muncul di penawaran & invoice.</span>
-          {canEdit && <button onClick={() => setProfile(business)} style={{ ...chip, color: "color-mix(in srgb, #ff9900 55%, var(--app-text))", borderColor: "#ff990060" }}>Isi sekarang</button>}
+          {canEdit && <button onClick={() => setProfile(true)} style={{ ...chip, color: "color-mix(in srgb, #ff9900 55%, var(--app-text))", borderColor: "#ff990060" }}>Isi sekarang</button>}
         </div>
       )}
 
@@ -254,7 +254,7 @@ export default function Services({ services, components, templates, history, bus
       <ComponentCatalog components={components} space={space} canEdit={canEdit} />
       <QuoteTemplateList templates={templates} space={space} canEdit={canEdit} />
 
-      {profile && <BusinessEditor business={profile} onClose={() => setProfile(null)} />}
+      {profile && <BusinessEditor onClose={() => setProfile(false)} />}
 
       {deleting && (
         <ConfirmSheet title="Hapus paket?" onConfirm={() => remove(deleting.id)} onClose={() => setDeleting(null)}>

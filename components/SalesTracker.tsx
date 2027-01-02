@@ -39,7 +39,8 @@ import HuntBar from "@/components/HuntBar";
 import OccupancyCalendar from "@/components/OccupancyCalendar";
 import FollowUpRun from "@/components/FollowUpRun";
 import SendQueue, { QUEUE_SEND } from "@/components/SendQueue";
-import { draftQueue, roomToday, type LeadDraft } from "@/lib/sendQueue";
+import { openerFor } from "@/components/ChatPicker";
+import { draftQueue, freshQueue, roomToday, type LeadDraft } from "@/lib/sendQueue";
 import { SORTS, Sort, VIEWS, View as LeadView, followUpQueue, inView, matches, sortLeads } from "@/lib/leadQuery";
 import ClientHub from "@/components/ClientHub";
 import SalesReport from "@/components/SalesReport";
@@ -50,7 +51,7 @@ import TeamDashboard from "@/components/TeamDashboard";
 import LeadSources from "@/components/LeadSources";
 import InboundBox from "@/components/InboundBox";
 import ModalA11y from "@/components/ModalA11y";
-import { Hunt, useClosingTarget, useHuntGoal } from "@/lib/hunting";
+import { Hunt, type PitchTemplate, useClosingTarget, useHuntGoal } from "@/lib/hunting";
 import { JOURNEY_STEPS, Prospect, journeyStep, queue, statusColor as prospectColor, statusLabel, view } from "@/lib/prospects";
 import { profileUrl } from "@/lib/threads";
 import { recordSend, useHuntSession, useProspects, useStrategy } from "@/lib/prospectStore";
@@ -59,7 +60,7 @@ import type { PendingSend } from "@/lib/pendingSend";
 import { InboundLead, isMember, leadFromInbound, leadIdFor, mergeInbound } from "@/lib/inbound";
 import { Job, deliveryText, followUpText, jobTask } from "@/lib/job";
 import { jobFields } from "@/components/JobPanel";
-import { Component, Invoice, PriceChange, Quote, QuoteTemplate, Service, addDays, balance, daysBetween, invoiceState, owed, longDate, rupiah, today, total, useBusiness, useSpaceCollection, waLink } from "@/lib/billing";
+import { Component, Invoice, PriceChange, Quote, QuoteTemplate, Service, addDays, balance, daysBetween, invoiceState, owed, longDate, rupiah, today, total, useBusinessLive, useSpaceCollection, useSpaceCollectionLive, waLink } from "@/lib/billing";
 import { useConfirm } from "@/components/ConfirmSheet";
 import { LeadGeo, validGeo } from "@/lib/geo";
 
@@ -292,9 +293,10 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
   const priceHistory = useSpaceCollection<PriceChange>(space, "pricelistHistory");
   const quotes = useSpaceCollection<Quote>(space, "quotes");
   const invoices = useSpaceCollection<Invoice>(space, "invoices");
-  const business = useBusiness(space);
+  const [business, businessReady] = useBusinessLive(space);
   const hunts = useSpaceCollection<Hunt>(space, "hunts");
   const huntGoal = useHuntGoal(space);
+  const [pitches, pitchesState] = useSpaceCollectionLive<PitchTemplate>(space, "pitchTemplates");
   const closingTarget = useClosingTarget(space);
   // Prospect journeys and the hunting session (PRD-009), shared by the bar,
   // Hunting and Perlu Ditindak.
@@ -629,7 +631,12 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
   const now = today();
   const sentToday = sentIn(hunts, outreach, space, now);
   const drafts = draftQueue(leads, space.me.uid);
-  const sendNow = drafts.slice(0, roomToday(huntGoal, sentToday));
+  const room = roomToday(huntGoal, sentToday);
+  // Messages prepared for someone first, then the day fills itself up,
+  // once the name and links the messages need are in.
+  const ready = drafts.slice(0, room);
+  const sendNow = activeTab !== "Leads" || !businessReady || pitchesState !== "ready" ? ready : [...ready, ...freshQueue(leads, space.me.uid, room - ready.length,
+    l => openerFor({ name: l.name, category: l.category, pain: l.profile?.pain }, business, pitches))];
   const soon = addDays(now, 3);
   // A prospect's line and the chat so far, for its card on Beranda.
   const journeyOf = (p: Prospect) => {
@@ -1006,8 +1013,8 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
                     <Icon name="play" size={14} />Antrean kirim <span className="tabnum" style={{ background: "rgba(0,0,0,0.28)", borderRadius: 999, padding: "1px 8px" }}>{sendNow.length}</span>
                   </button>
                 )}
-                {drafts.length > sendNow.length && (
-                  <p role="status" style={{ margin: 0, flex: "1 1 100%", fontSize: 13, color: "var(--app-muted)" }}>{drafts.length - sendNow.length} pesan nunggu besok, biar gak lewat target {huntGoal} per hari.</p>
+                {drafts.length > ready.length && (
+                  <p role="status" style={{ margin: 0, flex: "1 1 100%", fontSize: 13, color: "var(--app-muted)" }}>{drafts.length - ready.length} pesan nunggu besok, biar gak lewat target {huntGoal} per hari.</p>
                 )}
                 {dueLeads.length > 0 && (
                   <button onClick={() => setFuRun(dueLeads)} style={{ display: "inline-flex", alignItems: "center", gap: 8, height: 44, padding: "0 18px", border: 0, borderRadius: 999, background: "#005eb0", color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
@@ -1257,7 +1264,7 @@ function Tracker({ user, space, spaces, chooseSpace }: { user: User; space: Spac
       {sendRun && (
         <SendQueue queue={sendRun} space={`${space.kind}:${space.id}`}
           onSent={async id => { const l = leads.find(x => x.id === id); if (l) await logContact(l, QUEUE_SEND); }}
-          onDrop={id => updateDoc(spaceDoc(space, "leads", id), { draft: deleteField() })}
+          onDrop={id => updateDoc(spaceDoc(space, "leads", id), { draft: { text: "", at: Date.now() } })}
           onClose={() => setSendRun(null)} />
       )}
       {fuRun && (
