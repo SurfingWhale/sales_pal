@@ -9,6 +9,7 @@ import { spaceDoc, stamp, useSpace } from "@/lib/space";
 import { today } from "@/lib/billing";
 import { FormNote, useDiscard, useSave } from "@/components/FormGuard";
 import { badge, btnMuted, btnPrimary, card, font, heading, ink, inputStyle, label, modalBox, subheading } from "@/components/ui";
+import { useKind } from "@/lib/businessKind";
 
 export interface Outreach {
   id: string; leadName: string; type: string; date: string; subject: string;
@@ -59,6 +60,7 @@ const blankOut = () => ({ leadName: "", type: "Email", subject: "", status: "Sen
 
 export function OutreachTab({ outreach }: { outreach: Outreach[] }) {
   const space = useSpace();
+  const ph = useKind().ph;
   const [draft, setDraft] = useState<ReturnType<typeof blankOut> | null>(null);
   const save = useSave();
   const [close, ask] = useDiscard(!!draft && !!(draft.leadName.trim() || draft.subject.trim()), () => setDraft(null), "Outreach ini");
@@ -115,7 +117,7 @@ export function OutreachTab({ outreach }: { outreach: Outreach[] }) {
             <label htmlFor="ou-name" style={label}>Nama lead / bisnis</label>
             <input id="ou-name" value={draft.leadName} onChange={e => setDraft({ ...draft, leadName: e.target.value })} placeholder="mis. Kopi Senja" style={{ ...inputStyle, marginBottom: 12 }} />
             <label htmlFor="ou-subject" style={label}>Subject / pesan pembuka</label>
-            <input id="ou-subject" value={draft.subject} onChange={e => setDraft({ ...draft, subject: e.target.value })} placeholder="mis. Halo kak, mau nawarin foto menu" style={{ ...inputStyle, marginBottom: 12 }} />
+            <input id="ou-subject" value={draft.subject} onChange={e => setDraft({ ...draft, subject: e.target.value })} placeholder={ph.dmSubject} style={{ ...inputStyle, marginBottom: 12 }} />
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <div style={{ minWidth: 0 }}>
                 <label htmlFor="ou-type" style={label}>Lewat</label>

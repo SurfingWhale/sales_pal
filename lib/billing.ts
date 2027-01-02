@@ -263,6 +263,7 @@ export interface Business {
   // the main one (the first here), which new invoices print by default.
   accounts?: BankAccount[];
   docs?: DocDefaults;      // copied into each new quote, then the quote's own
+  kind?: string;           // Jenis bisnis (lib/businessKind.ts); unset before it existed
 }
 
 // One place to transfer to: "BCA 123… a.n. Nama". label tells two apart
@@ -291,12 +292,12 @@ export interface DocDefaults {
 // What a sent quote carries of the defaults.
 export type DocTerms = Pick<DocDefaults, "dpWhen" | "finalWhen" | "revisions" | "cancellation">;
 
-export type Issuer = Omit<Business, "docs" | "accounts">;
+export type Issuer = Omit<Business, "docs" | "accounts" | "kind">;
 
 export const EMPTY_BUSINESS: Business = { name: "", phone: "", email: "", bank: "", accountNo: "", accountName: "", footer: "", tagline: "", logo: "", address: "" };
 
 export function issuerOf(b: Business, account?: BankAccount): Issuer {
-  const { docs: _docs, accounts: _accounts, ...rest } = b; // eslint-disable-line @typescript-eslint/no-unused-vars
+  const { docs: _docs, accounts: _accounts, kind: _kind, ...rest } = b; // eslint-disable-line @typescript-eslint/no-unused-vars
   const main = account || accountsOf(b)[0];
   return { ...EMPTY_BUSINESS, ...rest, ...(main ? { bank: main.bank, accountNo: main.accountNo, accountName: main.accountName } : {}) };
 }
@@ -556,16 +557,21 @@ export function useUserCollection<T extends { id: string }>(uid: string, name: s
 }
 
 export function useBusiness(space: Space): Business {
-  const [b, setB] = useState<Business>(EMPTY_BUSINESS);
+  return useBusinessLive(space)[0];
+}
+
+// The same, and whether the first snapshot has come in yet.
+export function useBusinessLive(space: Space): [Business, boolean] {
+  const [state, setState] = useState<[Business, boolean]>([EMPTY_BUSINESS, false]);
   const key = `${space.kind}:${space.id}`;
   useEffect(() => {
-    setB(EMPTY_BUSINESS);
+    setState([EMPTY_BUSINESS, false]);
     return onSnapshot(spaceDoc(space, "settings", "business"), snap => {
-      setB({ ...EMPTY_BUSINESS, ...(snap.data() as Partial<Business> | undefined) });
-    }, () => setB(EMPTY_BUSINESS));
+      setState([{ ...EMPTY_BUSINESS, ...(snap.data() as Partial<Business> | undefined) }, true]);
+    }, () => setState([EMPTY_BUSINESS, true]));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  return b;
+  return state;
 }
 
 // A collection in the current workspace — in a guild, a Member's own rows.

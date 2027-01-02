@@ -12,6 +12,7 @@ import { platformSource } from "@/lib/hunting";
 import { Prospect, convertPatch } from "@/lib/prospects";
 import { Counter, bump, clean, ctx, saveProspect, syncHunt } from "@/lib/prospectStore";
 import { btnMuted, btnPrimary, font, inputStyle, label, modalBox } from "@/components/ui";
+import { useKind } from "@/lib/businessKind";
 
 export default function ConvertSheet({ p, sessionId, onDone, onClose, onOpenLead }: {
   p: Prospect; sessionId?: string;
@@ -19,6 +20,7 @@ export default function ConvertSheet({ p, sessionId, onDone, onClose, onOpenLead
   onOpenLead?: (leadId: string) => void;   // "Buka lead" after saving (AMB-15)
 }) {
   const space = useSpace();
+  const ph = useKind().ph;
   const [f, setF] = useState({ business: p.name || "", phone: p.platform === "WA" ? p.handle : "", email: "", note: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -91,7 +93,7 @@ export default function ConvertSheet({ p, sessionId, onDone, onClose, onOpenLead
         <label htmlFor="cv-email" style={label}>Email</label>
         <input id="cv-email" type="email" value={f.email} onChange={e => setF({ ...f, email: e.target.value })} style={{ ...inputStyle, fontSize: 16, marginBottom: 12 }} />
         <label htmlFor="cv-note" style={label}>Catatan</label>
-        <input id="cv-note" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} placeholder="mis. butuh foto 20 menu, minggu depan" style={{ ...inputStyle, fontSize: 16, marginBottom: 16 }} />
+        <input id="cv-note" value={f.note} onChange={e => setF({ ...f, note: e.target.value })} placeholder={ph.needNote} style={{ ...inputStyle, fontSize: 16, marginBottom: 16 }} />
         {err && <div role="alert" style={{ fontSize: 13, color: "var(--hot)", marginBottom: 10 }}>{err}</div>}
         <div style={{ display: "flex", gap: 10 }}>
           <button onClick={onClose} disabled={busy} style={{ ...btnMuted, flex: 1, minHeight: 44 }}>Batal</button>

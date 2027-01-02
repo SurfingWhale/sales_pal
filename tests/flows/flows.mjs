@@ -173,6 +173,25 @@ export async function signup(t) {
   return email;
 }
 
+// Before Jenis bisnis every new account started with a food photographer's
+// first DMs. Flows about fitting a script to a post or a chat still start from
+// those, so they put them back over the neutral starters a new account gets.
+async function foodStarters(t, email) {
+  const { page, project } = t;
+  await go(page, "Jualan", "Leads");
+  await page.getByRole("button", { name: /Quick Pitch/ }).click();
+  const qp = page.locator(".modal-overlay").last();
+  await qp.getByText(/Aku buka jasa yang bisa bantu/).waitFor();
+  await qp.getByRole("button", { name: "Tutup" }).click();
+  const uid = await uidOf(project, email);
+  await seedDocs(project, [
+    [`users/${uid}/pitchTemplates/starter_jasa-lain_intro`, { stage: "intro", title: "Cold DM — Tawarin Jasa", body: "Halo {nama}! Aku fotografer makanan freelance 📸 Foto menu yang aesthetic bisa naikin order online. Boleh aku kirim portfolio + paket harga?" }],
+    [`users/${uid}/pitchTemplates/starter_jasa-lain_followup`, { stage: "followup", title: "Follow-up", body: "Hai {nama}, mau follow up penawaran foto menu kemarin. Minggu ini ada slot promo kalau tertarik 😊" }],
+  ]);
+  await page.reload();
+  await page.waitForURL("**/dashboard");
+}
+
 export async function go(page, place, tab) {
   await page.locator(".sp-nav-btn", { hasText: place }).click();
   if (tab) await page.locator(".sp-sub-btn", { hasText: new RegExp(`^${tab}$`) }).click();
@@ -747,7 +766,14 @@ export const flows = [
       const sent = () => picker().getByRole("button", { name: /^Udah, (catat|selesai dulu)$/ }).click();
       const send = async () => { await chat().click(); return picker().getByRole("link", { name: "Kirim di WhatsApp" }); };
       const note = () => page.getByRole("group", { name: "Catatan chat" });
-      await t.step("sign up and add a Cold lead", async () => { await signup(t); await addLead(page, "Sate Flow", { value: "5jt" }); });
+      await t.step("sign up and add a Cold lead", async () => {
+        const email = await signup(t);
+        // The workspace's own food script (the app's starters follow Jenis bisnis and say nothing about food).
+        const uid = await uidOf(t.project, email);
+        await seedDocs(t.project, [[`users/${uid}/pitchTemplates/fn_food`, { title: "Cold DM — Kuliner", stage: "intro",
+          body: "Halo {nama}! Aku fotografer makanan freelance 📸 Foto menu yang aesthetic bisa naikin order online. Boleh aku kirim portfolio + paket harga?" }]]);
+        await addLead(page, "Sate Flow", { value: "5jt" });
+      });
       await t.step("a script can be tagged for a type of business", async () => {
         await go(page, "Hunting");
         await page.getByRole("button", { name: "Menu tambah: target, template, script" }).click();
@@ -786,9 +812,9 @@ export const flows = [
         await picker().getByRole("radio", { name: "Intro" }).click();
         // An F&B lead: the script that speaks food is put in for them, and the one tagged Health isn't offered.
         await picker().getByRole("status", { name: "Dipilih otomatis" }).getByText(/buat F&B: .*nyebut makanan/).waitFor();
-        await picker().getByRole("button", { name: /^Cold DM — Tawarin Jasa.*Paling cocok/ }).waitFor();
+        await picker().getByRole("button", { name: /^Cold DM — Kuliner.*Paling cocok/ }).waitFor();
         if (await picker().getByRole("button", { name: /^Intro klinik Flow/ }).count()) throw new Error("a script tagged for Health was offered to an F&B lead");
-        await picker().getByRole("button", { name: /^Cold DM — Tawarin Jasa/ }).click();
+        await picker().getByRole("button", { name: /^Cold DM — Kuliner/ }).click();
         if (!(await picker().locator("#cp-text").inputValue()).startsWith("Halo Sate Flow! Aku fotografer")) throw new Error("the script did not fill in their name");
         await t.audit("Chat: pick a script");
         const [pop] = await Promise.all([page.waitForEvent("popup"), picker().getByRole("link", { name: "Kirim di WhatsApp" }).click()]);
@@ -1501,6 +1527,98 @@ export const flows = [
     },
   },
   {
+    name: "Jenis bisnis: a starter pack once, nothing of anyone else's business, an old workspace left as it is",
+    async run(t) {
+      const { page, project } = t;
+      const kinds = () => page.getByRole("radiogroup", { name: "Jenis bisnis" });
+      const openProfile = async () => {
+        await page.getByRole("button", { name: "Profil dan pengaturan" }).click();
+        await page.getByRole("button", { name: /^Profil bisnis/ }).click();
+        await kinds().waitFor();
+      };
+      const closeProfile = async (button) => {
+        await page.getByRole("button", { name: button }).click();
+        await page.locator("#biz-name").waitFor({ state: "detached" });
+        await page.getByRole("dialog", { name: "Profil & Pengaturan" }).getByRole("button", { name: "Tutup" }).click();
+      };
+      const pitch = () => page.locator(".modal-overlay").last();
+      let uid;
+      await t.step("a new account: no kind picked yet, no studio logos, neutral first DMs", async () => {
+        const email = await signup(t);
+        uid = await uidOf(project, email);
+        await go(page, "Jualan", "Leads");
+        await page.getByRole("button", { name: /Quick Pitch/ }).click();
+        await pitch().getByText(/^Halo kak! Aku buka jasa yang bisa bantu kebutuhan kamu/).waitFor();
+        if (await pitch().getByText(/foto menu|fotografer/).count()) throw new Error("a new account's first DM talks photography");
+        await pitch().getByRole("button", { name: "Tutup" }).click();
+        await openProfile();
+        if (await kinds().getByRole("radio", { checked: true }).count()) throw new Error("a kind was picked for a new account");
+        if (await page.getByRole("button", { name: /^Pakai logo/ }).count()) throw new Error("someone else's brand logo is offered");
+        await t.audit("Profil bisnis: Jenis bisnis");
+      });
+      await t.step("pick Desain: its packages and first DMs come in on save", async () => {
+        await kinds().getByRole("radio", { name: /^Desain/ }).click();
+        await page.getByRole("status").filter({ hasText: "Paket dan script contoh Desain ditambahin waktu disimpan" }).waitFor();
+        if ((await page.locator("#biz-tagline").getAttribute("placeholder")) !== "mis. Desain logo & konten sosmed") throw new Error("the tagline example is not Desain's");
+        await t.audit("Profil bisnis: Desain dipilih");
+        await closeProfile("Simpan profil bisnis");
+        await go(page, "Jualan", "Paket");
+        await page.getByText("Logo + panduan brand", { exact: true }).waitFor();
+        await page.getByText("Konten sosmed 12 post", { exact: true }).waitFor();
+        await page.getByText(/^Harga belum diisi/).first().waitFor();
+        await t.audit("Paket: contoh Desain");
+        await go(page, "Jualan", "Leads");
+        await page.getByRole("button", { name: /Quick Pitch/ }).click();
+        await pitch().getByText(/Aku desainer grafis/).waitFor();
+        // The neutral starters, untouched, gave way; nothing else went.
+        if (await pitch().getByText(/Aku buka jasa yang bisa bantu/).count()) throw new Error("the neutral first DM stayed next to Desain's");
+        await pitch().getByRole("button", { name: "Tutup" }).click();
+      });
+      await t.step("a package: Desain's categories, and one of your own", async () => {
+        await go(page, "Jualan", "Paket");
+        await page.getByRole("button", { name: "+ Paket" }).click();
+        const opts = await page.locator("#svc-cat option").allTextContents();
+        if (!opts.includes("Branding") || opts.includes("F&B")) throw new Error(`categories: ${opts.join(", ")}`);
+        if ((await page.locator("#svc-name").getAttribute("placeholder")) !== "mis. Logo — 3 konsep") throw new Error("the package name example is not Desain's");
+        await page.locator("#svc-name").fill("Ilustrasi buku anak");
+        await page.locator("#svc-price").fill("2500000");
+        await page.locator("#svc-cat").selectOption("__new");
+        await page.locator("input#svc-cat").fill("Ilustrasi");
+        await page.getByRole("button", { name: "Simpan", exact: true }).click();
+        await page.locator("#svc-name").waitFor({ state: "detached" });
+        await page.getByText("ILUSTRASI", { exact: true }).waitFor();
+      });
+      await t.step("Desain again brings nothing twice; a changed mind without saving adds nothing", async () => {
+        await openProfile();
+        await kinds().getByRole("radio", { name: /^Desain/, checked: true }).waitFor();
+        if (await page.getByRole("status").filter({ hasText: "ditambahin waktu disimpan" }).count()) throw new Error("the kind already picked offers its pack again");
+        await kinds().getByRole("radio", { name: /^Kursus/ }).click();
+        await page.getByRole("status").filter({ hasText: "Paket dan script contoh Kursus" }).waitFor();
+        await closeProfile("Batal");
+        await go(page, "Jualan", "Paket");
+        if (await page.getByText("Kelas privat 4 sesi", { exact: true }).count()) throw new Error("Kursus came in without a save");
+        if ((await page.getByText("Logo + panduan brand", { exact: true }).count()) !== 1) throw new Error("Desain's package is there twice");
+      });
+      await t.step("a workspace from before reads as Foto & video, and saving adds nothing to it", async () => {
+        // As it was before Jenis bisnis: a kop, no kind.
+        await seedDocs(project, [[`users/${uid}/settings/business`, { name: "Studio Lama", phone: "", email: "", bank: "", accountNo: "", accountName: "", footer: "", tagline: "Fotografi acara", logo: "", address: "" }]]);
+        await page.reload();
+        await page.waitForURL("**/dashboard");
+        // Open the editor once the kop has loaded, as a person would see it.
+        await page.getByRole("button", { name: "Profil dan pengaturan" }).click();
+        await page.getByRole("dialog", { name: "Profil & Pengaturan" }).getByText(/Studio Lama/).waitFor();
+        await page.getByRole("button", { name: /^Profil bisnis/ }).click();
+        await kinds().getByRole("radio", { name: /^Foto & video/, checked: true }).waitFor();
+        if (await page.getByRole("status").filter({ hasText: "ditambahin waktu disimpan" }).count()) throw new Error("an old workspace is offered a pack it didn't ask for");
+        if ((await page.locator("#biz-name").inputValue()) !== "Studio Lama") throw new Error("the kop changed");
+        await closeProfile("Simpan profil bisnis");
+        await go(page, "Jualan", "Paket");
+        await page.getByText("Ilustrasi buku anak", { exact: true }).waitFor();
+        if (await page.getByText("Sesi foto 2 jam", { exact: true }).count()) throw new Error("Foto & video examples were added to an old workspace");
+      });
+    },
+  },
+  {
     name: "sell: package → quote → accepted → invoice → DP",
     async run(t) {
       const { page } = t;
@@ -1509,7 +1627,7 @@ export const flows = [
       await t.step("fill in Info bisnis", async () => {
         await go(page, "Jualan", "Paket");
         await page.getByRole("button", { name: "Kop & logo" }).click();
-        await page.getByRole("button", { name: "Pakai logo Visufavor" }).click();
+        await modal(page).locator('input[type="file"]').setInputFiles(new URL("../../public/brand-logos/visufavor.png", import.meta.url).pathname);
         await modal(page).getByRole("img", { name: "Logo" }).waitFor();
         await page.locator("#biz-name").fill("Studio Flow");
         await page.locator("#biz-tagline").fill("Fotografi menu");
@@ -2329,12 +2447,12 @@ export const flows = [
       await t.step("close the lead", () => closeAll(page));
       await check("Profil", () => page.getByRole("button", { name: "Profil dan pengaturan" }).click());
       await check("Kop & logo", async () => { await go(page, "Jualan", "Paket"); await page.getByRole("button", { name: "Kop & logo" }).click(); }, { last: "Simpan profil bisnis" });
-      await t.step("a brand logo fills the letterhead", async () => {
+      await t.step("an uploaded logo fills the letterhead; no studio's logo is offered", async () => {
         await go(page, "Jualan", "Paket");
         await page.getByRole("button", { name: "Kop & logo" }).click();
-        await page.getByRole("button", { name: "Pakai logo Visufavor" }).click();
+        if (await page.getByRole("button", { name: /^Pakai logo/ }).count()) throw new Error("someone else's brand logo is offered");
+        await top().locator('input[type="file"]').setInputFiles(new URL("../../public/brand-logos/visufavor.png", import.meta.url).pathname);
         await top().getByRole("img", { name: "Logo" }).waitFor();
-        if (await page.locator("#biz-name").inputValue() !== "Visufavor") throw new Error("name not filled from the brand");
         await top().getByRole("button", { name: "Tutup" }).first().click();
         await page.locator("#biz-name").waitFor({ state: "detached" });
       });
@@ -2559,7 +2677,7 @@ export const flows = [
       // The list's view, picked from its title as in Notion.
       const pick = async (f) => { await pane(page, "Journey"); await page.getByLabel("Tampilan").selectOption(f); };
       let email = "";
-      await t.step("sign up and open Hunting", async () => { await mockUnfurl(page); email = await signup(t); await go(page, "Hunting"); await pane(page, "Journey"); await page.getByLabel("Tampilan").waitFor(); });
+      await t.step("sign up and open Hunting", async () => { await mockUnfurl(page); email = await signup(t); await foodStarters(t, email); await go(page, "Hunting"); await pane(page, "Journey"); await page.getByLabel("Tampilan").waitFor(); });
       await t.step("a post shared from Threads opens as a prospect with its words", async () => {
         // /share redirects to /dashboard, which then rewrites its own URL; waitForURL
         // reads that rewrite as an aborted navigation, so wait on the page instead.
@@ -3277,7 +3395,7 @@ export const flows = [
     name: "analisis chat: stage, script match and an adjusted reply, kept and deleted",
     async run(t) {
       const { page } = t;
-      await t.step("sign up and open Analisis Chat", async () => { await signup(t); await go(page, "Belajar", "Analisis Chat"); await page.locator("#ca-text").waitFor(); });
+      await t.step("sign up and open Analisis Chat", async () => { await foodStarters(t, await signup(t)); await go(page, "Belajar", "Analisis Chat"); await page.locator("#ca-text").waitFor(); });
       await t.step("two names and no seller: it asks who you are instead of guessing", async () => {
         await page.locator("#ca-text").fill("Raka: Halo kak, aku fotografer makanan. Boleh aku kirim portfolio?\nDita: Kami sudah punya fotografer langganan kak");
         await page.getByRole("button", { name: "Analisis", exact: true }).click();

@@ -4,6 +4,7 @@
 
 import { archetypes, objections, scriptMatrix } from "@/lib/salespal-data";
 import type { HuntStatus } from "@/lib/hunting";
+import { KINDS, type BusinessKind } from "@/lib/businessKind";
 
 export type Tone = "santai" | "formal";
 export const NEXT_STEP = "next";
@@ -14,35 +15,12 @@ export interface Reply {
   hint: string;   // who it suits, or why it works
 }
 
-// A positive answer: move towards a shoot, one step at a time.
-const NEXT_STEPS: Record<Tone, Reply[]> = {
-  santai: [
-    { key: "n1", text: "Makasih udah bales, {nama}! Biar pas, lagi butuh foto buat menu baru, sosmed, atau GoFood/GrabFood? Kira-kira berapa item?", hint: "Tanya kebutuhan dulu, jangan langsung harga." },
-    { key: "n2", text: "Aku kirim contoh hasil + daftar paketnya ya, {nama}. Tinggal pilih yang paling cocok, nanti aku sesuaikan.", hint: "Kasih bukti + pilihan, biar gampang bilang iya." },
-    { key: "n3", text: "Minggu ini aku masih ada slot. Mau aku bookin jadwal fotonya? Tinggal kabarin hari yang enak.", hint: "Ajak ke langkah konkret: jadwal." },
-  ],
-  formal: [
-    { key: "n1", text: "Terima kasih atas balasannya, {nama}. Boleh saya tahu kebutuhan fotonya untuk apa, dan kira-kira berapa item menu?", hint: "Pahami kebutuhan sebelum menawarkan paket." },
-    { key: "n2", text: "Saya kirimkan contoh hasil dan daftar paket kami. Silakan dipilih, nanti saya sesuaikan dengan kebutuhan Anda.", hint: "Bukti karya + pilihan paket." },
-    { key: "n3", text: "Minggu ini kami masih memiliki jadwal kosong. Apakah berkenan saya jadwalkan sesi fotonya?", hint: "Tutup dengan ajakan jadwal." },
-  ],
-};
-
-// No answer even after the one follow-up (that is when a DM gets 👻). The
-// Script Library's ghosting scripts assume a conversation already happened
-// ("did the PDF arrive?"); a cold DM needs a new angle, or a polite last word.
-const GHOSTED: Record<Tone, Reply[]> = {
-  santai: [
-    { key: "g1", text: "Halo {nama}! Biar kebayang, ini contoh foto menu yang aku kerjain 👇 Kalau cocok, aku bisa bikinin yang serupa.", hint: "Lampirkan 1 foto terbaik. Ganti sudut, jangan tanya ulang." },
-    { key: "g2", text: "{nama}, boleh tanya satu hal aja? Sekarang foto menunya dikerjain sendiri atau udah ada yang bantu?", hint: "Pertanyaan yang gampang dijawab, tanpa jualan." },
-    { key: "g3", text: "Terakhir dari aku ya, {nama}. Kalau suatu saat butuh foto menu, tinggal chat aja. Sukses terus!", hint: "Pesan penutup sering justru dibales. Setelah ini berhenti." },
-  ],
-  formal: [
-    { key: "g1", text: "Halo {nama}, sebagai gambaran, berikut contoh foto menu yang kami kerjakan. Jika berkenan, kami dapat membuat yang serupa untuk menu Anda.", hint: "Lampirkan satu foto terbaik." },
-    { key: "g2", text: "Halo {nama}, boleh saya bertanya satu hal? Saat ini foto menu dikerjakan sendiri atau sudah ada fotografer?", hint: "Pertanyaan ringan yang mudah dijawab." },
-    { key: "g3", text: "Ini pesan terakhir dari saya, {nama}. Jika suatu saat membutuhkan foto menu, silakan hubungi saya kapan saja. Terima kasih.", hint: "Penutup sopan. Setelah ini berhenti." },
-  ],
-};
+// A positive answer: move towards the work, one step at a time. A DM that got
+// no answer even after the one follow-up (that is when a DM gets 👻) needs a
+// new angle or a polite last word; the Script Library's ghosting scripts
+// assume a conversation already happened ("did the PDF arrive?"). Both come
+// from the workspace's Jenis bisnis (lib/businessKind.ts); Jasa lain, the
+// neutral one, when none is given.
 
 // The Script Library says "Bapak/Ibu"; a DM to a business account says "Kak".
 function address(script: string): string {
@@ -83,9 +61,9 @@ export function fromLibrary(topic: string): boolean {
   return topic !== NEXT_STEP && topic !== "ghosting";
 }
 
-export function repliesFor(topic: string, tone: Tone): Reply[] {
-  if (topic === NEXT_STEP) return NEXT_STEPS[tone];
-  if (topic === "ghosting") return GHOSTED[tone];
+export function repliesFor(topic: string, tone: Tone, kind: BusinessKind = KINDS["jasa-lain"]): Reply[] {
+  if (topic === NEXT_STEP) return kind.next[tone];
+  if (topic === "ghosting") return kind.ghosted[tone];
   const out: Reply[] = [];
   for (const a of archetypes) {
     const s = scriptMatrix[a.id]?.[topic]?.find(x => x.tone === tone);
