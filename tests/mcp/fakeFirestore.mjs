@@ -14,7 +14,7 @@ export function fakeDb() {
   function docRef(path) {
     const id = path.split("/").pop();
     return {
-      path, id,
+      path, id, parent: { id: path.split("/").slice(-2, -1)[0], path: path.split("/").slice(0, -1).join("/") },
       collection: name => colRef(`${path}/${name}`),
       get: async () => snap(docRef(path), store.get(path)),
       set: async d => { store.set(path, copy(d)); },

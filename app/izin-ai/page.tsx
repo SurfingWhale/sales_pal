@@ -14,7 +14,7 @@ import { btnMuted, btnPrimary, font } from "@/components/ui";
 //  - Dibuka sendiri (/izin-ai): alamat konektor, izin yang aktif (Cabut), dan perubahan dari AI (Urungkan).
 
 interface Grant { id: string; label: string; scope: "lihat" | "atur"; createdAt: number; usedAt: number }
-interface Change { id: string; at: number; by: string; summary: string; count: number; undone: boolean }
+interface Change { id: string; at: number; by: string; summary: string; space: string; count: number; undone: boolean }
 
 const KEYS = ["client_id", "redirect_uri", "response_type", "code_challenge", "code_challenge_method", "state", "resource", "scope"];
 const when = (ms: number) => (ms ? new Date(ms).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
@@ -78,8 +78,8 @@ function Consent({ user, request }: { user: User; request: Record<string, string
   return (
     <>
       <h1 style={{ fontSize: 18, fontWeight: 700, margin: "0 0 8px" }}>{label} minta akses ke SalesPal kamu</h1>
-      <p style={{ ...muted, margin: "0 0 6px" }}>Masuk sebagai <b>{user.email}</b>. Cuma ruang kerja Pribadi, guild gak ikut.</p>
-      <p style={{ ...muted, margin: "0 0 18px" }}>Isi lead, penawaran, invoice, dan paket kamu dikirim ke {label} waktu kamu nanya. Rekening & logo gak bisa diubah AI, dan AI gak ngirim apa pun ke klien.</p>
+      <p style={{ ...muted, margin: "0 0 6px" }}>Masuk sebagai <b>{user.email}</b>. Berlaku buat ruang kerja Pribadi dan guild yang kamu ikutin, sesuai peranmu di sana.</p>
+      <p style={{ ...muted, margin: "0 0 18px" }}>Isi lead, prospek, script, penawaran, invoice, dan paket dikirim ke {label} waktu kamu nanya. Rekening & logo gak bisa diubah AI, dan AI gak ngirim apa pun ke klien: pesan WA cuma disiapin, kamu yang ngirim.</p>
       <button type="button" onClick={() => answer("atur")} disabled={busy} style={big}>Boleh lihat & atur</button>
       <p style={{ ...muted, margin: "-4px 0 12px" }}>Tambah & ubah lead, paket, draft penawaran & invoice, catat pembayaran. Semua bisa diurungkan.</p>
       <button type="button" onClick={() => answer("lihat")} disabled={busy} style={{ ...big, background: "transparent", color: "var(--brand-text)", border: "1px solid var(--brand-text)" }}>Cuma boleh lihat</button>
@@ -133,7 +133,7 @@ function Manage() {
           <div role="listitem" key={c.id} style={row}>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: 14, fontWeight: 600, overflowWrap: "anywhere" }}>{c.summary}</div>
-              <div style={muted}>{when(c.at)} · {c.count} data{c.undone ? " · udah diurungkan" : ""}</div>
+              <div style={muted}>{when(c.at)} · {c.space === "pribadi" ? "Pribadi" : "Guild"} · {c.count} data{c.undone ? " · udah diurungkan" : ""}</div>
             </div>
             {!c.undone && <button type="button" onClick={() => act(c.id, { action: "undo", id: c.id }, "Diurungkan.")} disabled={busy === c.id} style={small}>Urungkan</button>}
           </div>

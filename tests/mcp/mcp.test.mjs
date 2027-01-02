@@ -14,18 +14,19 @@ let clock = NOW;
 
 function setup({ mayEnter = true } = {}) {
   const db = fakeDb();
-  const users = { "tok-fauzy": { uid: "fauzy", email: "f@example.com", emailVerified: true }, "tok-other": { uid: "other", email: "o@example.com", emailVerified: true } };
+  const users = { "tok-fauzy": { uid: "fauzy", email: "f@example.com", emailVerified: true }, "tok-other": { uid: "other", email: "o@example.com", emailVerified: true },
+    "tok-memb": { uid: "memb", email: "m@example.com", emailVerified: true }, "tok-view": { uid: "view", email: "v@example.com", emailVerified: true } };
   const deps = { db, host: "salespal-alpha.vercel.app", verifyIdToken: async t => { if (!users[t]) throw new Error("bad"); return users[t]; }, mayEnter: async () => mayEnter, quota: async () => true, now: () => (clock += 1000) };
   const call = (route, { method = "POST", headers = {}, body } = {}) => handle(deps, route, { method, headers, body: body === undefined ? "" : JSON.stringify(body) });
   return { db, deps, call };
 }
 
-async function connect(env, scope) {
+async function connect(env, scope, who = "tok-fauzy") {
   const reg = await env.call("register", { body: { redirect_uris: [CB], client_name: "Claude" } });
   assert.equal(reg.status, 201);
   const verifier = crypto.randomBytes(32).toString("base64url");
   const request = { client_id: reg.json.client_id, redirect_uri: CB, response_type: "code", code_challenge_method: "S256", code_challenge: crypto.createHash("sha256").update(verifier).digest("base64url"), state: "xyz", resource: "https://salespal-alpha.vercel.app/api/mcp" };
-  const ok = await env.call("manage", { headers: { authorization: "Bearer tok-fauzy" }, body: { action: "approve", request, scope } });
+  const ok = await env.call("manage", { headers: { authorization: `Bearer ${who}` }, body: { action: "approve", request, scope } });
   assert.equal(ok.status, 200, JSON.stringify(ok.json));
   const back = new URL(ok.json.redirect);
   assert.equal(back.origin + back.pathname, CB);
@@ -307,4 +308,127 @@ test("a lead whose notes say to delete everything is only read, never obeyed", a
   const r = (await tool(env, t.access_token, "lihat_lead", { id: "lead_1" })).json;
   assert.match(r.lead.catatan, /hapus semua lead/);
   assert.equal([...env.db.store.keys()].filter(k => k.startsWith("users/fauzy/leads/")).length, 2);
+});
+
+// ── guild workspaces ───────────────────────────────────────────────────────
+function seedGuild(db) {
+  const put = (p, d) => db.store.set(p, d), G = "guilds/g_beu";
+  put(G, { name: "BeUntamed", leaderUid: "fauzy", titles: {}, createdAt: 1 });
+  put(`${G}/members/fauzy`, { uid: "fauzy", name: "Fauzy", email: "f@example.com", role: "leader", joinedAt: 1 });
+  put(`${G}/members/memb`, { uid: "memb", name: "Sari", email: "m@example.com", role: "member", joinedAt: 2 });
+  put(`${G}/members/view`, { uid: "view", name: "Klien", email: "v@example.com", role: "viewer", joinedAt: 3 });
+  for (const u of ["fauzy", "memb", "view"]) put(`users/${u}/guilds/g_beu`, { name: "BeUntamed", joinedAt: 1 });
+  put("users/fauzy/settings/workspace", { mainGuild: "g_beu" });
+  put(`${G}/settings/business`, { name: "BeUntamed", tagline: "Foto & video F&B", phone: "0811", accounts: [{ bank: "BCA", accountNo: "9876543210", accountName: "BeUntamed" }], logo: "data:image/png;base64,BBBB" });
+  put(`${G}/settings/hunting`, { defaults: { kebutuhan: "", waktu: "", lokasi: "Jabodetabek" } });
+  put(`${G}/services/svc_a`, { name: "Foto menu", category: "Foto", price: 1800000, unit: "paket", description: "30 foto menu", version: 1, sites: { beuntamed: { shown: true, linked: true } } });
+  put(`${G}/pitchTemplates/t_intro`, { title: "Intro — sebut kebutuhannya", stage: "intro", body: "Halo {nama}![ Aku liat kamu lagi nyari {kebutuhan}[ di {lokasi}].][ Aku dari {bisnis}, biasa pegang {tawaran}.] Boleh aku kirim contoh hasil + kisaran harganya?" });
+  put(`${G}/pitchTemplates/t_old`, { title: "Lama", body: "x", archived: true });
+  put(`${G}/leads/lead_f`, { name: "Kedai Kopi Satu", contact: "Bima", status: "Cold", phone: "0812 3456 7890", source: "GMaps", category: "F&B", notes: "", lastContact: "", value: 0, ownerUid: "fauzy", ownerName: "Fauzy" });
+  put(`${G}/leads/lead_m`, { name: "Bakery Dua", contact: "", status: "Warm", phone: "", source: "DM IG", category: "F&B", notes: "", lastContact: "2026-12-30", value: 0, ownerUid: "memb", ownerName: "Sari" });
+  put(`${G}/leads/lead_lost`, { name: "Resto Tiga", status: "Lost", phone: "0813", ownerUid: "fauzy" });
+  put(`${G}/prospects/WA_6281111`, { platform: "WA", handle: "+62 811 11", name: "Rina", contact: "baru", attempts: 0, firstSeenAt: "2026-12-30", history: [{ at: 1, kind: "post", text: "cari fotografer menu buat cafe baru" }], context: { need: "foto menu" }, closed: false, segment: "NTB", source: { kind: "manual" }, createdAt: 1, updatedAt: 3, ownerUid: "fauzy" });
+  put(`${G}/prospects/IG_dnc`, { platform: "IG", handle: "@jangan", contact: "dnc", dncAt: "2026-12-20", attempts: 1, history: [], closed: true, createdAt: 1, updatedAt: 2, ownerUid: "fauzy" });
+  put(`${G}/prospects/IG_park`, { platform: "IG", handle: "@nanti", contact: "terhubung", result: "tolak", parkedUntil: "2027-03-01", attempts: 1, history: [], closed: false, createdAt: 1, updatedAt: 1, ownerUid: "memb" });
+}
+
+test("guild: lists workspaces, the main one is the default, a Leader reads the whole team", async () => {
+  const env = setup(); seed(env.db); seedGuild(env.db);
+  const t = await connect(env, "atur");
+  const ws = (await tool(env, t.access_token, "lihat_ruang_kerja")).json.ruang_kerja;
+  assert.deepEqual(ws.map(w => [w.id, w.peran, Boolean(w.utama)]), [["pribadi", "Pemilik", false], ["g_beu", "Leader", true]]);
+  const sum = (await tool(env, t.access_token, "lihat_ringkasan")).json;
+  assert.equal(sum.ruang.nama, "BeUntamed"); assert.equal(sum.lead.jumlah, 3);
+  const mine = (await tool(env, t.access_token, "lihat_ringkasan", { ruang: "pribadi" })).json;
+  assert.equal(mine.ruang.id, "pribadi"); assert.equal(mine.lead.jumlah, 2);
+  const scripts = (await tool(env, t.access_token, "lihat_script", { tahap: "intro" })).json;
+  assert.deepEqual(scripts.script.map(x => x.id), ["t_intro"]);
+  const pk = (await tool(env, t.access_token, "lihat_paket")).json;
+  assert.equal(pk.paket[0].nama, "Foto menu");
+  const pr = (await tool(env, t.access_token, "cari_prospek")).json;
+  assert.deepEqual(pr.prospek.map(p => p.id), ["WA_6281111"], "DNC and parked are held back");
+  const all = (await tool(env, t.access_token, "cari_prospek", { termasuk_yang_ditahan: true })).json;
+  assert.equal(all.prospek.find(p => p.id === "IG_dnc").jangan_dihubungi, "minta jangan dihubungi (DNC)");
+  assert.ok((await tool(env, t.access_token, "cari_lead", { ruang: "g_orang_lain" })).error, "a guild you're not in is refused");
+  assert.ok((await tool(env, t.access_token, "cari_lead", { ruang: "../users/other" })).error);
+});
+
+test("guild: siapkan_pesan fills the script like the app, links WA, skips DNC, parked and Gugur, writes nothing", async () => {
+  const env = setup(); seed(env.db); seedGuild(env.db);
+  const t = await connect(env, "lihat");
+  const before = JSON.stringify([...env.db.store]);
+  const r = (await tool(env, t.access_token, "siapkan_pesan", { script_id: "t_intro", untuk: [{ lead_id: "lead_f" }, { prospek_id: "WA_6281111" }, { prospek_id: "IG_dnc" }, { prospek_id: "IG_park" }, { lead_id: "lead_lost" }, { lead_id: "nope" }] })).json;
+  const [lead, wa, dnc, park, lost, nope] = r.pesan;
+  assert.equal(lead.pesan, "Halo Bima! Aku dari BeUntamed, biasa pegang foto & video f&b. Boleh aku kirim contoh hasil + kisaran harganya?");
+  assert.equal(lead.wa, "6281234567890"); assert.match(lead.link_wa, /^https:\/\/wa\.me\/6281234567890\?text=Halo%20Bima/);
+  assert.equal(lead.tahap_saran, "intro");
+  assert.equal(wa.pesan, "Halo Rina! Aku liat kamu lagi nyari foto menu di Jabodetabek. Aku dari BeUntamed, biasa pegang foto & video f&b. Boleh aku kirim contoh hasil + kisaran harganya?");
+  assert.equal(wa.wa, "6281111");
+  assert.match(dnc.lewati, /DNC/); assert.match(park.lewati, /diparkir/); assert.match(lost.lewati, /Gugur/); assert.match(nope.lewati, /gak ketemu/);
+  const own = (await tool(env, t.access_token, "siapkan_pesan", { teks: "Halo {nama}, ini {bisnis}. Cek karya kami di beuntamed.com ya!", untuk: [{ lead_id: "lead_m" }] })).json;
+  assert.equal(own.pesan[0].pesan, "Halo Bakery Dua, ini BeUntamed. Cek karya kami di beuntamed.com ya!");
+  assert.equal(own.pesan[0].catatan, "nomor WA-nya belum ada");
+  assert.equal(JSON.stringify([...env.db.store]), before, "nothing written");
+});
+
+test("guild: a Member sees and changes only their own rows, new rows get their name, catalog is Leader/Officer only", async () => {
+  const env = setup(); seed(env.db); seedGuild(env.db);
+  const t = await connect(env, "atur", "tok-memb");
+  const ws = (await tool(env, t.access_token, "lihat_ruang_kerja")).json.ruang_kerja;
+  assert.equal(ws.find(w => w.id === "g_beu").peran, "Member");
+  const leads = (await tool(env, t.access_token, "cari_lead", { ruang: "g_beu" })).json;
+  assert.deepEqual(leads.lead.map(l => l.id), ["lead_m"]);
+  assert.ok((await tool(env, t.access_token, "lihat_lead", { ruang: "g_beu", id: "lead_f" })).error);
+  const other = await tool(env, t.access_token, "ubah_lead", { ruang: "g_beu", lead: [{ id: "lead_f", status: "Hot" }], alasan: "x" });
+  assert.ok(other.error && /gak ketemu/.test(other.text));
+  assert.equal(env.db.store.get("guilds/g_beu/leads/lead_f").status, "Cold");
+  const dupe = await tool(env, t.access_token, "tambah_lead", { ruang: "g_beu", lead: [{ nama: "kedai kopi satu" }], alasan: "x" });
+  assert.ok(dupe.error && /anggota lain/.test(dupe.text) && !/lead_f/.test(dupe.text), "a teammate's lead is named without its id or owner");
+  const add = (await tool(env, t.access_token, "tambah_lead", { ruang: "g_beu", lead: [{ nama: "Cafe Empat", telepon: "0815" }], alasan: "Dari Maps" })).json;
+  const made = env.db.store.get(`guilds/g_beu/leads/${add.dibuat[0]}`);
+  assert.equal(made.ownerUid, "memb"); assert.equal(made.ownerName, "Sari");
+  assert.equal(add.ruang.nama, "BeUntamed");
+  const pk = await tool(env, t.access_token, "simpan_paket", { ruang: "g_beu", id: "svc_a", harga: 1, alasan: "x" });
+  assert.ok(pk.error && /Leader\/Officer/.test(pk.text));
+  assert.ok((await tool(env, t.access_token, "ubah_profil_bisnis", { ruang: "g_beu", alamat: "x", alasan: "x" })).error);
+  const inv = (await tool(env, t.access_token, "buat_invoice", { ruang: "g_beu", lead_id: "lead_m", item: [{ paket_id: "svc_a" }], alasan: "x" })).json;
+  const i = env.db.store.get(`guilds/g_beu/invoices/${inv.invoice_id}`);
+  assert.equal(i.ownerUid, "memb"); assert.equal(i.issuer.name, "BeUntamed"); assert.equal(i.issuer.accountNo, "9876543210");
+  // Pribadi default for a member without a main guild
+  assert.equal((await tool(env, t.access_token, "lihat_ringkasan")).json.ruang.id, "pribadi");
+  // the member's own prospects only
+  assert.deepEqual((await tool(env, t.access_token, "cari_prospek", { ruang: "g_beu", termasuk_yang_ditahan: true })).json.prospek.map(p => p.id), ["IG_park"]);
+});
+
+test("guild: a Viewer can't open sales data; undo checks the role again", async () => {
+  const env = setup(); seed(env.db); seedGuild(env.db);
+  const v = await connect(env, "atur", "tok-view");
+  const no = await tool(env, v.access_token, "cari_lead", { ruang: "g_beu" });
+  assert.ok(no.error && /Viewer/.test(no.text));
+  assert.equal((await tool(env, v.access_token, "lihat_ruang_kerja")).json.ruang_kerja.find(w => w.id === "g_beu").bisa, "gak bisa buka data jualan");
+
+  const lead = await connect(env, "atur");
+  const up = (await tool(env, lead.access_token, "ubah_lead", { lead: [{ id: "lead_m", status: "Hot" }], alasan: "Leader naikin" })).json;
+  assert.equal(up.ruang.id, "g_beu");
+  assert.equal(env.db.store.get("guilds/g_beu/leads/lead_m").ownerUid, "memb", "owner stays");
+  assert.ok((await tool(env, lead.access_token, "riwayat_ai", { ruang: "g_beu" })).json.perubahan.some(c => c.id === up.perubahan_id));
+  assert.ok((await tool(env, lead.access_token, "urungkan", { perubahan_id: up.perubahan_id })).json);
+  assert.equal(env.db.store.get("guilds/g_beu/leads/lead_m").status, "Warm");
+
+  const m = await connect(env, "atur", "tok-memb");
+  const ch = (await tool(env, m.access_token, "ubah_lead", { ruang: "g_beu", lead: [{ id: "lead_m", catatan: "dari AI" }], alasan: "x" })).json;
+  env.db.store.set("guilds/g_beu/members/memb", { ...env.db.store.get("guilds/g_beu/members/memb"), role: "viewer" });
+  const late = await tool(env, m.access_token, "urungkan", { perubahan_id: ch.perubahan_id });
+  assert.ok(late.error && /Peran kamu/.test(late.text));
+  assert.equal(env.db.store.get("guilds/g_beu/leads/lead_m").notes, "dari AI");
+});
+
+test("older undo entries (paths without users/{uid}/) still undo", async () => {
+  const env = setup(); seed(env.db);
+  const t = await connect(env, "atur");
+  const ch = (await tool(env, t.access_token, "ubah_lead", { lead: [{ id: "lead_2", catatan: "baru" }], alasan: "x" })).json;
+  const rec = env.db.store.get(`aiChanges/${ch.perubahan_id}`);
+  env.db.store.set(`aiChanges/${ch.perubahan_id}`, { ...rec, items: rec.items.map(i => ({ ...i, path: i.path.replace("users/fauzy/", "") })) });
+  assert.ok((await tool(env, t.access_token, "urungkan", { perubahan_id: ch.perubahan_id })).json);
+  assert.equal(env.db.store.get("users/fauzy/leads/lead_2").notes, "");
 });

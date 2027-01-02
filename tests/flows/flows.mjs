@@ -4173,4 +4173,75 @@ export const flows = [
       });
     },
   },
+  {
+    // Akses AI in a guild (docs/AKSES-AI.md): a Member's connector reads the guild it names, sees only
+    // their own leads, fills a script into a WA draft, adds a lead under their name, and can't touch packages.
+    name: "akses AI: a guild Member's connector works the guild by its role",
+    async run(t) {
+      const { page, base } = t;
+      const email = await signup(t);
+      const uid = await uidOf(t.project, email);
+      const G = "guilds/g_flowai";
+      await seedDocs(t.project, [
+        [G, { name: "Studio Tim", leaderUid: "lead_uid", titles: {}, createdAt: 1 }],
+        [`${G}/members/lead_uid`, { uid: "lead_uid", name: "Leader Contoh", email: "leader@contoh.id", role: "leader", joinedAt: 1 }],
+        [`${G}/members/${uid}`, { uid, name: "Seller Contoh", email, role: "member", joinedAt: 2 }],
+        [`users/${uid}/guilds/g_flowai`, { name: "Studio Tim", joinedAt: 2 }],
+        [`${G}/settings/business`, { name: "Studio Tim", tagline: "Foto produk", phone: "0811" }],
+        [`${G}/services/svc_t`, { name: "Foto katalog", category: "Foto", price: 1500000, unit: "paket", description: "20 foto", version: 1 }],
+        [`${G}/pitchTemplates/t_i`, { title: "Intro", stage: "intro", body: "Halo {nama}! Aku dari {bisnis}, biasa pegang {tawaran}. Boleh kirim contoh?" }],
+        [`${G}/leads/l_mine`, { name: "Kopi Punyaku", contact: "Dina", status: "Cold", phone: "0812 0000 1111", source: "GMaps", category: "F&B", notes: "", lastContact: "", value: 0, ownerUid: uid, ownerName: "Seller Contoh" }],
+        [`${G}/leads/l_theirs`, { name: "Kopi Punya Leader", contact: "", status: "Hot", phone: "", source: "GMaps", category: "F&B", notes: "", lastContact: "", value: 0, ownerUid: "lead_uid", ownerName: "Leader Contoh" }],
+      ]);
+      const CB = "http://127.0.0.1:65532/callback";
+      let code = "";
+      await page.route(`${CB}**`, route => { code = new URL(route.request().url()).searchParams.get("code") || ""; return route.fulfill({ status: 200, contentType: "text/html", body: '<!doctype html><html lang="id"><head><title>Connector</title></head><body><main>Tersambung</main></body></html>' }); });
+      const verifier = randomBytes(32).toString("base64url");
+      const challenge = createHash("sha256").update(verifier).digest("base64url");
+      let access = "";
+      const call = async (name, args = {}) => {
+        const r = await (await fetch(`${base}/api/mcp`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${access}` }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }) })).json();
+        return { error: r.result?.isError === true, text: r.result?.content?.[0]?.text || JSON.stringify(r), json: r.result?.isError ? null : JSON.parse(r.result.content[0].text) };
+      };
+      await t.step("the seller lets the connector see and work", async () => {
+        const reg = await (await fetch(`${base}/api/ai/register`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ redirect_uris: [CB] }) })).json();
+        const q = new URLSearchParams({ client_id: reg.client_id, redirect_uri: CB, response_type: "code", code_challenge: challenge, code_challenge_method: "S256", state: "g1" });
+        await page.goto(`${base}/izin-ai?${q}`);
+        await page.getByText(/guild yang kamu ikutin/).waitFor();
+        await page.getByRole("button", { name: "Boleh lihat & atur" }).click();
+        await page.waitForURL(`${CB}**`);
+        const tok = await (await fetch(`${base}/api/ai/token`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ grant_type: "authorization_code", code, code_verifier: verifier, client_id: reg.client_id, redirect_uri: CB }) })).json();
+        access = tok.access_token;
+        if (tok.scope !== "lihat atur") throw new Error(`token: ${JSON.stringify(tok)}`);
+      });
+      await t.step("it lists the guild with the Member role and reads only the seller's own leads", async () => {
+        const ws = (await call("lihat_ruang_kerja")).json.ruang_kerja;
+        const g = ws.find(w => w.id === "g_flowai");
+        if (!g || g.peran !== "Member") throw new Error(`workspaces: ${JSON.stringify(ws)}`);
+        const leads = (await call("cari_lead", { ruang: "g_flowai" })).json;
+        if (leads.ruang.nama !== "Studio Tim" || leads.lead.map(l => l.id).join() !== "l_mine") throw new Error(`leads: ${JSON.stringify(leads)}`);
+        if (!(await call("lihat_lead", { ruang: "g_flowai", id: "l_theirs" })).error) throw new Error("a Member read the Leader's lead");
+      });
+      await t.step("a script becomes a WA draft, filled like the app, nothing sent", async () => {
+        const r = (await call("siapkan_pesan", { ruang: "g_flowai", script_id: "t_i", untuk: [{ lead_id: "l_mine" }] })).json.pesan[0];
+        if (r.pesan !== "Halo Dina! Aku dari Studio Tim, biasa pegang foto produk. Boleh kirim contoh?" || r.wa !== "6281200001111") throw new Error(`draft: ${JSON.stringify(r)}`);
+      });
+      await t.step("a new lead lands in the guild under the seller; packages stay the Leader's", async () => {
+        const add = await call("tambah_lead", { ruang: "g_flowai", lead: [{ nama: "Bakery Baru", telepon: "0813 2222" }], alasan: "Dari Maps" });
+        if (add.error) throw new Error(add.text);
+        const mine = (await call("cari_lead", { ruang: "g_flowai", teks: "bakery" })).json;
+        if (mine.ketemu !== 1) throw new Error(`new lead: ${JSON.stringify(mine)}`);
+        const pk = await call("simpan_paket", { ruang: "g_flowai", id: "svc_t", harga: 1, alasan: "x" });
+        if (!pk.error || !/Leader\/Officer/.test(pk.text)) throw new Error(`package: ${pk.text}`);
+        const back = await call("urungkan", { perubahan_id: add.json.perubahan_id });
+        if (back.error) throw new Error(back.text);
+        if ((await call("cari_lead", { ruang: "g_flowai", teks: "bakery" })).json.ketemu !== 0) throw new Error("undo left the lead");
+      });
+      await t.step("Akses AI lists the change as the guild's", async () => {
+        await page.goto(`${base}/izin-ai`);
+        await page.getByRole("list", { name: "Perubahan dari AI" }).getByText(/Guild · 1 data · udah diurungkan/).waitFor();
+        await t.audit("Akses AI guild");
+      });
+    },
+  },
 ];

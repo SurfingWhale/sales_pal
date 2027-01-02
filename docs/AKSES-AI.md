@@ -12,12 +12,19 @@ Next.js sendiri, pakai login SalesPal, dan gak nyentuh koleksi `mcp*` / `discord
 3. Claude buka `/izin-ai?...` → login kalau perlu → pilih **Boleh lihat & atur**, **Cuma boleh lihat**, atau **Batal**. Gak ada pilihan bawaan.
 4. `/izin-ai` (tanpa parameter) nampilin izin aktif (**Cabut**, langsung mati) dan perubahan dari AI (**Urungkan**).
 
-## Alat
-Cuma ruang kerja **Pribadi** (`users/{uid}`) dari akun yang ngasih izin. Guild gak ikut.
+## Ruang kerja (MCP-GUILD, 2 Jan 2027)
+Owner: "gimana caranya supaya terhubung ke guild? ... gw bisa cold dm customer dari prospect yang ada di sales pal, script dllnya juga ada".
+- Tiap alat (kecuali `lihat_ruang_kerja`, `riwayat_ai`, `urungkan`) nerima `ruang`: `"pribadi"` atau id guild. Kosong = ruang kerja utama (`users/{uid}/settings/workspace.mainGuild`, kalau user masih seller di sana), selain itu Pribadi. Tiap jawaban bawa `ruang` (id, nama, peran).
+- Peran disalin dari `firestore.rules` (Admin SDK nembus rules): **Member** cuma baca/ubah data jualan miliknya (`ownerUid`), data baru dapet `ownerUid`/`ownerName`-nya; **Leader/Officer** semua data tim + ubah paket & Profil bisnis; **Viewer** & bukan anggota ditolak. `sites` paket gak pernah diubah.
+- Lead dobel punya anggota lain disebut "dipegang anggota lain" tanpa nama/id.
+- `urungkan` ngecek ulang peran di guild-nya (yang udah jadi Viewer gak bisa ngurungin). Riwayat harga (`pricelistHistory`) tetap tercatat, gak ikut dihapus. Catatan lama (path tanpa `users/{uid}/`) tetap bisa diurungkan.
 
+## Alat
 | Lihat | Atur (cuma kalau diizinin) |
 |---|---|
-| `lihat_ringkasan` `cari_lead` `lihat_lead` `lihat_paket` `cari_penawaran` `cari_invoice` `lihat_profil_bisnis` `riwayat_ai` | `tambah_lead` `ubah_lead` `hapus_lead` `simpan_paket` `buat_penawaran` `buat_invoice` `ubah_invoice` `catat_pembayaran` `ubah_profil_bisnis` `urungkan` |
+| `lihat_ruang_kerja` `lihat_ringkasan` `cari_lead` `lihat_lead` `cari_prospek` `lihat_script` `siapkan_pesan` `lihat_paket` `cari_penawaran` `cari_invoice` `lihat_profil_bisnis` `riwayat_ai` | `tambah_lead` `ubah_lead` `hapus_lead` `simpan_paket` `buat_penawaran` `buat_invoice` `ubah_invoice` `catat_pembayaran` `ubah_profil_bisnis` `urungkan` |
+
+`siapkan_pesan` (baca doang): satu script (`script_id`) atau teks sendiri buat maksimal 50 lead/prospek, diisi pakai `lib/fill.mjs` yang sama dengan app (`fillTemplate`), plus `link_wa` (wa.me + teks). Yang DNC, di-drop, diparkir, atau Gugur dilewati dengan alasannya. Gak ada yang dikirim atau ditulis.
 
 ## Batas tulis
 - Maksimal 20 lead sekali jalan. Satu ditolak = semuanya batal (satu transaksi Firestore). Kolom yang gak dikenal ditolak.
@@ -43,7 +50,7 @@ Cuma ruang kerja **Pribadi** (`users/{uid}`) dari akun yang ngasih izin. Guild g
 - `APP_HOST`: opsional, bawaan `salespal-alpha.vercel.app`. Ganti kalau domainnya pindah.
 
 ## Kode
-`lib/mcp/auth.mjs` (izin) · `lib/mcp/tools.mjs` (alat, batas tulis, urungkan) · `lib/mcp/http.mjs` (pintu, gak tergantung Next) · `lib/mcp/server.ts` (sambungan ke Next & Admin SDK).
+`lib/mcp/auth.mjs` (izin) · `lib/fill.mjs` (isi script, dipakai app juga) · `lib/mcp/tools.mjs` (alat, batas tulis, urungkan) · `lib/mcp/http.mjs` (pintu, gak tergantung Next) · `lib/mcp/server.ts` (sambungan ke Next & Admin SDK).
 Rute: `app/api/mcp/route.ts`, `app/api/ai/[route]/route.ts`, rewrite `/.well-known/oauth-*` di `next.config.mjs`. Halaman: `app/izin-ai/page.tsx`.
 Tes: `node --test tests/mcp/mcp.test.mjs` (Firestore tiruan di memori) · flow `akses AI: …` di `tests/flows/flows.mjs` (emulator).
 
@@ -51,4 +58,4 @@ Tes: `node --test tests/mcp/mcp.test.mjs` (Firestore tiruan di memori) · flow `
 - Belum pernah dicoba dari Claude beneran ke server prod.
 - Rumus uang disalin dari `lib/billing.ts` (file itu `"use client"`). Ubah satu = ubah dua-duanya.
 - Lunas lewat AI belum ngabarin Ops (`opsOutbox`), beda dengan tombol di app.
-- Guild, penawaran dari quote yang disetujui → invoice per termin, kirim ke klien, dan Hunting belum bisa diatur AI.
+- Penawaran dari quote yang disetujui → invoice per termin, kirim ke klien, dan Hunting belum bisa diatur AI.

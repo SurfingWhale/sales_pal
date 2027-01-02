@@ -5,6 +5,7 @@
 // in front of you is the one lit up.
 
 import { SITES } from "@/lib/sites";
+import { fillWith } from "@/lib/fill.mjs";
 import type { Prospect, View } from "@/lib/prospects";
 import type { PostContext } from "@/lib/postContext";
 
@@ -91,34 +92,12 @@ const FALLBACK: Record<VarKey, string> = { nama: "kak", kebutuhan: "", tawaran: 
 
 export const SAMPLE: FillData = Object.fromEntries(VARIABLES.map(v => [v.key, v.example])) as FillData;
 
-// {var} fills in; a part in [square brackets] that holds a {var} disappears
+// {var} fills in (lib/fill.mjs, shared with Akses AI's siapkan_pesan); a part in [square brackets] that holds a {var} disappears
 // when that var is empty: "Halo {nama}![ Butuh {kebutuhan}[ {waktu}]?]".
 // Brackets nest, innermost first; brackets around no {var} stay as typed.
 // Outside brackets, a sentence whose word is empty is left out whole.
 export function fillTemplate(body: string, data: FillData): string {
-  const val = (k: string) => (data[k as VarKey] || "").trim();
-  const known = (k: string) => (VARIABLES as readonly { key: string }[]).some(v => v.key === k.toLowerCase());
-  const OPEN = "\u0001", CLOSE = "\u0002";
-  // "kak{nama}" reads "kakLa Alcienda" otherwise (QA-4).
-  let out = body.replace(/([a-zà-ÿ])\{nama\}/gi, "$1 {nama}");
-  // "yang ini “{kebutuhan}”" quotes them: with no need read yet, their post's
-  // own words are that quote. Outside quotes {kebutuhan} stays the need only.
-  if (!val("kebutuhan") && val("post")) out = out.replace(/["“]\{kebutuhan\}["”]/gi, "{post}");
-  for (let i = 0; i < 6; i++) {
-    const next = out.replace(/\[([^[\]]*)\]/g, (_, inner: string) => {
-      const keys = Array.from(inner.matchAll(/\{(\w+)\}/g), m => m[1].toLowerCase()).filter(known);
-      if (!keys.length) return OPEN + inner + CLOSE;
-      return keys.every(k => val(k)) ? inner : "";
-    });
-    if (next === out) break;
-    out = next;
-  }
-  const empty = (k: string) => known(k) && !val(k.toLowerCase()) && !FALLBACK[k.toLowerCase() as VarKey];
-  out = out.split(/(\n+)/).map(line => /^\n+$/.test(line) ? line
-    : line.split(/(?<=[.!?…])\s+/).filter(sen => !Array.from(sen.matchAll(/\{(\w+)\}/g)).some(m => empty(m[1]))).join(" ")).join("");
-  out = out.split(OPEN).join("[").split(CLOSE).join("]");
-  out = out.replace(/\{(\w+)\}/g, (whole, k: string) => (known(k) ? val(k.toLowerCase()) || FALLBACK[k.toLowerCase() as VarKey] : whole));
-  return out.replace(/\n{3,}/g, "\n\n").replace(/[ \t]{2,}/g, " ").replace(/ +([,.!?])/g, "$1").trim();
+  return fillWith(body, data, VARIABLES.map(v => v.key), FALLBACK);
 }
 
 export function bareNeed(body: string): boolean {
