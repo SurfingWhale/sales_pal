@@ -13,11 +13,14 @@ Next.js sendiri, pakai login SalesPal, dan gak nyentuh koleksi `mcp*` / `discord
 4. `/izin-ai` (tanpa parameter) nampilin izin aktif (**Cabut**, langsung mati) dan perubahan dari AI (**Urungkan**).
 
 ## Alat
-Cuma ruang kerja **Pribadi** (`users/{uid}`) dari akun yang ngasih izin. Guild gak ikut.
+Nulis cuma di ruang kerja **Pribadi** (`users/{uid}`) dari akun yang ngasih izin. Guild **cuma dibaca**, dan cuma kalau user nyentang
+**Ikutin guild** di layar izin (`aiGrants.guild`). Izin yang dibuat sebelum ada centang ini tetap Pribadi: sambungin ulang buat ikutin guild.
+Peran dicek tiap panggilan dari `guilds/{g}/members/{uid}`: Leader & Officer lihat semua, Member baris miliknya, Viewer ditolak.
+Alat lihat/cari nerima `ruang` (id dari `lihat_ruang`; kosong = Pribadi).
 
 | Lihat | Atur (cuma kalau diizinin) |
 |---|---|
-| `lihat_ringkasan` `cari_lead` `lihat_lead` `lihat_paket` `cari_penawaran` `cari_invoice` `lihat_profil_bisnis` `riwayat_ai` | `tambah_lead` `ubah_lead` `hapus_lead` `simpan_paket` `buat_penawaran` `buat_invoice` `ubah_invoice` `catat_pembayaran` `ubah_profil_bisnis` `urungkan` |
+| `lihat_ruang` `cari_prospek` `lihat_script` `lihat_ringkasan` `cari_lead` `lihat_lead` `lihat_paket` `cari_penawaran` `cari_invoice` `lihat_profil_bisnis` `riwayat_ai` | `tambah_lead` `ubah_lead` `hapus_lead` `simpan_paket` `buat_penawaran` `buat_invoice` `ubah_invoice` `catat_pembayaran` `ubah_profil_bisnis` `urungkan` |
 
 ## Batas tulis
 - Maksimal 20 lead sekali jalan. Satu ditolak = semuanya batal (satu transaksi Firestore). Kolom yang gak dikenal ditolak.
@@ -51,4 +54,4 @@ Tes: `node --test tests/mcp/mcp.test.mjs` (Firestore tiruan di memori) · flow `
 - Belum pernah dicoba dari Claude beneran ke server prod.
 - Rumus uang disalin dari `lib/billing.ts` (file itu `"use client"`). Ubah satu = ubah dua-duanya.
 - Lunas lewat AI belum ngabarin Ops (`opsOutbox`), beda dengan tombol di app.
-- Guild, penawaran dari quote yang disetujui → invoice per termin, kirim ke klien, dan Hunting belum bisa diatur AI.
+- Nulis ke guild, penawaran dari quote yang disetujui → invoice per termin, kirim ke klien, dan Hunting belum bisa diatur AI.

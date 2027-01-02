@@ -4088,6 +4088,8 @@ export const flows = [
         await page.goto(`${base}/izin-ai?${q}`);
         await page.getByRole("heading", { name: "Claude di komputer kamu minta akses ke SalesPal kamu" }).waitFor();
         await page.getByRole("button", { name: "Boleh lihat & atur" }).waitFor();
+        if (await page.getByRole("checkbox", { name: /Ikutin guild/ }).isChecked()) throw new Error("the guild tick must start off");
+        await page.getByRole("checkbox", { name: /Ikutin guild/ }).check();
         await t.audit("Izin AI");
         await page.getByRole("button", { name: "Cuma boleh lihat" }).click();
         await page.waitForURL(`${CB}**`);
@@ -4108,6 +4110,7 @@ export const flows = [
       });
       await t.step("Cabut on Akses AI ends the token at once", async () => {
         await page.goto(`${base}/izin-ai`);
+        await page.getByText("Cuma lihat · guild dibaca").waitFor();
         await page.getByRole("button", { name: "Cabut izin Claude di komputer kamu" }).click();
         await page.getByText("Izinnya dicabut.").waitFor();
         await page.getByText("Belum ada AI yang disambungin.").waitFor();
