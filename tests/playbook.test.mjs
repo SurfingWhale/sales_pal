@@ -1,7 +1,7 @@
 // lib/playbook.mjs: plain `node --test tests/playbook.test.mjs` (Node 22.18+ reads the .ts directly).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ANSWERS, angleOf, answerText, openers, portfolioIn } from "../lib/playbook.mjs";
+import { ANSWERS, angleOf, answerText, lowestPrice, openers, portfolioIn } from "../lib/playbook.mjs";
 
 test("the angle comes from the category, then the name", () => {
   const id = (category, name = "") => angleOf({ category, name })?.id;
@@ -36,4 +36,14 @@ test("every answer has a reply with nothing left to fill", () => {
     const t = answerText(a.id, { name: "Yoga Contoh", category: "Studio Yoga" });
     assert.ok(t.length > 40, a.id); assert.doesNotMatch(t, /[{}[\]]|undefined|Rp/);
   }
+});
+
+test("a price is named only from the seller's own packages", () => {
+  const list = [{ price: 1500000, unit: "per project" }, { price: 700000, unit: "per project" }, { price: 20000, unit: "per foto" }, { price: 0, unit: "per sesi" }];
+  assert.equal(lowestPrice(list), 700000);
+  assert.equal(lowestPrice([]), 0);
+  const lead = { name: "Kopi Contoh", category: "Kedai Kopi" };
+  assert.match(answerText("harga", lead, "Rp 700.000"), /^Mulai dari Rp 700\.000 kak/);
+  assert.match(answerText("price", lead, "Rp 700.000"), /paling kecilnya Rp 700\.000\./);
+  assert.match(answerText("harga", lead), /^Harganya ngikut/);
 });

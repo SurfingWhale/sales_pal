@@ -1513,6 +1513,7 @@ export const flows = [
         u = `users/${await uidOf(t.project, await signup(t))}`;
         await seedDocs(t.project, [
           [`${u}/settings/business`, { name: "BeUntamed", kind: "foto-video" }],
+          [`${u}/services/svc_j`, { name: "Paket Contoh", category: "Foto", unit: "per project", price: 700000, description: "" }],
           [`${u}/pitchTemplates/tpl_other`, { stage: "intro", title: "Intro olahraga", brand: "untmd-sports", body: "Halo {nama}, cek https://olahraga.test ya" }],
           [`${u}/pitchTemplates/tpl_own`, { stage: "intro", title: "Intro menu", brand: "visufavor", body: "Halo {nama}, cek https://menu.test ya" }],
           [`${u}/leads/j_1`, { name: "Contoh Yoga", contact: "", phone: "081200000201", email: "", category: "Studio Yoga", source: "GMaps", status: "Cold", notes: "", value: 0, lastContact: "", profile: { pain: "Keluhan soal foto/tampilan beda" } }],
@@ -1532,7 +1533,7 @@ export const flows = [
         await t.audit("Mereka jawab apa?");
         await page.getByRole("button", { name: "Kemahalan" }).click();
         const text = await page.getByLabel("Isi pesan, bisa diedit").inputValue();
-        if (!/mulai dari foto kelas/.test(text)) throw new Error(`wrong reply: ${text}`);
+        if (!/mulai dari foto kelas.*paling kecilnya Rp\s700\.000/.test(text)) throw new Error(`wrong reply: ${text}`);
       });
     },
   },
